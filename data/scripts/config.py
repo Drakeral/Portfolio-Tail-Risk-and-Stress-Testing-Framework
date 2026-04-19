@@ -68,7 +68,6 @@ class PipelineConfig:
             "repaired": pl.Boolean,
             "ticker": pl.String,
             "source": pl.String,
-            "downloaded_at_utc": pl.Datetime(time_zone="UTC"),
         }
     )
 
@@ -126,7 +125,6 @@ DEFAULT_CONFIG = PipelineConfig(
         "close",
         "ticker",
         "source",
-        "downloaded_at_utc",
     ),
     optional_clean_columns=(
         "adj_close",

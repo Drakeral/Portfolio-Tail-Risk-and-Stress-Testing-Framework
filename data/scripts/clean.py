@@ -24,7 +24,6 @@ FINAL_COLUMNS = (
     "repaired",
     "ticker",
     "source",
-    "downloaded_at_utc",
 )
 
 DATA_SCORE_COLUMNS = (
@@ -45,16 +44,6 @@ def _log_extra(ticker: str) -> dict[str, str]:
     return {"stage": "clean", "ticker": ticker}
 
 
-def _utc_datetime_expr(column: str, dtype: pl.DataType) -> pl.Expr:
-    if dtype == pl.Datetime(time_zone="UTC"):
-        return pl.col(column).cast(pl.Datetime(time_zone="UTC"))
-    if isinstance(dtype, pl.Datetime) and dtype.time_zone is None:
-        return pl.col(column).dt.replace_time_zone("UTC")
-    if dtype == pl.String:
-        return pl.col(column).str.to_datetime(time_zone="UTC")
-    return pl.col(column).cast(pl.Datetime(time_zone="UTC"))
-
-
 def _date_expr(column: str, dtype: pl.DataType) -> pl.Expr:
     if dtype == pl.Date:
         return pl.col(column).cast(pl.Date)
@@ -71,10 +60,19 @@ def _optional_expr(normalized: pl.DataFrame, column: str, dtype: pl.DataType) ->
     return pl.lit(None, dtype=dtype).alias(column)
 
 
+def _content_tiebreak_key_expr(columns: tuple[str, ...]) -> pl.Expr:
+    return pl.concat_str(
+        [
+            pl.coalesce([pl.col(column).cast(pl.String), pl.lit("<null>")])
+            for column in columns
+        ],
+        separator="|",
+    ).alias("_content_tiebreak_key")
+
+
 def _normalize_raw_columns(raw_df: pl.DataFrame) -> pl.DataFrame:
     rename_map = {column: snake_case(column) for column in raw_df.columns}
     normalized = raw_df.rename(rename_map)
-    downloaded_dtype = normalized.schema["downloaded_at_utc"]
     date_dtype = normalized.schema["date"]
     return normalized.select(
         _date_expr("date", date_dtype).alias("date"),
@@ -90,7 +88,6 @@ def _normalize_raw_columns(raw_df: pl.DataFrame) -> pl.DataFrame:
         _optional_expr(normalized, "repaired", pl.Boolean),
         pl.col("ticker").cast(pl.String).alias("ticker"),
         pl.col("source").cast(pl.String).alias("source"),
-        _utc_datetime_expr("downloaded_at_utc", downloaded_dtype).alias("downloaded_at_utc"),
     )
 
 
@@ -101,15 +98,16 @@ def _deduplicate_clean_frame(clean_df: pl.DataFrame) -> tuple[pl.DataFrame, int,
     ranked = exact_deduplicated.with_columns(
         pl.sum_horizontal(
             [pl.col(column).is_not_null().cast(pl.Int64) for column in DATA_SCORE_COLUMNS]
-        ).alias("_non_null_score")
+        ).alias("_non_null_score"),
+        _content_tiebreak_key_expr(FINAL_COLUMNS),
     ).sort(
-        by=["ticker", "date", "_non_null_score", "volume", "downloaded_at_utc"],
+        by=["ticker", "date", "_non_null_score", "volume", "_content_tiebreak_key"],
         descending=[False, False, True, True, True],
         nulls_last=True,
     )
     resolved = (
         ranked.unique(subset=["ticker", "date"], keep="first", maintain_order=True)
-        .drop("_non_null_score")
+        .drop("_non_null_score", "_content_tiebreak_key")
         .sort("date")
         .select(*FINAL_COLUMNS)
     )

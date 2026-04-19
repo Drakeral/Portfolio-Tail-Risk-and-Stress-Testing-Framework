@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from io_utils import read_parquet, utc_now, write_parquet_atomic
+from io_utils import read_parquet, write_parquet_atomic
 import polars as pl
 import yfinance as yf
 
@@ -91,7 +91,6 @@ def download_raw_ticker(
     raw_df = raw_history.with_columns(
         pl.lit(ticker).alias("ticker"),
         pl.lit(config.source_name).alias("source"),
-        pl.lit(utc_now()).alias("downloaded_at_utc"),
     )
     write_parquet_atomic(raw_df, raw_path)
     logger.info(

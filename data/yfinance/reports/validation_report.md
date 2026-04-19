@@ -13,7 +13,7 @@
 - Raw rows: 5674
 - Clean rows: 5674
 - Date range: 2003-09-29 to 2026-04-17
-- Columns available: date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source, downloaded_at_utc
+- Columns available: date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source
 - Total null count: 0
 - Exact duplicates removed: 0
 - Duplicate ticker-date rows removed: 0
@@ -22,7 +22,7 @@
 - Raw rows: 8361
 - Clean rows: 8361
 - Date range: 1993-01-29 to 2026-04-17
-- Columns available: date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source, downloaded_at_utc
+- Columns available: date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source
 - Total null count: 0
 - Exact duplicates removed: 0
 - Duplicate ticker-date rows removed: 0
@@ -30,8 +30,8 @@
 ## validation_summary.parquet Table
 | ticker | raw_row_count | clean_row_count | min_date | max_date | available_columns | null_count_total | exact_duplicates_removed | duplicate_key_rows_removed | error_count | warning_count | info_count | usable_for_return_analysis | usable_for_portfolio_construction | usable_for_basic_risk_analysis | final_verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AGG | 5674 | 5674 | 2003-09-29 | 2026-04-17 | date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source, downloaded_at_utc | 0 | 0 | 0 | 0 | 2 | 0 | True | True | True | PASS WITH WARNINGS |
-| SPY | 8361 | 8361 | 1993-01-29 | 2026-04-17 | date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source, downloaded_at_utc | 0 | 0 | 0 | 0 | 11 | 0 | True | True | True | PASS WITH WARNINGS |
+| AGG | 5674 | 5674 | 2003-09-29 | 2026-04-17 | date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source | 0 | 0 | 0 | 0 | 2 | 0 | True | True | True | PASS WITH WARNINGS |
+| SPY | 8361 | 8361 | 1993-01-29 | 2026-04-17 | date, open, high, low, close, adj_close, volume, dividends, stock_splits, capital_gains, repaired, ticker, source | 0 | 0 | 0 | 0 | 11 | 0 | True | True | True | PASS WITH WARNINGS |
 
 ## Validation Results by Ticker
 ### AGG
@@ -103,4 +103,4 @@
 ## Overall Conclusion
 - The daily SPY and AGG datasets are suitable for downstream portfolio and risk analysis.
 - Verdict mix: {'PASS WITH WARNINGS': 2}
-- Main issues found: timeseries_large_gap (5), returns_adj_close_outlier (4), returns_close_outlier (4)
+- Main issues found: timeseries_large_gap (5), returns_close_outlier (4), returns_adj_close_outlier (4)

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
 import logging
 from pathlib import Path
 import re
@@ -42,10 +41,6 @@ def ensure_directories(config: PipelineConfig) -> None:
         config.logs_dir,
     ):
         directory.mkdir(parents=True, exist_ok=True)
-
-
-def utc_now() -> datetime:
-    return datetime.now(UTC)
 
 
 def setup_logging(log_path: Path) -> logging.Logger:
