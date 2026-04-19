@@ -18,6 +18,7 @@ RAW_DIR = YFINANCE_DIR / "raw"
 CLEAN_DIR = YFINANCE_DIR / "clean"
 REPORTS_DIR = YFINANCE_DIR / "reports"
 LOGS_DIR = YFINANCE_DIR / "logs"
+FINAL_DIR = DATA_ROOT / "final"
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,7 @@ class PipelineConfig:
     clean_dir: Path
     reports_dir: Path
     logs_dir: Path
+    final_dir: Path
     required_clean_columns: tuple[str, ...]
     optional_clean_columns: tuple[str, ...]
     expected_cadence: str
@@ -120,6 +122,7 @@ DEFAULT_CONFIG = PipelineConfig(
     clean_dir=CLEAN_DIR,
     reports_dir=REPORTS_DIR,
     logs_dir=LOGS_DIR,
+    final_dir=FINAL_DIR,
     required_clean_columns=(
         "date",
         "open",

@@ -6,6 +6,7 @@ from dataclasses import replace
 from clean import clean_ticker
 from config import DEFAULT_CONFIG, PipelineConfig
 from download import download_raw_ticker
+from finalize import materialize_final_datasets
 from io_utils import ensure_directories, setup_logging, write_parquet_atomic
 import polars as pl
 from report import write_validation_report
@@ -119,12 +120,14 @@ def main() -> int:
     write_parquet_atomic(all_issues, config.issues_path)
     write_parquet_atomic(final_summary, config.validation_summary_path)
     write_validation_report(final_summary, all_issues, config.validation_report_path, config)
+    materialize_final_datasets(config, logger)
 
     logger.info(
-        "Pipeline complete. Wrote %s, %s, and %s.",
+        "Pipeline complete. Wrote %s, %s, %s, and final datasets under %s.",
         config.issues_path,
         config.validation_summary_path,
         config.validation_report_path,
+        config.final_dir,
         extra={"stage": "orchestrate", "ticker": "ALL"},
     )
     return 0
