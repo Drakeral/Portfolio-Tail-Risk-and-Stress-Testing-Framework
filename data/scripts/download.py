@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
     from config import PipelineConfig
 
-REQUIRED_RAW_COLUMNS = ("date", "Open", "High", "Low", "Close", "Adj Close", "Volume")
-OPTIONAL_RAW_COLUMNS = ("Dividends", "Stock Splits", "Capital Gains", "Repaired?")
+REQUIRED_RAW_COLUMNS = ("date", "Open", "High", "Low", "Close", "Volume")
+OPTIONAL_RAW_COLUMNS = ("Adj Close", "Dividends", "Stock Splits", "Capital Gains", "Repaired?")
 
 
 def _log_extra(ticker: str) -> dict[str, str]:
@@ -38,7 +38,7 @@ def _download_daily_frame(ticker: str, config: PipelineConfig) -> pl.DataFrame:
         start=config.start_date,
         end=config.resolved_end_date(),
         interval=config.interval,
-        auto_adjust=False,
+        auto_adjust=config.auto_adjust,
         actions=True,
         repair=True,
         progress=False,

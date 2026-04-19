@@ -60,6 +60,13 @@ def _optional_expr(normalized: pl.DataFrame, column: str, dtype: pl.DataType) ->
     return pl.lit(None, dtype=dtype).alias(column)
 
 
+def _adj_close_expr(normalized: pl.DataFrame) -> pl.Expr:
+    if "adj_close" in normalized.columns:
+        return pl.col("adj_close").cast(pl.Float64, strict=False).alias("adj_close")
+    # yfinance omits "Adj Close" when auto_adjust=True, so "Close" is already adjusted.
+    return pl.col("close").cast(pl.Float64, strict=False).alias("adj_close")
+
+
 def _content_tiebreak_key_expr(columns: tuple[str, ...]) -> pl.Expr:
     return pl.concat_str(
         [
@@ -80,7 +87,7 @@ def _normalize_raw_columns(raw_df: pl.DataFrame) -> pl.DataFrame:
         pl.col("high").cast(pl.Float64, strict=False).alias("high"),
         pl.col("low").cast(pl.Float64, strict=False).alias("low"),
         pl.col("close").cast(pl.Float64, strict=False).alias("close"),
-        _optional_expr(normalized, "adj_close", pl.Float64),
+        _adj_close_expr(normalized),
         pl.col("volume").cast(pl.UInt64, strict=False).alias("volume"),
         _optional_expr(normalized, "dividends", pl.Float64),
         _optional_expr(normalized, "stock_splits", pl.Float64),

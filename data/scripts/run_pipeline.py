@@ -38,6 +38,15 @@ def _parse_args() -> argparse.Namespace:
         "--end",
         help="Optional exclusive end date in YYYY-MM-DD format.",
     )
+    parser.add_argument(
+        "--auto-adjust",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Toggle yfinance OHLC auto-adjustment. Use --auto-adjust for adjusted OHLC "
+            "prices or --no-auto-adjust for raw OHLC plus vendor Adj Close."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -45,11 +54,13 @@ def _build_config(args: argparse.Namespace) -> PipelineConfig:
     tickers = DEFAULT_CONFIG.tickers
     if args.tickers:
         tickers = tuple(dict.fromkeys(ticker.upper() for ticker in args.tickers))
+    auto_adjust = DEFAULT_CONFIG.auto_adjust if args.auto_adjust is None else args.auto_adjust
     return replace(
         DEFAULT_CONFIG,
         tickers=tickers,
         start_date=args.start or DEFAULT_CONFIG.start_date,
         end_date=args.end or DEFAULT_CONFIG.end_date,
+        auto_adjust=auto_adjust,
         force_redownload=DEFAULT_CONFIG.force_redownload or args.force,
     )
 

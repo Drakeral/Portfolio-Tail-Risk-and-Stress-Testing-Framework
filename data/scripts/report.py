@@ -57,6 +57,28 @@ def _dataframe_to_markdown_table(df: pl.DataFrame) -> list[str]:
     return [header, separator, *rows]
 
 
+def _price_mode_lines(config: PipelineConfig) -> list[str]:
+    if config.auto_adjust:
+        return [
+            "- Price mode: `auto-adjusted OHLC`",
+            "- `auto_adjust`: `True`",
+            (
+                "- `close` semantics: adjusted close from yfinance's auto-adjusted "
+                "daily OHLC series."
+            ),
+            (
+                "- `adj_close` semantics: set equal to `close` because yfinance omits "
+                "vendor `Adj Close` in auto-adjust mode."
+            ),
+        ]
+    return [
+        "- Price mode: `raw OHLC + adjusted close`",
+        "- `auto_adjust`: `False`",
+        "- `close` semantics: vendor raw close.",
+        "- `adj_close` semantics: vendor `Adj Close`.",
+    ]
+
+
 def write_validation_report(
     summary_df: pl.DataFrame,
     issues_df: pl.DataFrame,
@@ -73,6 +95,7 @@ def write_validation_report(
         f"- Cadence used: `{config.interval}`",
         f"- Start used: `{config.start_date}`",
         f"- End used (exclusive): `{config.resolved_end_date()}`",
+        *_price_mode_lines(config),
         "",
         "## Dataset Summary by Ticker",
     ]

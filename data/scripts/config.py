@@ -28,6 +28,7 @@ class PipelineConfig:
     start_date: str
     end_date: str | None
     interval: str
+    auto_adjust: bool
     force_redownload: bool
     scripts_dir: Path
     data_root: Path
@@ -51,6 +52,7 @@ class PipelineConfig:
     identical_ohlc_run_error: int
     zero_volume_run_warning: int
     zero_volume_run_error: int
+    adjusted_price_ohlc_tolerance: float
     common_split_values: tuple[float, ...]
     source_name: str = "yfinance"
     expected_clean_dtypes: Mapping[str, pl.DataType] = field(
@@ -109,6 +111,7 @@ DEFAULT_CONFIG = PipelineConfig(
     start_date="1993-01-01",
     end_date=None,
     interval="1d",
+    auto_adjust=True,
     force_redownload=False,
     scripts_dir=SCRIPTS_DIR,
     data_root=DATA_ROOT,
@@ -147,5 +150,6 @@ DEFAULT_CONFIG = PipelineConfig(
     identical_ohlc_run_error=5,
     zero_volume_run_warning=2,
     zero_volume_run_error=5,
+    adjusted_price_ohlc_tolerance=1e-12,
     common_split_values=(0.25, 0.5, 1.5, 2.0, 3.0, 4.0, 5.0, 10.0),
 )

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING
 
+from calendar_utils import us_equity_sessions
 from io_utils import normalize_issue_value
 import polars as pl
 
@@ -136,6 +137,20 @@ def _severity_from_threshold(value_expr: pl.Expr, error_threshold: float) -> pl.
         .then(pl.lit("ERROR"))
         .otherwise(pl.lit("WARNING"))
     )
+
+
+def _ohlc_price_tolerance(config: PipelineConfig) -> float:
+    if config.auto_adjust:
+        return config.adjusted_price_ohlc_tolerance
+    return 0.0
+
+
+def _below_expr(left: str, right: str, tolerance: float) -> pl.Expr:
+    return pl.col(left) < (pl.col(right) - tolerance)
+
+
+def _above_expr(left: str, right: str, tolerance: float) -> pl.Expr:
+    return pl.col(left) > (pl.col(right) + tolerance)
 
 
 def _run_summary_for_close(clean_df: pl.DataFrame) -> pl.DataFrame:
@@ -338,7 +353,8 @@ def _key_integrity_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
     )
 
 
-def _ohlc_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
+def _ohlc_checks(clean_df: pl.DataFrame, ticker: str, config: PipelineConfig) -> pl.DataFrame:
+    tolerance = _ohlc_price_tolerance(config)
     issues: list[pl.DataFrame] = []
     for column in PRICE_COLUMNS:
         if column not in clean_df.columns:
@@ -362,7 +378,7 @@ def _ohlc_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
                     pl.all_horizontal(
                         pl.col("high").is_not_null(),
                         pl.col("low").is_not_null(),
-                        pl.col("high") < pl.col("low"),
+                        _below_expr("high", "low", tolerance),
                     )
                 ),
                 ticker=ticker,
@@ -377,7 +393,7 @@ def _ohlc_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
                     pl.all_horizontal(
                         pl.col("high").is_not_null(),
                         pl.col("open").is_not_null(),
-                        pl.col("high") < pl.col("open"),
+                        _below_expr("high", "open", tolerance),
                     )
                 ),
                 ticker=ticker,
@@ -392,7 +408,7 @@ def _ohlc_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
                     pl.all_horizontal(
                         pl.col("high").is_not_null(),
                         pl.col("close").is_not_null(),
-                        pl.col("high") < pl.col("close"),
+                        _below_expr("high", "close", tolerance),
                     )
                 ),
                 ticker=ticker,
@@ -407,7 +423,7 @@ def _ohlc_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
                     pl.all_horizontal(
                         pl.col("low").is_not_null(),
                         pl.col("open").is_not_null(),
-                        pl.col("low") > pl.col("open"),
+                        _above_expr("low", "open", tolerance),
                     )
                 ),
                 ticker=ticker,
@@ -422,7 +438,7 @@ def _ohlc_checks(clean_df: pl.DataFrame, ticker: str) -> pl.DataFrame:
                     pl.all_horizontal(
                         pl.col("low").is_not_null(),
                         pl.col("close").is_not_null(),
-                        pl.col("low") > pl.col("close"),
+                        _above_expr("low", "close", tolerance),
                     )
                 ),
                 ticker=ticker,
@@ -545,14 +561,7 @@ def _time_series_checks(
     if clean_df.is_empty():
         return empty_issues_frame()
 
-    sorted_df = clean_df.sort("date").with_columns(
-        pl.col("date").shift(1).alias("_prev_date"),
-        _date_diff_days_expr("date").alias("_gap_days"),
-    )
-    large_gaps = sorted_df.filter(
-        pl.col("_gap_days").is_not_null()
-        & (pl.col("_gap_days") > config.calendar_gap_warning_days)
-    )
+    sorted_df = clean_df.sort("date")
     repeated_close_runs = _run_summary_for_close(clean_df).filter(
         pl.col("run_length") >= config.repeated_close_run_warning
     )
@@ -562,26 +571,40 @@ def _time_series_checks(
 
     issues: list[pl.DataFrame] = []
 
-    for row in large_gaps.select("date", "_prev_date", "_gap_days").iter_rows(named=True):
-        severity = (
-            "ERROR"
-            if int(row["_gap_days"]) > config.calendar_gap_error_days
-            else "WARNING"
-        )
-        issues.append(
+    min_date = sorted_df.select(pl.min("date")).item()
+    max_date = sorted_df.select(pl.max("date")).item()
+    expected_sessions = us_equity_sessions(min_date, max_date)
+    observed_dates = set(sorted_df.get_column("date").to_list())
+
+    missing_sessions = [session for session in expected_sessions if session not in observed_dates]
+    issues.extend(
+        [
             _scalar_issue(
                 ticker,
-                severity,
-                "timeseries_large_gap",
-                (
-                    f"Calendar gap of {row['_gap_days']} days between {row['_prev_date']} "
-                    f"and {row['date']} exceeds the expected trading cadence."
-                ),
+                "ERROR",
+                "timeseries_missing_session",
+                "Expected US equity trading session is missing from the cleaned dataset.",
+                column="date",
+                date_value=missing_session,
+            )
+            for missing_session in missing_sessions
+        ]
+    )
+
+    non_session_rows = sorted_df.filter(~pl.col("date").is_in(expected_sessions))
+    issues.extend(
+        [
+            _scalar_issue(
+                ticker,
+                "ERROR",
+                "timeseries_non_session_date",
+                "Observed row falls on a date that is not a recognized US equity trading session.",
                 column="date",
                 date_value=row["date"],
-                value=row["_gap_days"],
             )
-        )
+            for row in non_session_rows.select("date").iter_rows(named=True)
+        ]
+    )
 
     for row in repeated_close_runs.select("date", "end_date", "close", "run_length").iter_rows(
         named=True
@@ -627,8 +650,6 @@ def _time_series_checks(
             )
         )
 
-    min_date = clean_df.select(pl.min("date")).item()
-    max_date = clean_df.select(pl.max("date")).item()
     raw_min_date = metrics.get("raw_min_date")
     raw_max_date = metrics.get("raw_max_date")
     if isinstance(raw_min_date, date) and min_date > raw_min_date:
@@ -661,6 +682,25 @@ def _time_series_checks(
 def _return_checks(clean_df: pl.DataFrame, ticker: str, config: PipelineConfig) -> pl.DataFrame:
     returns_df = _build_returns_frame(clean_df)
     close_outliers = returns_df.filter(pl.col("close_return").abs() > config.abs_return_warning)
+    close_jump_abs = pl.col("close_return").abs()
+    if config.auto_adjust:
+        return _concat_issue_frames(
+            [
+                _issue_frame(
+                    close_outliers,
+                    ticker=ticker,
+                    severity=_severity_from_threshold(close_jump_abs, config.abs_return_error),
+                    issue_type="returns_close_outlier",
+                    column="close",
+                    message=(
+                        "Close return exceeds the configured daily threshold on "
+                        "auto-adjusted prices."
+                    ),
+                    value=pl.col("close_return"),
+                )
+            ]
+        )
+
     adj_outliers = returns_df.filter(pl.col("adj_close_return").abs() > config.abs_return_warning)
     close_adj_gap = returns_df.filter(
         pl.col("close_return").is_not_null()
@@ -671,7 +711,6 @@ def _return_checks(clean_df: pl.DataFrame, ticker: str, config: PipelineConfig) 
         )
     )
 
-    close_jump_abs = pl.col("close_return").abs()
     adj_jump_abs = pl.col("adj_close_return").abs()
     gap_abs = (pl.col("close_return") - pl.col("adj_close_return")).abs()
 
@@ -834,7 +873,7 @@ def validate_ticker(
         [
             _structural_checks(clean_df, ticker, config),
             _key_integrity_checks(clean_df, ticker),
-            _ohlc_checks(clean_df, ticker),
+            _ohlc_checks(clean_df, ticker, config),
             _volume_checks(clean_df, ticker, config),
             _corporate_action_checks(clean_df, ticker, config),
             _time_series_checks(clean_df, ticker, metrics, config),
