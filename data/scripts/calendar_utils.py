@@ -62,13 +62,13 @@ class USEquityHolidayCalendar(AbstractHolidayCalendar):
 EXTRAORDINARY_US_EQUITY_CLOSURES = frozenset(
     {
         date(1994, 4, 27),  # Richard Nixon funeral
-        date(2001, 9, 11),
-        date(2001, 9, 12),
-        date(2001, 9, 13),
-        date(2001, 9, 14),
+        date(2001, 9, 11),  # 9/11 terrorist attacks
+        date(2001, 9, 12),  # 9/11 terrorist attacks
+        date(2001, 9, 13),  # 9/11 terrorist attacks
+        date(2001, 9, 14),  # 9/11 terrorist attacks
         date(2004, 6, 11),  # Ronald Reagan funeral
         date(2007, 1, 2),  # Gerald Ford funeral
-        date(2012, 10, 29),
+        date(2012, 10, 29),  # Hurricane Sandy
         date(2012, 10, 30),  # Hurricane Sandy
         date(2018, 12, 5),  # George H. W. Bush funeral
         date(2025, 1, 9),  # Jimmy Carter national day of mourning
