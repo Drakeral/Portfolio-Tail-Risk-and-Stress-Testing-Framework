@@ -7,9 +7,10 @@ import json
 import re
 from typing import TYPE_CHECKING
 
-from config import DEFAULT_CONFIG, PROJECT_ROOT
 from io_utils import read_parquet, write_parquet_atomic
 import polars as pl
+
+from config import DEFAULT_CONFIG, PROJECT_ROOT
 
 if TYPE_CHECKING:
     import logging

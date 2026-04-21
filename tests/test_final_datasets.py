@@ -3,9 +3,10 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
-from config import DEFAULT_CONFIG
 from finalize import PRIVATE_ASSET_SPECS, build_private_asset_frame, materialize_final_datasets
 import polars as pl
+
+from config import DEFAULT_CONFIG
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK_PATH = PROJECT_ROOT / "Private_Asset_Returns.ipynb"
