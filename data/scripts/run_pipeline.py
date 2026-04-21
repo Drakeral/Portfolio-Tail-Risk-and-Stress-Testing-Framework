@@ -2,8 +2,13 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace
+from importlib import import_module
+from pathlib import Path
+import sys
+from typing import TYPE_CHECKING
 
 from clean import clean_ticker
+from config import DEFAULT_CONFIG, PipelineConfig
 from download import download_raw_ticker
 from finalize import materialize_final_datasets
 from io_utils import ensure_directories, setup_logging, write_parquet_atomic
@@ -17,7 +22,23 @@ from validate import (
     validate_ticker,
 )
 
-from config import DEFAULT_CONFIG, PipelineConfig
+if TYPE_CHECKING:
+    import logging
+
+
+def _materialize_cambridge_unsmoothing(
+    config: PipelineConfig,
+    logger: logging.Logger,
+) -> dict[str, Path]:
+    try:
+        module = import_module("data.smooth")
+    except ModuleNotFoundError:
+        project_root = Path(__file__).resolve().parents[2]
+        if str(project_root) not in sys.path:
+            sys.path.insert(0, str(project_root))
+        module = import_module("data.smooth")
+
+    return module.materialize_cambridge_unsmoothing(config, logger)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -122,13 +143,18 @@ def main() -> int:
     write_parquet_atomic(final_summary, config.validation_summary_path)
     write_validation_report(final_summary, all_issues, config.validation_report_path, config)
     materialize_final_datasets(config, logger)
+    _materialize_cambridge_unsmoothing(config, logger)
 
     logger.info(
-        "Pipeline complete. Wrote %s, %s, %s, and final datasets under %s.",
+        (
+            "Pipeline complete. Wrote %s, %s, %s, final datasets under %s, "
+            "and smooth outputs under %s."
+        ),
         config.issues_path,
         config.validation_summary_path,
         config.validation_report_path,
         config.final_dir,
+        config.smooth_dir,
         extra={"stage": "orchestrate", "ticker": "ALL"},
     )
     return 0

@@ -19,6 +19,7 @@ CLEAN_DIR = YFINANCE_DIR / "clean"
 REPORTS_DIR = YFINANCE_DIR / "reports"
 LOGS_DIR = YFINANCE_DIR / "logs"
 FINAL_DIR = DATA_ROOT / "final"
+SMOOTH_DIR = DATA_ROOT / "smooth"
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,7 @@ class PipelineConfig:
     reports_dir: Path
     logs_dir: Path
     final_dir: Path
+    smooth_dir: Path
     required_clean_columns: tuple[str, ...]
     optional_clean_columns: tuple[str, ...]
     expected_cadence: str
@@ -107,6 +109,21 @@ class PipelineConfig:
         """Return the pipeline log file path."""
         return self.logs_dir / "pipeline.log"
 
+    @property
+    def smooth_figures_dir(self) -> Path:
+        """Return the directory containing unsmoothing figures."""
+        return self.smooth_dir / "figures"
+
+    @property
+    def smooth_report_path(self) -> Path:
+        """Return the markdown report path for Cambridge unsmoothing."""
+        return self.smooth_dir / "unsmooth.md"
+
+    @property
+    def cambridge_unsmoothed_final_path(self) -> Path:
+        """Return the final parquet path for the unsmoothed Cambridge series."""
+        return self.final_dir / "Cambridge_Associates_unsmoothed.parquet"
+
 
 DEFAULT_CONFIG = PipelineConfig(
     tickers=("SPY", "AGG"),
@@ -123,6 +140,7 @@ DEFAULT_CONFIG = PipelineConfig(
     reports_dir=REPORTS_DIR,
     logs_dir=LOGS_DIR,
     final_dir=FINAL_DIR,
+    smooth_dir=SMOOTH_DIR,
     required_clean_columns=(
         "date",
         "open",

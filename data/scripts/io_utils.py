@@ -40,6 +40,8 @@ def ensure_directories(config: PipelineConfig) -> None:
         config.reports_dir,
         config.logs_dir,
         config.final_dir,
+        config.smooth_dir,
+        config.smooth_figures_dir,
     ):
         directory.mkdir(parents=True, exist_ok=True)
 
