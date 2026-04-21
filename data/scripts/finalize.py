@@ -1,330 +1,325 @@
 from __future__ import annotations
 
-import argparse
 from dataclasses import dataclass
 from datetime import date
-import json
-import re
+from importlib import import_module
+import logging
+import sys
 from typing import TYPE_CHECKING
 
-from io_utils import read_parquet, write_parquet_atomic
 import polars as pl
 
-from config import DEFAULT_CONFIG, PROJECT_ROOT
+try:
+    from io_utils import ensure_directories, read_parquet, setup_logging, write_parquet_atomic
+
+    from config import DEFAULT_CONFIG, PROJECT_ROOT, PipelineConfig
+except ModuleNotFoundError:
+    from data.scripts.config import DEFAULT_CONFIG, PROJECT_ROOT, PipelineConfig
+    from data.scripts.io_utils import (
+        ensure_directories,
+        read_parquet,
+        setup_logging,
+        write_parquet_atomic,
+    )
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 if TYPE_CHECKING:
-    import logging
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
-
-    from config import PipelineConfig
-
-PUBLIC_FINAL_TICKERS = ("SPY", "AGG")
-QUARTERS_PER_YEAR = 4
-QUARTER_END_DATES = {
-    1: (3, 31),
-    2: (6, 30),
-    3: (9, 30),
-    4: (12, 31),
-}
-SEPARATOR_PATTERN = re.compile(r"^-{3,}$")
-YEAR_HEADER_PATTERN = re.compile(r"^(?P<year>\d{4})(?:\s*\((?P<context>[^)]+)\))?$")
-NUMBER_PATTERN = re.compile(r"[-+]?\d+(?:\.\d+)?")
+    from types import ModuleType
 
 
-@dataclass(frozen=True, slots=True)
-class PrivateAssetSpec:
-    """Configuration describing one private-asset series embedded in the notebook."""
-
-    notebook_variable: str
-    ticker: str
-    filename: str
-    asset_class: str
-
-
-@dataclass(slots=True)
-class ParseState:
-    """Mutable parser state while converting one notebook cell into quarterly rows."""
-
-    current_year: int | None = None
-    current_quarter: int = 0
-    notebook_year_comment: str | None = None
-    period_context: str | None = None
-
-
-PRIVATE_ASSET_SPECS = (
-    PrivateAssetSpec(
-        notebook_variable="ncreif_raw",
-        ticker="NCREIF",
-        filename="NCREIF.parquet",
-        asset_class="real_estate",
-    ),
-    PrivateAssetSpec(
-        notebook_variable="pe_raw",
-        ticker="Cambridge Associates US Private Equity Index",
-        filename="Cambridge_Associates_US_Private_Equity_Index.parquet",
-        asset_class="private_equity",
-    ),
+PUBLIC_ASSETS = ("SPY", "AGG")
+PUBLIC_FINAL_COLUMNS = tuple(DEFAULT_CONFIG.expected_clean_dtypes)
+PRIVATE_REQUIRED_EXPORTS = (
+    "ASSET_NAME",
+    "DATA_ORIGIN",
+    "PERIOD_CONTEXTS",
+    "RAW_RETURNS_PCT",
+    "SERIES_NAME",
+    "START_YEAR",
+    "TICKER",
 )
 PRIVATE_FINAL_COLUMNS = (
     "date",
+    "ticker",
+    "asset_name",
     "year",
     "quarter",
     "quarter_label",
     "return_pct",
     "return_decimal",
-    "ticker",
-    "asset_class",
-    "frequency",
-    "series_title",
-    "series_measure_comment",
-    "source",
-    "source_comment",
-    "key_annual_figures_comment",
     "data_origin",
-    "notebook_variable",
-    "notebook_header_comments",
-    "notebook_year_comment",
     "period_context",
+)
+QUARTER_END_BY_NUMBER = {
+    1: (3, 31),
+    2: (6, 30),
+    3: (9, 30),
+    4: (12, 31),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class PrivateAssetSpec:
+    """Import and output metadata for a private-market series."""
+
+    series_name: str
+    module_name: str
+    output_stem: str
+
+
+@dataclass(frozen=True, slots=True)
+class _PrivateModulePayload:
+    series_name: str
+    ticker: str
+    asset_name: str
+    start_year: int
+    raw_returns_pct: tuple[float, ...]
+    period_contexts: dict[int, str]
+    data_origin: str
+
+
+PRIVATE_ASSET_SPECS = (
+    PrivateAssetSpec(
+        series_name="NCREIF",
+        module_name="data.given.NCREIF",
+        output_stem="NCREIF",
+    ),
+    PrivateAssetSpec(
+        series_name="Cambridge Associates US Private Equity Index",
+        module_name="data.given.Cambridge_Associates",
+        output_stem="Cambridge_Associates",
+    ),
 )
 
 
 def _quarter_end_date(year: int, quarter: int) -> date:
-    month, day = QUARTER_END_DATES[quarter]
+    month, day = QUARTER_END_BY_NUMBER[quarter]
     return date(year, month, day)
 
 
-def _header_metadata(
-    header_comments: list[str],
-) -> tuple[str | None, str | None, str | None, str | None, str | None]:
-    series_title = header_comments[0] if header_comments else None
-    source_comment = next(
-        (comment for comment in header_comments if comment.startswith("Source:")),
-        None,
-    )
-    series_measure_comment = next(
-        (
-            comment
-            for comment in header_comments[1:]
-            if not comment.startswith("Source:")
-            and not comment.startswith("Key annual figures")
-        ),
-        None,
-    )
-    key_figures_index = next(
-        (
-            index
-            for index, comment in enumerate(header_comments)
-            if comment.startswith("Key annual figures")
-        ),
-        None,
-    )
-    key_annual_figures_comment = (
-        " ".join(header_comments[key_figures_index:])
-        if key_figures_index is not None
-        else None
-    )
-    source = (
-        source_comment.removeprefix("Source:").strip()
-        if source_comment is not None
-        else "Private_Asset_Returns.ipynb"
-    )
-    return series_title, series_measure_comment, source, source_comment, key_annual_figures_comment
+def _log_extra(ticker: str) -> dict[str, str]:
+    return {"stage": "finalize", "ticker": ticker}
 
 
-def _load_notebook(path: Path) -> dict[str, object]:
-    return json.loads(path.read_text(encoding="utf-8"))
+def _optional_public_column_expr(frame: pl.DataFrame, column: str, dtype: pl.DataType) -> pl.Expr:
+    if column in frame.columns:
+        return pl.col(column).cast(dtype, strict=False).alias(column)
+    return pl.lit(None, dtype=dtype).alias(column)
 
 
-def _find_code_cell_lines(notebook_path: Path, variable_name: str) -> list[str]:
-    notebook = _load_notebook(notebook_path)
-    for cell in notebook["cells"]:
-        if cell.get("cell_type") != "code":
-            continue
-        source_lines = cell.get("source", [])
-        if any(f"{variable_name} = [" in line for line in source_lines):
-            return source_lines
-    msg = f"Could not find {variable_name} in {notebook_path}."
-    raise ValueError(msg)
-
-
-def _append_header_comment(stripped_line: str, header_comments: list[str]) -> None:
-    if not stripped_line.startswith("#"):
-        return
-    comment = stripped_line.removeprefix("#").strip()
-    if comment and not SEPARATOR_PATTERN.fullmatch(comment):
-        header_comments.append(comment)
-
-
-def _parse_year_header(comment: str, ticker: str) -> tuple[int, str, str | None]:
-    match = YEAR_HEADER_PATTERN.fullmatch(comment)
-    if match is None:
-        msg = f"Unexpected in-list comment for {ticker}: {comment}"
-        raise ValueError(msg)
-    return int(match.group("year")), comment, match.group("context")
-
-
-def _build_quarter_rows(
-    spec: PrivateAssetSpec,
-    stripped_line: str,
-    state: ParseState,
-) -> tuple[list[dict[str, object]], int]:
-    values = [float(value) for value in NUMBER_PATTERN.findall(stripped_line)]
-    if state.current_year is None:
-        msg = f"Encountered values before a year header for {spec.ticker}."
-        raise ValueError(msg)
-
-    rows: list[dict[str, object]] = []
-    for value in values:
-        state.current_quarter += 1
-        if state.current_quarter > QUARTERS_PER_YEAR:
-            msg = (
-                f"Found more than four quarterly values for {spec.ticker} "
-                f"in {state.current_year}."
-            )
-            raise ValueError(msg)
-        rows.append(
-            {
-                "date": _quarter_end_date(state.current_year, state.current_quarter),
-                "year": state.current_year,
-                "quarter": state.current_quarter,
-                "quarter_label": f"{state.current_year}Q{state.current_quarter}",
-                "return_pct": value,
-                "return_decimal": value / 100.0,
-                "ticker": spec.ticker,
-                "asset_class": spec.asset_class,
-                "frequency": "quarterly",
-                "notebook_year_comment": state.notebook_year_comment,
-                "period_context": state.period_context,
-            }
-        )
-    return rows, state.current_quarter
-
-
-def _validate_quarterly_counts(frame: pl.DataFrame, spec: PrivateAssetSpec) -> None:
-    yearly_counts = frame.group_by("year").len()
-    invalid_years = yearly_counts.filter(pl.col("len") != QUARTERS_PER_YEAR)
-    if invalid_years.is_empty():
-        return
-    msg = f"Expected four quarterly observations per year for {spec.ticker}."
-    raise ValueError(msg)
-
-
-def build_private_asset_frame(spec: PrivateAssetSpec, notebook_path: Path) -> pl.DataFrame:
-    lines = _find_code_cell_lines(notebook_path, spec.notebook_variable)
-    header_comments: list[str] = []
-    rows: list[dict[str, object]] = []
-    in_list = False
-    state = ParseState()
-
-    for raw_line in lines:
-        stripped = raw_line.strip()
-        if not in_list:
-            _append_header_comment(stripped, header_comments)
-            if f"{spec.notebook_variable} = [" in stripped:
-                in_list = True
-            continue
-
-        if stripped in {"]", "],"}:
-            break
-        if not stripped:
-            continue
-        if stripped.startswith("#"):
-            comment = stripped.removeprefix("#").strip()
-            current_year, notebook_year_comment, period_context = _parse_year_header(
-                comment,
-                spec.ticker,
-            )
-            state.current_year = current_year
-            state.current_quarter = 0
-            state.notebook_year_comment = notebook_year_comment
-            state.period_context = period_context
-            continue
-
-        quarter_rows, _ = _build_quarter_rows(
-            spec,
-            stripped,
-            state,
-        )
-        rows.extend(quarter_rows)
-
-    frame = pl.DataFrame(rows)
+def _validate_public_asset_frame(frame: pl.DataFrame, ticker: str) -> None:
     if frame.is_empty():
-        msg = f"No quarterly rows were parsed for {spec.ticker}."
-        raise ValueError(msg)
+        message = f"{ticker} final dataset is empty."
+        raise ValueError(message)
 
-    _validate_quarterly_counts(frame, spec)
+    duplicated = frame.group_by("date").len().filter(pl.col("len") > 1)
+    if duplicated.height > 0:
+        message = f"{ticker} final dataset contains duplicate dates."
+        raise ValueError(message)
 
-    (
-        series_title,
-        series_measure_comment,
-        source,
-        source_comment,
-        key_annual_figures_comment,
-    ) = _header_metadata(header_comments)
-    return frame.with_columns(
-        pl.lit(series_title).alias("series_title"),
-        pl.lit(series_measure_comment).alias("series_measure_comment"),
-        pl.lit(source).alias("source"),
-        pl.lit(source_comment).alias("source_comment"),
-        pl.lit(key_annual_figures_comment).alias("key_annual_figures_comment"),
-        pl.lit(notebook_path.name).alias("data_origin"),
-        pl.lit(spec.notebook_variable).alias("notebook_variable"),
-        pl.lit(header_comments).alias("notebook_header_comments"),
-    ).select(*PRIVATE_FINAL_COLUMNS)
+    ticker_values = (
+        frame.select(pl.col("ticker").drop_nulls().unique().sort()).get_column("ticker")
+    )
+    if ticker_values.to_list() != [ticker]:
+        message = (
+            f"{ticker} clean parquet contains inconsistent ticker values: "
+            f"{ticker_values.to_list()}."
+        )
+        raise ValueError(message)
+
+    null_dates = frame.select(pl.col("date").is_null().sum()).item()
+    if null_dates:
+        message = f"{ticker} final dataset contains null dates."
+        raise ValueError(message)
 
 
-def _copy_public_final_dataset(
+def _normalize_public_asset_frame(ticker: str, config: PipelineConfig) -> pl.DataFrame:
+    clean_path = config.clean_path(ticker)
+    clean_df = read_parquet(clean_path)
+    missing_required = [
+        column for column in config.required_clean_columns if column not in clean_df.columns
+    ]
+    if missing_required:
+        message = f"{ticker} clean parquet is missing required columns: {missing_required}."
+        raise ValueError(message)
+
+    normalized = (
+        clean_df.select(
+            [
+                _optional_public_column_expr(clean_df, column, dtype)
+                for column, dtype in config.expected_clean_dtypes.items()
+            ]
+        )
+        .sort("date")
+        .select(*PUBLIC_FINAL_COLUMNS)
+    )
+    _validate_public_asset_frame(normalized, ticker)
+    return normalized
+
+
+def _module_attr(module: ModuleType, attr_name: str) -> object:
+    if not hasattr(module, attr_name):
+        message = f"{module.__name__} is missing required export {attr_name}."
+        raise AttributeError(message)
+    return getattr(module, attr_name)
+
+
+def _coerce_private_returns(
+    module: ModuleType,
+    raw_returns: Sequence[object],
+) -> tuple[float, ...]:
+    try:
+        return tuple(float(value) for value in raw_returns)
+    except (TypeError, ValueError) as exc:
+        message = f"{module.__name__} exposes non-numeric return values."
+        raise TypeError(message) from exc
+
+
+def _coerce_period_contexts(
+    module: ModuleType,
+    raw_period_contexts: Mapping[object, object],
+) -> dict[int, str]:
+    try:
+        return {int(year): str(context) for year, context in raw_period_contexts.items()}
+    except (TypeError, ValueError) as exc:
+        message = f"{module.__name__} exposes invalid period context keys or values."
+        raise TypeError(message) from exc
+
+
+def _load_private_module_payload(spec: PrivateAssetSpec) -> _PrivateModulePayload:
+    module = import_module(spec.module_name)
+    for attr_name in PRIVATE_REQUIRED_EXPORTS:
+        _module_attr(module, attr_name)
+
+    raw_returns = _coerce_private_returns(module, _module_attr(module, "RAW_RETURNS_PCT"))
+    if not raw_returns:
+        message = f"{spec.module_name} exposes an empty private-market return series."
+        raise ValueError(message)
+    if len(raw_returns) % 4 != 0:
+        message = f"{spec.module_name} exposes {len(raw_returns)} returns, which is not quarterly."
+        raise ValueError(message)
+
+    payload = _PrivateModulePayload(
+        series_name=str(_module_attr(module, "SERIES_NAME")),
+        ticker=str(_module_attr(module, "TICKER")),
+        asset_name=str(_module_attr(module, "ASSET_NAME")),
+        start_year=int(_module_attr(module, "START_YEAR")),
+        raw_returns_pct=raw_returns,
+        period_contexts=_coerce_period_contexts(module, _module_attr(module, "PERIOD_CONTEXTS")),
+        data_origin=str(_module_attr(module, "DATA_ORIGIN")),
+    )
+    if payload.series_name != spec.series_name:
+        message = (
+            f"{spec.module_name} series name {payload.series_name!r} does not match "
+            f"the expected name {spec.series_name!r}."
+        )
+        raise ValueError(message)
+    return payload
+
+
+def build_private_asset_frame(spec: PrivateAssetSpec) -> pl.DataFrame:
+    payload = _load_private_module_payload(spec)
+    periods = range(len(payload.raw_returns_pct))
+    years = [payload.start_year + offset // 4 for offset in periods]
+    quarters = [offset % 4 + 1 for offset in periods]
+
+    frame = pl.DataFrame(
+        {
+            "date": [
+                _quarter_end_date(year, quarter)
+                for year, quarter in zip(years, quarters, strict=True)
+            ],
+            "ticker": [payload.ticker] * len(payload.raw_returns_pct),
+            "asset_name": [payload.asset_name] * len(payload.raw_returns_pct),
+            "year": years,
+            "quarter": quarters,
+            "quarter_label": [
+                f"{year}Q{quarter}"
+                for year, quarter in zip(years, quarters, strict=True)
+            ],
+            "return_pct": list(payload.raw_returns_pct),
+            "data_origin": [payload.data_origin] * len(payload.raw_returns_pct),
+            "period_context": [payload.period_contexts.get(year) for year in years],
+        },
+        schema={
+            "date": pl.Date,
+            "ticker": pl.String,
+            "asset_name": pl.String,
+            "year": pl.Int64,
+            "quarter": pl.Int64,
+            "quarter_label": pl.String,
+            "return_pct": pl.Float64,
+            "data_origin": pl.String,
+            "period_context": pl.String,
+        },
+    ).with_columns((pl.col("return_pct") / 100.0).alias("return_decimal"))
+
+    return frame.select(*PRIVATE_FINAL_COLUMNS)
+
+
+def _write_public_asset(
     ticker: str,
     config: PipelineConfig,
-    logger: logging.Logger | None,
+    logger: logging.Logger,
 ) -> Path:
-    clean_path = config.clean_path(ticker)
-    if not clean_path.exists():
-        msg = f"Missing cleaned parquet for {ticker}: {clean_path}"
-        raise FileNotFoundError(msg)
+    frame = _normalize_public_asset_frame(ticker, config)
+    output_path = config.final_dir / f"{ticker}.parquet"
+    write_parquet_atomic(frame, output_path)
+    logger.info(
+        "Wrote final public dataset with %s rows to %s.",
+        frame.height,
+        output_path,
+        extra=_log_extra(ticker),
+    )
+    return output_path
 
-    final_path = config.final_dir / f"{ticker}.parquet"
-    write_parquet_atomic(read_parquet(clean_path), final_path)
-    if logger is not None:
-        logger.info(
-            "Wrote final parquet for %s to %s.",
-            ticker,
-            final_path,
-            extra={"stage": "finalize", "ticker": ticker},
-        )
-    return final_path
+
+def _write_private_asset(
+    spec: PrivateAssetSpec,
+    config: PipelineConfig,
+    logger: logging.Logger,
+) -> Path:
+    frame = build_private_asset_frame(spec)
+    output_path = config.final_dir / f"{spec.output_stem}.parquet"
+    write_parquet_atomic(frame, output_path)
+    logger.info(
+        "Wrote final private dataset with %s rows to %s.",
+        frame.height,
+        output_path,
+        extra=_log_extra(spec.output_stem),
+    )
+    return output_path
 
 
 def materialize_final_datasets(
     config: PipelineConfig,
     logger: logging.Logger | None = None,
 ) -> dict[str, Path]:
-    outputs: dict[str, Path] = {}
-    for ticker in PUBLIC_FINAL_TICKERS:
-        outputs[ticker] = _copy_public_final_dataset(ticker, config, logger)
+    ensure_directories(config)
+    resolved_logger = logger or logging.getLogger("finalize")
 
-    notebook_path = PROJECT_ROOT / "Private_Asset_Returns.ipynb"
+    outputs = {
+        ticker: _write_public_asset(ticker, config, resolved_logger) for ticker in PUBLIC_ASSETS
+    }
     for spec in PRIVATE_ASSET_SPECS:
-        frame = build_private_asset_frame(spec, notebook_path)
-        final_path = config.final_dir / spec.filename
-        write_parquet_atomic(frame, final_path)
-        outputs[spec.ticker] = final_path
-        if logger is not None:
-            logger.info(
-                "Wrote final parquet for %s to %s.",
-                spec.ticker,
-                final_path,
-                extra={"stage": "finalize", "ticker": spec.ticker},
-            )
+        outputs[spec.series_name] = _write_private_asset(spec, config, resolved_logger)
     return outputs
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Materialize the final asset parquet files under data/final.",
+    ensure_directories(DEFAULT_CONFIG)
+    logger = setup_logging(DEFAULT_CONFIG.log_path)
+    outputs = materialize_final_datasets(DEFAULT_CONFIG, logger)
+    logger.info(
+        "Materialized %s final datasets under %s.",
+        len(outputs),
+        DEFAULT_CONFIG.final_dir,
+        extra=_log_extra("ALL"),
     )
-    parser.parse_args()
-    materialize_final_datasets(DEFAULT_CONFIG)
     return 0
 
 

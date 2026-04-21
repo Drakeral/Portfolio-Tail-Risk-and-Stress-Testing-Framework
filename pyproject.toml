@@ -111,6 +111,8 @@ unfixable = [
 [tool.ruff]
 line-length = 99
 extend-include = ["*.ipynb"]
+extend-exclude = ["data/given/*.py"]
+force-exclude = true
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
@@ -143,6 +145,12 @@ exclude = [".venv", "build", "dist", "docs"]
 [tool.ruff.lint.per-file-ignores]
 "test.ipynb" = [
     "ALL",
+]
+"data/given/Cambridge_Associates.py" = [
+    "N999",   # filename is part of the published dataset contract
+]
+"data/given/NCREIF.py" = [
+    "N999",   # filename is part of the published dataset contract
 ]
 "Private_Asset_Returns.ipynb" = [
     "ERA001", # allows commented-out Python code in notebooks for demonstration purposes

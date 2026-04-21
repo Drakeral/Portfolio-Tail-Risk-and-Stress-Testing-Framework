@@ -1,82 +1,72 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from pathlib import Path
+from datetime import date
+from typing import TYPE_CHECKING
 
-from finalize import PRIVATE_ASSET_SPECS, build_private_asset_frame, materialize_final_datasets
+from finalize import (
+    PRIVATE_ASSET_SPECS,
+    PRIVATE_FINAL_COLUMNS,
+    build_private_asset_frame,
+    materialize_final_datasets,
+)
 import polars as pl
 
 from config import DEFAULT_CONFIG
+from src.config import DEFAULT_CONFIG as WORKFLOW_DEFAULT_CONFIG
+from src.data_loader import _infer_asset_key, discover_asset_files, load_asset_frames
+from src.preprocess import build_reported_quarterly_panel
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOK_PATH = PROJECT_ROOT / "Private_Asset_Returns.ipynb"
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
-def test_build_private_asset_frame_preserves_ncreif_comments() -> None:
-    spec = next(spec for spec in PRIVATE_ASSET_SPECS if spec.ticker == "NCREIF")
+PUBLIC_FINAL_COLUMNS = list(DEFAULT_CONFIG.expected_clean_dtypes)
 
-    frame = build_private_asset_frame(spec, NOTEBOOK_PATH)
+
+def test_build_private_asset_frame_builds_ncreif_from_given_module() -> None:
+    spec = next(spec for spec in PRIVATE_ASSET_SPECS if spec.series_name == "NCREIF")
+
+    frame = build_private_asset_frame(spec)
 
     assert frame.height == 96
-    assert frame.columns == [
-        "date",
-        "year",
-        "quarter",
-        "quarter_label",
-        "return_pct",
-        "return_decimal",
-        "ticker",
-        "asset_class",
-        "frequency",
-        "series_title",
-        "series_measure_comment",
-        "source",
-        "source_comment",
-        "key_annual_figures_comment",
-        "data_origin",
-        "notebook_variable",
-        "notebook_header_comments",
-        "notebook_year_comment",
-        "period_context",
-    ]
+    assert frame.columns == list(PRIVATE_FINAL_COLUMNS)
     crisis_row = frame.filter((pl.col("year") == 2008) & (pl.col("quarter") == 4)).row(
         0,
         named=True,
     )
+    assert crisis_row["ticker"] == "NCREIF"
+    assert crisis_row["asset_name"] == "NCREIF Property Index"
     assert crisis_row["return_pct"] == -6.0
     assert crisis_row["period_context"] == "GFC"
-    assert crisis_row["source"] == "Approximated from NCREIF published data (ncreif.org)"
-    assert crisis_row["notebook_header_comments"] == [
-        "NCREIF NPI approximate quarterly total returns (%)",
-        "Source: Approximated from NCREIF published data (ncreif.org)",
-    ]
+    assert crisis_row["data_origin"] == "NCREIF.py"
 
 
-def test_build_private_asset_frame_preserves_cambridge_summary_comments() -> None:
+def test_build_private_asset_frame_builds_cambridge_from_given_module() -> None:
     spec = next(
         spec
         for spec in PRIVATE_ASSET_SPECS
-        if spec.ticker == "Cambridge Associates US Private Equity Index"
+        if spec.series_name == "Cambridge Associates US Private Equity Index"
     )
 
-    frame = build_private_asset_frame(spec, NOTEBOOK_PATH)
+    frame = build_private_asset_frame(spec)
 
     assert frame.height == 96
+    assert frame.columns == list(PRIVATE_FINAL_COLUMNS)
     vintage_row = frame.filter((pl.col("year") == 2021) & (pl.col("quarter") == 2)).row(
         0,
         named=True,
     )
+    assert vintage_row["ticker"] == "CAMBRIDGE_ASSOCIATES"
+    assert vintage_row["asset_name"] == "Cambridge Associates US Private Equity Index"
     assert vintage_row["return_pct"] == 12.5
     assert vintage_row["period_context"] == "extraordinary vintage year"
-    assert (
-        vintage_row["series_measure_comment"]
-        == "Approximate quarterly pooled net returns (%)"
-    )
-    assert "2021≈+53%" in vintage_row["key_annual_figures_comment"]
+    assert vintage_row["data_origin"] == "Cambridge_Associates.py"
 
 
 def test_materialize_final_datasets_writes_all_four_assets(tmp_path: Path) -> None:
-    override_config = replace(DEFAULT_CONFIG, final_dir=tmp_path)
+    final_dir = tmp_path / "data" / "final"
+    override_config = replace(DEFAULT_CONFIG, final_dir=final_dir)
 
     outputs = materialize_final_datasets(override_config)
 
@@ -89,12 +79,37 @@ def test_materialize_final_datasets_writes_all_four_assets(tmp_path: Path) -> No
     for path in outputs.values():
         assert path.exists()
 
-    spy = pl.read_parquet(tmp_path / "SPY.parquet")
-    agg = pl.read_parquet(tmp_path / "AGG.parquet")
-    ncreif = pl.read_parquet(tmp_path / "NCREIF.parquet")
-    cambridge = pl.read_parquet(tmp_path / "Cambridge_Associates_US_Private_Equity_Index.parquet")
+    spy = pl.read_parquet(final_dir / "SPY.parquet")
+    agg = pl.read_parquet(final_dir / "AGG.parquet")
+    ncreif = pl.read_parquet(final_dir / "NCREIF.parquet")
+    cambridge = pl.read_parquet(final_dir / "Cambridge_Associates.parquet")
 
     assert spy.height > 0
     assert agg.height > 0
     assert ncreif.height == 96
     assert cambridge.height == 96
+    assert spy.columns == PUBLIC_FINAL_COLUMNS
+    assert agg.columns == PUBLIC_FINAL_COLUMNS
+    assert ncreif.columns == list(PRIVATE_FINAL_COLUMNS)
+    assert cambridge.columns == list(PRIVATE_FINAL_COLUMNS)
+
+
+def test_materialized_datasets_feed_src_workflow(tmp_path: Path) -> None:
+    final_dir = tmp_path / "data" / "final"
+    pipeline_config = replace(DEFAULT_CONFIG, final_dir=final_dir)
+    materialize_final_datasets(pipeline_config)
+
+    workflow_config = replace(WORKFLOW_DEFAULT_CONFIG, project_root=tmp_path)
+    asset_files = discover_asset_files(workflow_config)
+    asset_frames = load_asset_frames(asset_files)
+    panel = build_reported_quarterly_panel(asset_frames, workflow_config)
+
+    assert list(asset_files) == ["SPY", "AGG", "PRIVATE_EQUITY", "REAL_ESTATE"]
+    assert panel.columns == ["date", "SPY", "AGG", "PRIVATE_EQUITY", "REAL_ESTATE"]
+    assert panel.height > 0
+    assert panel.get_column("date").min() == date(2003, 12, 31)
+    assert panel.get_column("date").max() == date(2023, 12, 31)
+
+
+def test_infer_asset_key_supports_cambridge_filename_with_underscores() -> None:
+    assert _infer_asset_key("Cambridge_Associates") == "PRIVATE_EQUITY"
