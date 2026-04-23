@@ -5,12 +5,12 @@ from dataclasses import replace
 from datetime import date
 import math
 
-from finalize import materialize_final_datasets
 import polars as pl
-import run_pipeline
 
 from config import DEFAULT_CONFIG
 from data.smooth import materialize_cambridge_unsmoothing
+from finalize import materialize_final_datasets
+import run_pipeline
 
 EXPECTED_UNSMOOTHED_SCHEMA = {
     "date": pl.Date,

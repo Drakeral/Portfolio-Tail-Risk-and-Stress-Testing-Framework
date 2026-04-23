@@ -110,6 +110,7 @@ unfixable = [
 
 [tool.ruff]
 line-length = 99
+src = [".", "data/scripts", "tests"]
 extend-include = ["*.ipynb"]
 extend-exclude = ["data/given/*.py"]
 force-exclude = true

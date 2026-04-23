@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from io_utils import read_parquet, snake_case, write_parquet_atomic
 import polars as pl
+
+from io_utils import read_parquet, snake_case, write_parquet_atomic
 
 if TYPE_CHECKING:
     import logging

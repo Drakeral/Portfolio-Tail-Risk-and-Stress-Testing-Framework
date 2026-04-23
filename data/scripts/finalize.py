@@ -10,9 +10,8 @@ from typing import TYPE_CHECKING
 import polars as pl
 
 try:
-    from io_utils import ensure_directories, read_parquet, setup_logging, write_parquet_atomic
-
     from config import DEFAULT_CONFIG, PROJECT_ROOT, PipelineConfig
+    from io_utils import ensure_directories, read_parquet, setup_logging, write_parquet_atomic
 except ModuleNotFoundError:
     from data.scripts.config import DEFAULT_CONFIG, PROJECT_ROOT, PipelineConfig
     from data.scripts.io_utils import (
