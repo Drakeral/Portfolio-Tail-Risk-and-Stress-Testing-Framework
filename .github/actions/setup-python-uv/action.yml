@@ -27,9 +27,17 @@ runs:
       with:
         enable-cache: true
 
+    - name: Show uv version
+      shell: bash
+      run: uv --version
+
     - name: Sync dependencies
       shell: bash
       run: uv sync --frozen
+
+    - name: Show Ruff version
+      shell: bash
+      run: uv run ruff --version
 
     - name: Add local virtualenv tools to PATH
       shell: bash

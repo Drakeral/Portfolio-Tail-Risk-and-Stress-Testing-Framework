@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Show Ruff settings
+        run: uv run ruff check --show-settings
+
       - name: Run Ruff
         if: always()
         run: uv run ruff check .
