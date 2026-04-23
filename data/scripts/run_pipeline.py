@@ -8,7 +8,6 @@ import sys
 from typing import TYPE_CHECKING
 
 from clean import clean_ticker
-from config import DEFAULT_CONFIG, PipelineConfig
 from download import download_raw_ticker
 from finalize import materialize_final_datasets
 from io_utils import ensure_directories, setup_logging, write_parquet_atomic
@@ -21,6 +20,8 @@ from validate import (
     validate_cross_ticker_schema,
     validate_ticker,
 )
+
+from config import DEFAULT_CONFIG, PipelineConfig
 
 if TYPE_CHECKING:
     import logging
