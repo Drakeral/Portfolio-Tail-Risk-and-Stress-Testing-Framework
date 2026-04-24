@@ -6,7 +6,7 @@
 - Source used: `yfinance`
 - Cadence used: `1d`
 - Start used: `1993-01-01`
-- End used (exclusive): `2026-04-21`
+- End used (exclusive): `2026-04-24`
 - Price mode: `auto-adjusted OHLC`
 - `auto_adjust`: `True`
 - `close` semantics: adjusted close from yfinance's auto-adjusted daily OHLC series.
