@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import numpy as np
-
 from src.simulation import leave_one_out_weights, simulate_rebalanced_portfolio
 
 

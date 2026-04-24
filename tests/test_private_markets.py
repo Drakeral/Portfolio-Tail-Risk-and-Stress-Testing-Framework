@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import numpy as np
-
 from src.private_markets import estimate_smoothing_parameter, fisher_geltner_webb_unsmooth
 from src.utils import lag1_autocorrelation
 

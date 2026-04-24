@@ -309,7 +309,6 @@ def _figure_link(figure_path: Path, smooth_dir: Path) -> str:
 def _write_unsmoothing_report(
     result: _UnsmoothingResult,
     config: PipelineConfig,
-    figure_paths: dict[str, Path],
 ) -> None:
     smooth_dir = config.smooth_dir
     metrics_lines = _dataframe_to_markdown_table(_metrics_table(result))
@@ -320,8 +319,10 @@ def _write_unsmoothing_report(
         "# NCREIF FGW Unsmoothing",
         "",
         "## Summary",
-        "NCREIF Property Index quarterly return series unsmoothed using Fisher-Geltner-Webb method.",
-        "The aligned sample drops the first quarter because the FGW inversion requires the prior reported return.",
+        "NCREIF Property Index quarterly return series unsmoothed using "
+        "Fisher-Geltner-Webb method.",
+        "The aligned sample drops the first quarter because the FGW inversion "
+        "requires the prior reported return.",
         "",
         "## Method",
         "Reported returns are modeled as:",
@@ -336,19 +337,29 @@ def _write_unsmoothing_report(
         *metrics_lines,
         "",
         "## Interpretation",
-        f"NCREIF exhibits strong positive lag-1 autocorrelation (ACF = {result.lag1_autocorrelation_before:.4f}), consistent with appraisal smoothing.",
-        f"FGW unsmoothing reduces that serial dependence (ACF → {result.lag1_autocorrelation_after:.4f}) and increases measured volatility.",
-        f"Annualised volatility rises from {result.annualized_vol_before:.2%} to {result.annualized_vol_after:.2%}, a {result.vol_ratio:.2f}x increase.",
+        (
+            "NCREIF exhibits strong positive lag-1 autocorrelation (ACF = "
+            f"{result.lag1_autocorrelation_before:.4f}), consistent with appraisal smoothing."
+        ),
+        (
+            "FGW unsmoothing reduces that serial dependence (ACF → "
+            f"{result.lag1_autocorrelation_after:.4f}) and increases measured volatility."
+        ),
+        (
+            "Annualised volatility rises from "
+            f"{result.annualized_vol_before:.2%} to {result.annualized_vol_after:.2%}, "
+            f"a {result.vol_ratio:.2f}x increase."
+        ),
         "",
         "## Figures",
         "### Quarterly Return Comparison",
-        f"![Return Comparison](figures/ncreif_return_comparison.png)",
+        "![Return Comparison](figures/ncreif_return_comparison.png)",
         "",
         "### Growth of $1",
-        f"![Growth of One](figures/ncreif_growth_of_1.png)",
+        "![Growth of One](figures/ncreif_growth_of_1.png)",
         "",
         "### Distribution Comparison",
-        f"![Distribution](figures/ncreif_distribution_comparison.png)",
+        "![Distribution](figures/ncreif_distribution_comparison.png)",
     ]
 
     report_path.write_text("\n".join(report_lines))
@@ -382,15 +393,16 @@ def materialize_ncreif_unsmoothing(
     result = _estimate_unsmoothed_frame(reported_frame)
 
     logger.info(
-        f"NCREIF unsmoothing complete: alpha={result.alpha_hat:.6f}, "
-        f"vol_ratio={result.vol_ratio:.2f}x",
+        "NCREIF unsmoothing complete: alpha=%.6f, vol_ratio=%.2fx",
+        result.alpha_hat,
+        result.vol_ratio,
         extra=_log_extra("NCREIF"),
     )
 
     # Write unsmoothed parquet
     output_path = final_dir / "NCREIF_unsmoothed.parquet"
     write_parquet_atomic(result.frame, output_path)
-    logger.info(f"Wrote {output_path}", extra=_log_extra("NCREIF"))
+    logger.info("Wrote %s", output_path, extra=_log_extra("NCREIF"))
 
     # Generate figures
     figure_paths = {}
@@ -408,6 +420,6 @@ def materialize_ncreif_unsmoothing(
     figure_paths["distribution"] = distribution_path
 
     # Write report
-    _write_unsmoothing_report(result, config, figure_paths)
+    _write_unsmoothing_report(result, config)
 
     return figure_paths

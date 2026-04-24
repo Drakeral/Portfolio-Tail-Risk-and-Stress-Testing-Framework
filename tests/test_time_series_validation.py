@@ -3,10 +3,9 @@ from __future__ import annotations
 from datetime import date
 
 from calendar_utils import us_equity_sessions
+from config import DEFAULT_CONFIG
 import polars as pl
 from validate import _time_series_checks
-
-from config import DEFAULT_CONFIG
 
 
 def _sample_frame(dates: list[date]) -> pl.DataFrame:

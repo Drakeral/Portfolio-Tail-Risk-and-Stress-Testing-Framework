@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import date
 from typing import TYPE_CHECKING
 
+from config import DEFAULT_CONFIG
 from finalize import (
     PRIVATE_ASSET_SPECS,
     PRIVATE_FINAL_COLUMNS,
@@ -11,8 +12,6 @@ from finalize import (
     materialize_final_datasets,
 )
 import polars as pl
-
-from config import DEFAULT_CONFIG
 from src.config import DEFAULT_CONFIG as WORKFLOW_DEFAULT_CONFIG
 from src.data_loader import _infer_asset_key, discover_asset_files, load_asset_frames
 from src.preprocess import build_reported_quarterly_panel
