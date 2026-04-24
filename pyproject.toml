@@ -110,6 +110,7 @@ unfixable = [
 
 [tool.ruff]
 line-length = 99
+src = [".", "data/scripts", "tests"]
 extend-include = ["*.ipynb"]
 extend-exclude = ["data/given/*.py"]
 force-exclude = true
@@ -174,6 +175,7 @@ exclude = [".venv", "build", "dist", "docs"]
     "PLR2004", # Magic value used in comparison, ...
     "S311",    # Standard pseudo-random generators are not suitable for cryptographic purposes
     "SLF001",  # Private member access in tests (intentional)
+    "E501",    # compact smoke tests sometimes read clearer over the line length limit
 ]
 "conftest.py" = [
     "S101",    # asserts allowed in tests...

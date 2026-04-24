@@ -3,9 +3,10 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING
 
+import polars as pl
+
 from calendar_utils import us_equity_sessions
 from io_utils import normalize_issue_value
-import polars as pl
 
 if TYPE_CHECKING:
     from config import PipelineConfig

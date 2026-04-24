@@ -7,12 +7,13 @@ from pathlib import Path
 import sys
 from typing import TYPE_CHECKING
 
+import polars as pl
+
 from clean import clean_ticker
 from config import DEFAULT_CONFIG, PipelineConfig
 from download import download_raw_ticker
 from finalize import materialize_final_datasets
 from io_utils import ensure_directories, setup_logging, write_parquet_atomic
-import polars as pl
 from report import write_validation_report
 from validate import (
     apply_issue_counts_to_summary,

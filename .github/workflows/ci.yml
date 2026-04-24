@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  lint:
-    name: Lint
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
 
     steps:
@@ -21,25 +21,14 @@ jobs:
         uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.13"
+
+      - name: Show Ruff settings
+        run: uv run ruff check --show-settings
 
       - name: Run Ruff
-        run: ruff check .
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Install system dependencies
-        run: apt-get update && apt-get install -y protobuf-compiler
-
-      - name: Set up environment
-        uses: ./.github/actions/setup-python-uv
-        with:
-          python-version: "3.13"
+        if: always()
+        run: uv run ruff check .
 
       - name: Run tests
+        if: always()
         run: uv run pytest -q

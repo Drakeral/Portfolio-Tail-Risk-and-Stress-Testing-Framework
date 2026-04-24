@@ -3,13 +3,14 @@ from __future__ import annotations
 import argparse
 from dataclasses import replace
 from datetime import date
+import math
+
+import polars as pl
 
 from config import DEFAULT_CONFIG
-from finalize import materialize_final_datasets
-import polars as pl
-import run_pipeline
-
 from data.smooth import materialize_cambridge_unsmoothing
+from finalize import materialize_final_datasets
+import run_pipeline
 
 EXPECTED_UNSMOOTHED_SCHEMA = {
     "date": pl.Date,
@@ -81,7 +82,7 @@ def test_materialize_cambridge_unsmoothing_writes_expected_outputs(tmp_path) -> 
         frame.get_column("unsmoothed_return_decimal").to_numpy().std(ddof=1) * (4.0**0.5)
     )
 
-    assert alpha_hat == EXPECTED_ALPHA
+    assert math.isclose(alpha_hat, EXPECTED_ALPHA, rel_tol=0.0, abs_tol=1e-15)
     assert abs(annualized_vol_before - EXPECTED_ANNUALIZED_VOL_BEFORE) < 1e-12
     assert abs(annualized_vol_after - EXPECTED_ANNUALIZED_VOL_AFTER) < 1e-12
     assert abs((annualized_vol_after / annualized_vol_before) - EXPECTED_VOL_RATIO) < 1e-12

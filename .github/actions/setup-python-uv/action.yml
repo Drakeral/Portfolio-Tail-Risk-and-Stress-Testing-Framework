@@ -15,14 +15,29 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
 
+    - name: Install system build dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends protobuf-compiler
+
     - name: Set up uv
       uses: astral-sh/setup-uv@v6
       with:
         enable-cache: true
 
+    - name: Show uv version
+      shell: bash
+      run: uv --version
+
     - name: Sync dependencies
       shell: bash
       run: uv sync --frozen
+
+    - name: Show Ruff version
+      shell: bash
+      run: uv run ruff --version
 
     - name: Add local virtualenv tools to PATH
       shell: bash
