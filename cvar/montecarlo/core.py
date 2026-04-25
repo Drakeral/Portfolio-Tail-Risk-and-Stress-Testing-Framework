@@ -2,14 +2,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
 
-from .config import MonteCarloConfig
+from .config import SimulationInputs
 from .engines import simulate_terminal_losses
-from .panel import validate_model_inputs
+from .panel import load_aligned_daily_returns, validate_model_inputs
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from .config import MonteCarloConfig
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,6 +25,7 @@ class MonteCarloResult:
     horizon_quarters: int
     n_simulations: int
     seed: int
+    engine: str
     calibration_rows: int
     var: float
     cvar: float
@@ -28,11 +34,34 @@ class MonteCarloResult:
     terminal_return_std: float
 
 
+def _build_inputs(
+    panel: pl.DataFrame,
+    config: MonteCarloConfig,
+    data_dir: Path | None,
+) -> SimulationInputs:
+    if config.engine == "bootstrap":
+        if data_dir is None:
+            raise ValueError(
+                "data_dir is required when using the bootstrap engine. "
+                "Pass the directory containing SPY.parquet and AGG.parquet."
+            )
+        return SimulationInputs(
+            quarterly_panel=panel,
+            public_daily_returns=load_aligned_daily_returns(data_dir),
+        )
+    return SimulationInputs(quarterly_panel=panel)
+
+
 def run_monte_carlo_cvar(
     panel: pl.DataFrame,
     config: MonteCarloConfig,
+    *,
+    data_dir: Path | None = None,
 ) -> tuple[MonteCarloResult, np.ndarray]:
-    """Run the Monte Carlo engine and return summary metrics plus simulated losses."""
+    """Run the Monte Carlo engine and return summary metrics plus simulated losses.
+
+    data_dir: directory containing raw parquet files. Required when config.engine='bootstrap'.
+    """
     validate_model_inputs(panel)
 
     if not (0.0 < config.confidence < 1.0):
@@ -42,18 +71,21 @@ def run_monte_carlo_cvar(
     if config.n_simulations <= 0:
         raise ValueError("n_simulations must be positive.")
 
-    terminal_returns, losses = simulate_terminal_losses(panel, config)
+    inputs = _build_inputs(panel, config, data_dir)
+    terminal_returns, losses = simulate_terminal_losses(inputs, config)
     var = float(np.quantile(losses, config.confidence))
     tail_losses = losses[losses >= var]
     if tail_losses.size == 0:
-        message = "No tail losses found for CVaR estimation; check simulation configuration."
-        raise ValueError(message)
+        raise ValueError(
+            "No tail losses found for CVaR estimation; check simulation configuration."
+        )
 
     result = MonteCarloResult(
         confidence=config.confidence,
         horizon_quarters=config.horizon_quarters,
         n_simulations=config.n_simulations,
         seed=config.seed,
+        engine=config.engine,
         calibration_rows=panel.height,
         var=var,
         cvar=float(tail_losses.mean()),
@@ -72,6 +104,7 @@ def result_to_frame(result: MonteCarloResult) -> pl.DataFrame:
             "horizon_quarters": [result.horizon_quarters],
             "n_simulations": [result.n_simulations],
             "seed": [result.seed],
+            "engine": [result.engine],
             "calibration_rows": [result.calibration_rows],
             "var_loss": [result.var],
             "cvar_loss": [result.cvar],
@@ -97,6 +130,7 @@ def write_cvar_report(
         "# Monte Carlo CVaR Report",
         "",
         "## Configuration",
+        f"- Engine: {result.engine}",
         f"- Confidence level: {result.confidence:.2%}",
         f"- Horizon: {result.horizon_quarters} quarters",
         f"- Simulations: {result.n_simulations}",

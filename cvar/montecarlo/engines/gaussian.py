@@ -1,17 +1,21 @@
 from __future__ import annotations
 
 import numpy as np
-import polars as pl
 
-from ..config import ASSET_COLUMNS, DEFAULT_WEIGHTS, MonteCarloConfig
+from cvar.montecarlo.config import (
+    ASSET_COLUMNS,
+    DEFAULT_WEIGHTS,
+    MonteCarloConfig,
+    SimulationInputs,
+)
 
 
 def simulate_terminal_losses(
-    panel: pl.DataFrame,
+    inputs: SimulationInputs,
     config: MonteCarloConfig,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate terminal returns and losses using quarterly multivariate normal draws."""
-    calibration = panel.select(*ASSET_COLUMNS).to_numpy()
+    calibration = inputs.quarterly_panel.select(*ASSET_COLUMNS).to_numpy()
     mu = calibration.mean(axis=0)
     cov = np.cov(calibration, rowvar=False, ddof=1)
 

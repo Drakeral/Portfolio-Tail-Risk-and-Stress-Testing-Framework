@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -9,9 +9,11 @@ import pytest
 
 from cvar.montecarlo import (
     MonteCarloConfig,
+    SimulationInputs,
     build_quarterly_return_panel,
     run_monte_carlo_cvar,
 )
+from cvar.montecarlo.engines.bootstrap import simulate_terminal_losses as bootstrap_engine
 
 
 def _write_public_daily_prices(path, prices: list[tuple[date, float]]) -> None:
@@ -174,3 +176,116 @@ def test_real_data_smoke_if_artifacts_exist() -> None:
     assert panel.height > 0
     assert np.isfinite(result.var)
     assert np.isfinite(result.cvar)
+
+
+# ---------------------------------------------------------------------------
+# Bootstrap engine tests
+# ---------------------------------------------------------------------------
+
+def _make_panel() -> pl.DataFrame:
+    return pl.DataFrame(
+        {
+            "date": [
+                date(2020, 6, 30),
+                date(2020, 9, 30),
+                date(2020, 12, 31),
+                date(2021, 3, 31),
+                date(2021, 6, 30),
+                date(2021, 9, 30),
+            ],
+            "SPY": [0.04, -0.02, 0.03, 0.05, -0.01, 0.02],
+            "AGG": [0.01, 0.0, 0.01, 0.015, -0.005, 0.008],
+            "CAMBRIDGE_ASSOCIATES": [0.02, 0.01, 0.03, -0.015, 0.025, 0.018],
+            "NCREIF": [0.015, 0.012, 0.01, 0.008, 0.006, 0.009],
+        },
+        schema={
+            "date": pl.Date,
+            "SPY": pl.Float64,
+            "AGG": pl.Float64,
+            "CAMBRIDGE_ASSOCIATES": pl.Float64,
+            "NCREIF": pl.Float64,
+        },
+    )
+
+
+def _make_daily_returns(n: int = 500, seed: int = 0) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    return rng.normal(0.0004, 0.01, size=(n, 2))
+
+
+def test_bootstrap_engine_reproducible_with_seed() -> None:
+    panel = _make_panel()
+    daily = _make_daily_returns()
+    inputs = SimulationInputs(quarterly_panel=panel, public_daily_returns=daily)
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=2000, seed=7, engine="bootstrap")
+
+    tr1, l1 = bootstrap_engine(inputs, config)
+    _tr2, l2 = bootstrap_engine(inputs, config)
+
+    assert np.allclose(l1, l2)
+    assert tr1.shape == (2000,)
+
+
+def test_bootstrap_engine_cvar_exceeds_var() -> None:
+    panel = _make_panel()
+    daily = _make_daily_returns()
+    inputs = SimulationInputs(quarterly_panel=panel, public_daily_returns=daily)
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=8, n_simulations=5000, seed=42, engine="bootstrap")
+
+    _tr, losses = bootstrap_engine(inputs, config)
+
+    assert np.isfinite(losses).all()
+    var = float(np.quantile(losses, config.confidence))
+    cvar = float(losses[losses >= var].mean())
+    assert cvar >= var
+
+
+def test_bootstrap_engine_raises_without_daily_data() -> None:
+    panel = _make_panel()
+    inputs = SimulationInputs(quarterly_panel=panel, public_daily_returns=None)
+    config = MonteCarloConfig(engine="bootstrap")
+
+    with pytest.raises(ValueError, match="public_daily_returns"):
+        bootstrap_engine(inputs, config)
+
+
+def test_run_monte_carlo_cvar_bootstrap_end_to_end(tmp_path) -> None:
+    final_dir = tmp_path / "final"
+    final_dir.mkdir(parents=True)
+
+    # Write 280 consecutive daily prices for SPY and AGG, covering Q1-Q3 2020.
+    base = date(2020, 1, 2)
+    spy_prices = [(base + timedelta(days=i), 100.0 * (1.001 ** i)) for i in range(280)]
+    agg_prices = [(base + timedelta(days=i), 50.0 * (1.0005 ** i)) for i in range(280)]
+    _write_public_daily_prices(final_dir / "SPY.parquet", spy_prices)
+    _write_public_daily_prices(final_dir / "AGG.parquet", agg_prices)
+
+    _write_private_returns(
+        final_dir / "Cambridge_Associates_unsmoothed.parquet",
+        [(date(2020, 6, 30), 0.05), (date(2020, 9, 30), -0.01)],
+    )
+    _write_private_returns(
+        final_dir / "NCREIF.parquet",
+        [(date(2020, 6, 30), 0.02), (date(2020, 9, 30), 0.01)],
+    )
+
+    panel = build_quarterly_return_panel(final_dir, use_unsmoothed_cambridge=True)
+    config = MonteCarloConfig(
+        confidence=0.95, horizon_quarters=4, n_simulations=1000, seed=99, engine="bootstrap"
+    )
+
+    result, _losses = run_monte_carlo_cvar(panel, config, data_dir=final_dir)
+
+    assert result.engine == "bootstrap"
+    assert np.isfinite(result.var)
+    assert np.isfinite(result.cvar)
+    assert result.cvar >= result.var
+    assert result.tail_count > 0
+
+
+def test_run_monte_carlo_cvar_bootstrap_requires_data_dir() -> None:
+    panel = _make_panel()
+    config = MonteCarloConfig(engine="bootstrap")
+
+    with pytest.raises(ValueError, match="data_dir"):
+        run_monte_carlo_cvar(panel, config)

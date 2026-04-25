@@ -46,6 +46,15 @@ def _parse_args() -> argparse.Namespace:
         help="Random seed for deterministic scenario generation.",
     )
     parser.add_argument(
+        "--engine",
+        choices=["gaussian", "bootstrap"],
+        default="gaussian",
+        help=(
+            "Simulation engine. 'gaussian' fits a multivariate normal; 'bootstrap' resamples"
+            " from empirical daily returns for public assets and quarterly returns for private."
+        ),
+    )
+    parser.add_argument(
         "--use-smoothed-cambridge",
         action="store_true",
         help="Use Cambridge_Associates.parquet instead of the unsmoothed series.",
@@ -84,7 +93,7 @@ def run_pipeline(
     )
     write_parquet_atomic(panel, outputs.panel)
 
-    result, _losses = run_monte_carlo_cvar(panel, config)
+    result, _losses = run_monte_carlo_cvar(panel, config, data_dir=DEFAULT_CONFIG.final_dir)
 
     summary_frame = result_to_frame(result)
     write_parquet_atomic(summary_frame, outputs.summary)
@@ -116,6 +125,7 @@ def main() -> int:
         horizon_quarters=args.horizon_quarters,
         n_simulations=args.simulations,
         seed=args.seed,
+        engine=args.engine,
     )
     run_pipeline(
         simulation_config,
