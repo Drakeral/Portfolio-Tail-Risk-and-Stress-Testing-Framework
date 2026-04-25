@@ -150,8 +150,8 @@ def write_cvar_report(
         f"- Simulations: {result.n_simulations}",
         f"- Seed: {result.seed}",
         f"- Cambridge series mode: {cambridge_mode}",
-        "- Portfolio weights: SPY=40%, AGG=20%, CAMBRIDGE_ASSOCIATES=25%, NCREIF=15%",
-        "- Expected returns (p.a.): SPY=6.0%, AGG=4.5%, CAMBRIDGE_ASSOCIATES=9.5%, NCREIF=7.0%",
+        "- Portfolio weights: SPY=40%, AGG=20%, CAI=25%, NCREIF=15%",
+        "- Expected returns (p.a.): SPY=6.0%, AGG=4.5%, CAI=9.5%, NCREIF=7.0%",
         "- Drift: assignment-specified mu; covariance calibrated from historical data",
         "",
         "## Calibration Panel",
@@ -170,23 +170,25 @@ def write_cvar_report(
     if result.fitted_df is not None:
         lines.append(f"- Fitted degrees of freedom: {result.fitted_df:.2f}")
 
+    display_name = {"CAMBRIDGE_ASSOCIATES": "CAI"}
     weights = {col: DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS}
     total_component = sum(result.component_cvar)
     lines += [
         "",
         "## Risk Decomposition (Component CVaR, linear approximation)",
-        f"{'Asset':<26} {'Weight':>7} {'Marginal CVaR':>14} {'Component CVaR':>15} {'% Total':>9}",
-        "-" * 81,
+        f"{'Asset':<12} {'Weight':>7} {'Marginal CVaR':>14} {'Component CVaR':>15} {'% Total':>9}",
+        "-" * 60,
     ]
     for col, mc, cc in zip(  # noqa: B905
         ASSET_COLUMNS, result.marginal_cvar, result.component_cvar
     ):
         pct = cc / total_component * 100 if total_component else 0.0
+        label = display_name.get(col, col)
         lines.append(
-            f"{col:<28} {weights[col]:>8.0%} {mc:>15.4%} {cc:>16.4%} {pct:>11.1f}%"
+            f"{label:<12} {weights[col]:>7.0%} {mc:>14.4%} {cc:>15.4%} {pct:>8.1f}%"
         )
     lines += [
-        f"{'TOTAL':<28} {'100%':>8} {'':>15} {total_component:>16.4%} {'100.0%':>12}",
+        f"{'TOTAL':<12} {'100%':>7} {'':>14} {total_component:>15.4%} {'100.0%':>9}",
         "",
     ]
 
