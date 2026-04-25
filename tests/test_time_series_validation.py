@@ -8,6 +8,7 @@ from calendar_utils import us_equity_sessions
 from config import DEFAULT_CONFIG
 from validate import _time_series_checks
 
+
 def _sample_frame(dates: list[date]) -> pl.DataFrame:
     rows = []
     for idx, current_date in enumerate(dates, start=1):

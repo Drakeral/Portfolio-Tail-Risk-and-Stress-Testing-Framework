@@ -7,7 +7,7 @@ from .unsmoothing import (
 )
 
 __all__ = [
-    "materialize_unsmoothing",
     "materialize_cambridge_unsmoothing",
     "materialize_ncreif_unsmoothing",
+    "materialize_unsmoothing",
 ]
