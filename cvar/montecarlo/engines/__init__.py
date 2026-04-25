@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .block_bootstrap import simulate_terminal_losses as _block_bootstrap
 from .bootstrap import simulate_terminal_losses as _bootstrap
 from .gaussian import simulate_terminal_losses as _gaussian
+from .student_t import simulate_terminal_losses as _student_t
 
 if TYPE_CHECKING:
     import numpy as np
@@ -13,6 +15,8 @@ if TYPE_CHECKING:
 _ENGINES = {
     "gaussian": _gaussian,
     "bootstrap": _bootstrap,
+    "block_bootstrap": _block_bootstrap,
+    "student_t": _student_t,
 }
 
 

@@ -42,6 +42,9 @@ class MonteCarloConfig:
     n_simulations: int = 50_000
     seed: int = 5211
     engine: str = "gaussian"
+    # Mean block length for the stationary block bootstrap engine.
+    # ~4 quarters (1 year) captures typical annual autocorrelation in private asset returns.
+    block_size: int = 4
 
 
 @dataclass(frozen=True, slots=True)

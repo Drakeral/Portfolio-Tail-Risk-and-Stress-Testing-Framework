@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 import pytest
+from sklearn.covariance import LedoitWolf
 
 from cvar.montecarlo import (
     MonteCarloConfig,
@@ -13,7 +14,12 @@ from cvar.montecarlo import (
     build_quarterly_return_panel,
     run_monte_carlo_cvar,
 )
+from cvar.montecarlo.engines.block_bootstrap import (
+    simulate_terminal_losses as block_bootstrap_engine,
+)
 from cvar.montecarlo.engines.bootstrap import simulate_terminal_losses as bootstrap_engine
+from cvar.montecarlo.engines.student_t import fit_degrees_of_freedom
+from cvar.montecarlo.engines.student_t import simulate_terminal_losses as student_t_engine
 
 
 def _write_public_daily_prices(path, prices: list[tuple[date, float]]) -> None:
@@ -289,3 +295,104 @@ def test_run_monte_carlo_cvar_bootstrap_requires_data_dir() -> None:
 
     with pytest.raises(ValueError, match="data_dir"):
         run_monte_carlo_cvar(panel, config)
+
+
+# ---------------------------------------------------------------------------
+# Block bootstrap engine tests
+# ---------------------------------------------------------------------------
+
+def test_block_bootstrap_reproducible_with_seed() -> None:
+    panel = _make_panel()
+    inputs = SimulationInputs(quarterly_panel=panel)
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=2000, seed=7, engine="block_bootstrap", block_size=4)
+
+    _tr1, l1 = block_bootstrap_engine(inputs, config)
+    _tr2, l2 = block_bootstrap_engine(inputs, config)
+
+    assert np.allclose(l1, l2)
+
+
+def test_block_bootstrap_cvar_exceeds_var() -> None:
+    panel = _make_panel()
+    inputs = SimulationInputs(quarterly_panel=panel)
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=8, n_simulations=5000, seed=42, engine="block_bootstrap", block_size=4)
+
+    _tr, losses = block_bootstrap_engine(inputs, config)
+
+    var = float(np.quantile(losses, config.confidence))
+    cvar = float(losses[losses >= var].mean())
+    assert np.isfinite(cvar)
+    assert cvar >= var
+
+
+def test_block_bootstrap_block_size_changes_output() -> None:
+    panel = _make_panel()
+    inputs = SimulationInputs(quarterly_panel=panel)
+    shared = {"confidence": 0.95, "horizon_quarters": 8, "n_simulations": 3000, "seed": 99, "engine": "block_bootstrap"}
+
+    _tr1, l1 = block_bootstrap_engine(inputs, MonteCarloConfig(**shared, block_size=1))
+    _tr2, l2 = block_bootstrap_engine(inputs, MonteCarloConfig(**shared, block_size=6))
+
+    assert not np.allclose(l1, l2)
+
+
+def test_block_bootstrap_via_run_monte_carlo_cvar() -> None:
+    panel = _make_panel()
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=1000, seed=5, engine="block_bootstrap", block_size=4)
+
+    result, _losses = run_monte_carlo_cvar(panel, config)
+
+    assert result.engine == "block_bootstrap"
+    assert np.isfinite(result.var)
+    assert result.cvar >= result.var
+
+
+# ---------------------------------------------------------------------------
+# Student-t + Ledoit-Wolf engine tests
+# ---------------------------------------------------------------------------
+
+def test_student_t_reproducible_with_seed() -> None:
+    panel = _make_panel()
+    inputs = SimulationInputs(quarterly_panel=panel)
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=2000, seed=7, engine="student_t")
+
+    _tr1, l1 = student_t_engine(inputs, config)
+    _tr2, l2 = student_t_engine(inputs, config)
+
+    assert np.allclose(l1, l2)
+
+
+def test_student_t_cvar_exceeds_var() -> None:
+    panel = _make_panel()
+    inputs = SimulationInputs(quarterly_panel=panel)
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=8, n_simulations=5000, seed=42, engine="student_t")
+
+    _tr, losses = student_t_engine(inputs, config)
+
+    var = float(np.quantile(losses, config.confidence))
+    cvar = float(losses[losses >= var].mean())
+    assert np.isfinite(cvar)
+    assert cvar >= var
+
+
+def test_student_t_fitted_df_is_positive_finite() -> None:
+    panel = _make_panel()
+    calibration = panel.select("SPY", "AGG", "CAMBRIDGE_ASSOCIATES", "NCREIF").to_numpy()
+    mu = calibration.mean(axis=0)
+    cov = LedoitWolf().fit(calibration).covariance_
+
+    df = fit_degrees_of_freedom(calibration, mu, cov)
+
+    assert np.isfinite(df)
+    assert df > 2.0
+
+
+def test_student_t_via_run_monte_carlo_cvar() -> None:
+    panel = _make_panel()
+    config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=1000, seed=5, engine="student_t")
+
+    result, _losses = run_monte_carlo_cvar(panel, config)
+
+    assert result.engine == "student_t"
+    assert np.isfinite(result.var)
+    assert result.cvar >= result.var

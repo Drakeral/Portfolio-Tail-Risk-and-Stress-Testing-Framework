@@ -47,12 +47,19 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--engine",
-        choices=["gaussian", "bootstrap"],
+        choices=["gaussian", "bootstrap", "block_bootstrap", "student_t"],
         default="gaussian",
         help=(
-            "Simulation engine. 'gaussian' fits a multivariate normal; 'bootstrap' resamples"
-            " from empirical daily returns for public assets and quarterly returns for private."
+            "Simulation engine: 'gaussian' (multivariate normal), 'student_t' (fat-tailed"
+            " with Ledoit-Wolf shrinkage), 'block_bootstrap' (stationary block bootstrap"
+            " preserving serial dependence), 'bootstrap' (iid daily/quarterly bootstrap)."
         ),
+    )
+    parser.add_argument(
+        "--block-size",
+        type=int,
+        default=4,
+        help="Mean block length in quarters for the block_bootstrap engine (default: 4).",
     )
     parser.add_argument(
         "--use-smoothed-cambridge",
@@ -126,6 +133,7 @@ def main() -> int:
         n_simulations=args.simulations,
         seed=args.seed,
         engine=args.engine,
+        block_size=args.block_size,
     )
     run_pipeline(
         simulation_config,
