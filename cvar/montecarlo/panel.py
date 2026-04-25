@@ -70,8 +70,8 @@ def _read_public_quarterly_returns(path: Path, ticker: str) -> pl.DataFrame:
             (
                 pl.col("year").cast(pl.String)
                 + pl.when(pl.col("quarter") == 1).then(pl.lit("-03-31"))
-                .when(pl.col("quarter") == 2).then(pl.lit("-06-30"))
-                .when(pl.col("quarter") == 3).then(pl.lit("-09-30"))
+                .when(pl.col("quarter") == 2).then(pl.lit("-06-30"))  # noqa: PLR2004
+                .when(pl.col("quarter") == 3).then(pl.lit("-09-30"))  # noqa: PLR2004
                 .otherwise(pl.lit("-12-31"))
             )
             .str.to_date()
@@ -123,7 +123,7 @@ def _read_agg_extended(final_dir: Path) -> pl.DataFrame:
     AGG (iShares Core US Aggregate Bond ETF) only started trading in Sep 2003.
     VBMFX (Vanguard Total Bond Market Index Fund) tracks the same Bloomberg
     Barclays US Aggregate Index and has data back to 1987, giving us ~14 extra
-    quarters (2000 Q1 – 2003 Q3) that would otherwise be lost to the inner join.
+    quarters (2000 Q1 - 2003 Q3) that would otherwise be lost to the inner join.
 
     When VBMFX.parquet is not present the function falls back to AGG only.
     """
