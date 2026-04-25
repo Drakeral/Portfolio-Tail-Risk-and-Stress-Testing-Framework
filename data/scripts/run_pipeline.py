@@ -5,7 +5,6 @@ from dataclasses import replace
 from importlib import import_module
 from pathlib import Path
 import sys
-from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -23,24 +22,16 @@ from validate import (
     validate_ticker,
 )
 
-if TYPE_CHECKING:
-    import logging
 
-
-def _materialize_cambridge_unsmoothing(
-    config: PipelineConfig,
-    logger: logging.Logger,
-) -> dict[str, Path]:
+def _load_smooth_module() -> object:
+    """Dynamically load data.smooth module with fallback path handling."""
     try:
-        module = import_module("data.smooth")
+        return import_module("data.smooth")
     except ModuleNotFoundError:
         project_root = Path(__file__).resolve().parents[2]
         if str(project_root) not in sys.path:
             sys.path.insert(0, str(project_root))
-        module = import_module("data.smooth")
-
-    return module.materialize_cambridge_unsmoothing(config, logger)
-
+        return import_module("data.smooth")
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the daily yfinance Polars pipeline.")
@@ -144,12 +135,16 @@ def main() -> int:
     write_parquet_atomic(final_summary, config.validation_summary_path)
     write_validation_report(final_summary, all_issues, config.validation_report_path, config)
     materialize_final_datasets(config, logger)
-    _materialize_cambridge_unsmoothing(config, logger)
+
+    # Materialize unsmoothed private assets
+    smooth_module = _load_smooth_module()
+    smooth_module.materialize_cambridge_unsmoothing(config, logger)
+    smooth_module.materialize_ncreif_unsmoothing(config, logger)
 
     logger.info(
         (
             "Pipeline complete. Wrote %s, %s, %s, final datasets under %s, "
-            "and smooth outputs under %s."
+            "and unsmoothed private assets (Cambridge PE + NCREIF) under %s."
         ),
         config.issues_path,
         config.validation_summary_path,

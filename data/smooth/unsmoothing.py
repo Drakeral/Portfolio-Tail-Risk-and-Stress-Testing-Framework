@@ -23,7 +23,6 @@ if TYPE_CHECKING:
     from data.scripts.config import PipelineConfig
 
 
-CAMBRIDGE_REPORTED_FILENAME = "Cambridge_Associates.parquet"
 FGW_METHOD_NAME = "Fisher-Geltner-Webb"
 PERCENT_DECIMALS = 2
 QUARTERLY_ANNUALIZATION_FACTOR = math.sqrt(4.0)
@@ -63,6 +62,38 @@ class _UnsmoothingResult:
     lag1_autocorrelation_after: float
 
 
+@dataclass(frozen=True, slots=True)
+class _AssetConfig:
+    """Configuration for asset-specific unsmoothing parameters."""
+
+    reported_filename: str
+    ticker_name: str
+    asset_name: str
+    output_filename: str
+    report_filename: str
+    figure_prefix: str
+
+
+# Asset-specific configurations
+_CAMBRIDGE_CONFIG = _AssetConfig(
+    reported_filename="Cambridge_Associates.parquet",
+    ticker_name="CAMBRIDGE_ASSOCIATES",
+    asset_name="Cambridge Associates US Private Equity Index",
+    output_filename="Cambridge_Associates_unsmoothed.parquet",
+    report_filename="unsmooth.md",  # Legacy name for backward compatibility with tests
+    figure_prefix="cambridge",
+)
+
+_NCREIF_CONFIG = _AssetConfig(
+    reported_filename="NCREIF.parquet",
+    ticker_name="NCREIF",
+    asset_name="NCREIF Property Index",
+    output_filename="NCREIF_unsmoothed.parquet",
+    report_filename="ncreif_unsmoothing_report.md",
+    figure_prefix="ncreif",
+)
+
+
 def _log_extra(ticker: str) -> dict[str, str]:
     return {"stage": "smooth", "ticker": ticker}
 
@@ -80,7 +111,7 @@ def _dataframe_to_markdown_table(df: pl.DataFrame) -> list[str]:
     return [header, separator, *rows]
 
 
-def _validate_reported_cambridge_frame(frame: pl.DataFrame) -> None:
+def _validate_reported_frame(frame: pl.DataFrame, asset_name: str) -> None:
     required_columns = {
         "date",
         "ticker",
@@ -95,10 +126,11 @@ def _validate_reported_cambridge_frame(frame: pl.DataFrame) -> None:
     }
     missing_columns = sorted(required_columns - set(frame.columns))
     if missing_columns:
-        message = f"Cambridge final parquet is missing required columns: {missing_columns}."
+        message = f"{asset_name} final parquet is missing required columns: {missing_columns}."
         raise ValueError(message)
     if frame.is_empty():
-        raise ValueError("Cambridge final parquet is empty.")
+        message = f"{asset_name} final parquet is empty."
+        raise ValueError(message)
 
 
 def _lag1_autocorrelation(values: np.ndarray) -> float:
@@ -111,7 +143,9 @@ def _annualized_volatility(values: np.ndarray) -> float:
     return float(values.std(ddof=1) * QUARTERLY_ANNUALIZATION_FACTOR)
 
 
-def _estimate_unsmoothed_frame(reported_frame: pl.DataFrame) -> _UnsmoothingResult:
+def _estimate_unsmoothed_frame(
+    reported_frame: pl.DataFrame, source_filename: str | None = None
+) -> _UnsmoothingResult:
     base_frame = (
         reported_frame.select(
             "date",
@@ -160,7 +194,7 @@ def _estimate_unsmoothed_frame(reported_frame: pl.DataFrame) -> _UnsmoothingResu
             pl.lit(alpha_hat).alias("alpha_hat"),
             pl.lit(intercept_hat).alias("intercept_hat"),
             pl.lit(FGW_METHOD_NAME).alias("method"),
-            pl.lit(CAMBRIDGE_REPORTED_FILENAME).alias("source_file"),
+            pl.lit(source_filename).alias("source_file"),
         )
         .select(*REPORT_COLUMNS)
     )
@@ -193,7 +227,11 @@ def _style_date_axis(axis: plt.Axes) -> None:
     plt.setp(axis.get_xticklabels(), rotation=45, ha="right")
 
 
-def _write_return_comparison_figure(frame: pl.DataFrame, output_path: Path) -> None:
+def _write_return_comparison_figure(
+    frame: pl.DataFrame,
+    output_path: Path,
+    asset_name: str,
+) -> None:
     fig, axis = plt.subplots(figsize=(12, 5))
     axis.plot(
         frame.get_column("date").to_list(),
@@ -210,7 +248,7 @@ def _write_return_comparison_figure(frame: pl.DataFrame, output_path: Path) -> N
         color="#d62728",
     )
     axis.axhline(0.0, linestyle="--", linewidth=1.0, color="#5b5b5b")
-    axis.set_title("Cambridge Private Equity Quarterly Returns")
+    axis.set_title(f"{asset_name} Quarterly Returns")
     axis.set_xlabel("Quarter")
     axis.set_ylabel("Quarterly return")
     _style_axes_for_percent(axis)
@@ -221,7 +259,11 @@ def _write_return_comparison_figure(frame: pl.DataFrame, output_path: Path) -> N
     plt.close(fig)
 
 
-def _write_growth_of_one_figure(frame: pl.DataFrame, output_path: Path) -> None:
+def _write_growth_of_one_figure(
+    frame: pl.DataFrame,
+    output_path: Path,
+    asset_name: str,
+) -> None:
     plot_frame = frame.with_columns(
         (1.0 + pl.col("reported_return_decimal")).cum_prod().alias("reported_growth"),
         (1.0 + pl.col("unsmoothed_return_decimal")).cum_prod().alias("unsmoothed_growth"),
@@ -241,7 +283,7 @@ def _write_growth_of_one_figure(frame: pl.DataFrame, output_path: Path) -> None:
         linewidth=2.0,
         color="#d62728",
     )
-    axis.set_title("Growth of $1 on the Aligned Cambridge Sample")
+    axis.set_title(f"Growth of $1 on the Aligned {asset_name} Sample")
     axis.set_xlabel("Quarter")
     axis.set_ylabel("Cumulative wealth")
     _style_date_axis(axis)
@@ -251,7 +293,11 @@ def _write_growth_of_one_figure(frame: pl.DataFrame, output_path: Path) -> None:
     plt.close(fig)
 
 
-def _write_distribution_figure(frame: pl.DataFrame, output_path: Path) -> None:
+def _write_distribution_figure(
+    frame: pl.DataFrame,
+    output_path: Path,
+    asset_name: str,
+) -> None:
     reported = frame.get_column("reported_return_decimal").to_numpy()
     unsmoothed = frame.get_column("unsmoothed_return_decimal").to_numpy()
     bins = np.histogram_bin_edges(np.concatenate([reported, unsmoothed]), bins=20)
@@ -259,7 +305,7 @@ def _write_distribution_figure(frame: pl.DataFrame, output_path: Path) -> None:
     fig, axis = plt.subplots(figsize=(10, 5))
     axis.hist(reported, bins=bins, density=True, alpha=0.65, label="Reported / smoothed")
     axis.hist(unsmoothed, bins=bins, density=True, alpha=0.65, label="FGW unsmoothed")
-    axis.set_title("Cambridge Return Distribution Before and After FGW Unsmoothing")
+    axis.set_title(f"{asset_name} Return Distribution Before and After FGW Unsmoothing")
     axis.set_xlabel("Quarterly return")
     axis.set_ylabel("Density")
     _style_axes_for_percent(axis, x_axis=True)
@@ -302,28 +348,25 @@ def _metrics_table(result: _UnsmoothingResult) -> pl.DataFrame:
     )
 
 
-def _figure_link(figure_path: Path, smooth_dir: Path) -> str:
-    return str(figure_path.relative_to(smooth_dir))
-
-
 def _write_unsmoothing_report(
     result: _UnsmoothingResult,
     config: PipelineConfig,
-    figure_paths: dict[str, Path],
+    asset_config: _AssetConfig,
 ) -> None:
-    metrics_table = _dataframe_to_markdown_table(_metrics_table(result))
-    lines = [
-        "# Cambridge Associates FGW Unsmoothing",
+    smooth_dir = config.smooth_dir
+    metrics_lines = _dataframe_to_markdown_table(_metrics_table(result))
+    report_path = smooth_dir / asset_config.report_filename
+
+    report_lines = [
+        f"# {asset_config.asset_name} FGW Unsmoothing",
         "",
         "## Summary",
         (
-            "This report applies Fisher-Geltner-Webb (FGW) unsmoothing to the reported "
-            "Cambridge Associates private equity quarterly return series."
+            f"{asset_config.asset_name} quarterly return series unsmoothed using "
+            "Fisher-Geltner-Webb method."
         ),
-        (
-            "The aligned sample drops the first quarter because the FGW inversion requires "
-            "the prior reported return."
-        ),
+        "The aligned sample drops the first quarter because the FGW inversion "
+        "requires the prior reported return.",
         "",
         "## Method",
         "Reported returns are modeled as:",
@@ -335,82 +378,136 @@ def _write_unsmoothing_report(
         "$$r_t = \\frac{r_t^* - \\alpha r_{t-1}^*}{1 - \\alpha}$$",
         "",
         "## Metrics",
-        *metrics_table,
+        *metrics_lines,
         "",
         "## Interpretation",
         (
-            "The reported Cambridge series exhibits strong positive lag-1 autocorrelation, "
-            "which is consistent with appraisal smoothing. FGW unsmoothing reduces that "
-            "serial dependence and materially increases measured volatility."
+            f"{asset_config.asset_name} exhibits strong positive lag-1 "
+            "autocorrelation (ACF = "
+            f"{result.lag1_autocorrelation_before:.4f}), consistent with appraisal smoothing."
         ),
         (
-            f"Annualised volatility rises from {result.annualized_vol_before:.2%} to "
-            f"{result.annualized_vol_after:.2%}, a {result.vol_ratio:.2f}x increase. "
-            "That higher dispersion is the point of the exercise: the unsmoothed series "
-            "better reflects the underlying economic risk of the private equity exposure."
+            "FGW unsmoothing reduces that serial dependence (ACF → "
+            f"{result.lag1_autocorrelation_after:.4f}) and increases measured volatility."
+        ),
+        (
+            "Annualised volatility rises from "
+            f"{result.annualized_vol_before:.2%} to {result.annualized_vol_after:.2%}, "
+            f"a {result.vol_ratio:.2f}x increase."
         ),
         "",
         "## Figures",
         "### Quarterly Return Comparison",
-        (
-            "![Quarterly return comparison]"
-            f"({_figure_link(figure_paths['return_comparison'], config.smooth_dir)})"
-        ),
+        f"![Return Comparison](figures/{asset_config.figure_prefix}_return_comparison.png)",
         "",
         "### Growth of $1",
-        (
-            "![Growth of one comparison]"
-            f"({_figure_link(figure_paths['growth_of_one'], config.smooth_dir)})"
-        ),
+        f"![Growth of One](figures/{asset_config.figure_prefix}_growth_of_1.png)",
         "",
         "### Distribution Comparison",
-        (
-            "![Distribution comparison]"
-            f"({_figure_link(figure_paths['distribution'], config.smooth_dir)})"
-        ),
-        "",
+        f"![Distribution](figures/{asset_config.figure_prefix}_distribution_comparison.png)",
     ]
-    config.smooth_report_path.write_text("\n".join(lines), encoding="utf-8")
+
+    report_path.write_text("\n".join(report_lines))
+
+
+def materialize_unsmoothing(
+    config: PipelineConfig,
+    asset_class: str,
+    logger: logging.Logger | None = None,
+) -> dict[str, Path]:
+    """
+    Materialize FGW unsmoothed returns and diagnostics for specified asset class.
+
+    Parameters
+    ----------
+    config : PipelineConfig
+        Pipeline configuration with file paths
+    asset_class : str
+        "cambridge" or "ncreif"
+    logger : logging.Logger | None
+        Optional logger instance
+
+    Returns
+    -------
+    dict[str, Path]
+        Dictionary mapping output names to file paths
+    """
+    # Select asset-specific configuration
+    if asset_class.lower() == "cambridge":
+        asset_config = _CAMBRIDGE_CONFIG
+    elif asset_class.lower() == "ncreif":
+        asset_config = _NCREIF_CONFIG
+    else:
+        message = f"Unknown asset class: {asset_class}. Choose 'cambridge' or 'ncreif'."
+        raise ValueError(message)
+
+    if logger is None:
+        logger = logging.getLogger(__name__)
+
+    logger.info(
+        "Materializing %s unsmoothing...",
+        asset_config.asset_name,
+        extra=_log_extra(asset_config.ticker_name),
+    )
+
+    smooth_dir = config.smooth_dir
+    final_dir = config.final_dir
+    figures_dir = smooth_dir / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
+
+    # Read reported asset data
+    reported_frame = read_parquet(final_dir / asset_config.reported_filename)
+    _validate_reported_frame(reported_frame, asset_config.asset_name)
+
+    # Estimate unsmoothed returns
+    result = _estimate_unsmoothed_frame(reported_frame, asset_config.reported_filename)
+
+    logger.info(
+        "%s unsmoothing complete: alpha=%.6f, vol_ratio=%.2fx",
+        asset_config.asset_name,
+        result.alpha_hat,
+        result.vol_ratio,
+        extra=_log_extra(asset_config.ticker_name),
+    )
+
+    # Write unsmoothed parquet
+    output_path = final_dir / asset_config.output_filename
+    write_parquet_atomic(result.frame, output_path)
+    logger.info("Wrote %s", output_path, extra=_log_extra(asset_config.ticker_name))
+
+    # Generate figures
+    return_comparison_path = figures_dir / f"{asset_config.figure_prefix}_return_comparison.png"
+    _write_return_comparison_figure(result.frame, return_comparison_path, asset_config.asset_name)
+
+    growth_of_one_path = figures_dir / f"{asset_config.figure_prefix}_growth_of_1.png"
+    _write_growth_of_one_figure(result.frame, growth_of_one_path, asset_config.asset_name)
+
+    distribution_path = figures_dir / f"{asset_config.figure_prefix}_distribution_comparison.png"
+    _write_distribution_figure(result.frame, distribution_path, asset_config.asset_name)
+
+    # Write report
+    _write_unsmoothing_report(result, config, asset_config)
+
+    return {
+        "unsmoothed_parquet": output_path,
+        "report": smooth_dir / asset_config.report_filename,
+        "return_comparison_figure": return_comparison_path,
+        "growth_of_one_figure": growth_of_one_path,
+        "distribution_figure": distribution_path,
+    }
 
 
 def materialize_cambridge_unsmoothing(
     config: PipelineConfig,
     logger: logging.Logger | None = None,
 ) -> dict[str, Path]:
-    resolved_logger = logger or logging.getLogger("yfinance_pipeline")
-    reported_path = config.final_dir / CAMBRIDGE_REPORTED_FILENAME
-    reported_frame = read_parquet(reported_path)
-    _validate_reported_cambridge_frame(reported_frame)
+    """Backward-compatible wrapper for Cambridge unsmoothing."""
+    return materialize_unsmoothing(config, "cambridge", logger)
 
-    result = _estimate_unsmoothed_frame(reported_frame)
-    write_parquet_atomic(result.frame, config.cambridge_unsmoothed_final_path)
 
-    figure_paths = {
-        "return_comparison": config.smooth_figures_dir / "cambridge_return_comparison.png",
-        "growth_of_one": config.smooth_figures_dir / "cambridge_growth_of_1.png",
-        "distribution": config.smooth_figures_dir / "cambridge_distribution_comparison.png",
-    }
-    _write_return_comparison_figure(result.frame, figure_paths["return_comparison"])
-    _write_growth_of_one_figure(result.frame, figure_paths["growth_of_one"])
-    _write_distribution_figure(result.frame, figure_paths["distribution"])
-    _write_unsmoothing_report(result, config, figure_paths)
-
-    resolved_logger.info(
-        (
-            "Wrote Cambridge FGW unsmoothing artifacts to %s and %s "
-            "(alpha_hat=%.12f, annualized_vol_before=%.6f, annualized_vol_after=%.6f)."
-        ),
-        config.cambridge_unsmoothed_final_path,
-        config.smooth_dir,
-        result.alpha_hat,
-        result.annualized_vol_before,
-        result.annualized_vol_after,
-        extra=_log_extra("CAMBRIDGE_ASSOCIATES"),
-    )
-    return {
-        "unsmoothed_parquet": config.cambridge_unsmoothed_final_path,
-        "report": config.smooth_report_path,
-        "return_comparison_figure": figure_paths["return_comparison"],
-        "growth_of_one_figure": figure_paths["growth_of_one"],
-        "distribution_figure": figure_paths["distribution"],
-    }
+def materialize_ncreif_unsmoothing(
+    config: PipelineConfig,
+    logger: logging.Logger | None = None,
+) -> dict[str, Path]:
+    """Backward-compatible wrapper for NCREIF unsmoothing."""
+    return materialize_unsmoothing(config, "ncreif", logger)
