@@ -1,28 +1,37 @@
 # Monte Carlo CVaR Report
 
 ## Configuration
-- Engine: student_t
-- Confidence level: 95.00%
-- Horizon: 12 quarters
-- Simulations: 50000
-- Seed: 5211
-- Cambridge series mode: unsmoothed
-- Portfolio weights: SPY=40%, AGG=20%, CAI=25%, NCREIF=15%
-- Expected returns (p.a.): SPY=6.0%, AGG=4.5%, CAI=9.5%, NCREIF=7.0%
-- Drift: assignment-specified mu; covariance calibrated from historical data
+
+| Parameter | Value |
+|-----------|-------|
+| Engine | student_t |
+| Confidence level | 95.00% |
+| Horizon | 12 quarters |
+| Simulations | 50,000 |
+| Seed | 5211 |
+| Cambridge series | unsmoothed |
+| Portfolio weights | SPY=40%, AGG=20%, CAI=25%, NCREIF=15% |
+| Expected returns (p.a.) | SPY=6.0%, AGG=4.5%, CAI=9.5%, NCREIF=7.0% |
+| Drift | Assignment-specified μ; covariance from historical data |
 
 ## Calibration Panel
-- Rows used: 58
-- Date range: 2003-12-31 to 2023-06-30
-- Columns: date, SPY, AGG, CAMBRIDGE_ASSOCIATES, NCREIF
 
-## Risk Metrics (loss convention)
-- VaR: 14.015059%
-- CVaR: 27.343352%
-- Tail count: 2500
-- Mean terminal return: 21.474906%
-- Terminal return standard deviation: 25.130140%
-- Fitted degrees of freedom: 2.88
+| Parameter | Value |
+|-----------|-------|
+| Rows used | 58 |
+| Date range | 2003-12-31 to 2023-06-30 |
+| Columns | date, SPY, AGG, CAMBRIDGE_ASSOCIATES, NCREIF |
+
+## Risk Metrics
+
+| Metric | Value |
+|--------|------:|
+| VaR (95%) | 14.0151% |
+| CVaR (95%) | 27.3434% |
+| Tail scenarios | 2,500 |
+| Mean terminal return | 21.4749% |
+| Terminal return std | 25.1301% |
+| Fitted degrees of freedom | 2.88 |
 
 ## Risk Decomposition (Component CVaR, linear approximation)
 

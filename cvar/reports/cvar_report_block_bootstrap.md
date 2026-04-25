@@ -1,27 +1,36 @@
 # Monte Carlo CVaR Report
 
 ## Configuration
-- Engine: block_bootstrap
-- Confidence level: 95.00%
-- Horizon: 12 quarters
-- Simulations: 50000
-- Seed: 5211
-- Cambridge series mode: unsmoothed
-- Portfolio weights: SPY=40%, AGG=20%, CAI=25%, NCREIF=15%
-- Expected returns (p.a.): SPY=6.0%, AGG=4.5%, CAI=9.5%, NCREIF=7.0%
-- Drift: assignment-specified mu; covariance calibrated from historical data
+
+| Parameter | Value |
+|-----------|-------|
+| Engine | block_bootstrap |
+| Confidence level | 95.00% |
+| Horizon | 12 quarters |
+| Simulations | 50,000 |
+| Seed | 5211 |
+| Cambridge series | unsmoothed |
+| Portfolio weights | SPY=40%, AGG=20%, CAI=25%, NCREIF=15% |
+| Expected returns (p.a.) | SPY=6.0%, AGG=4.5%, CAI=9.5%, NCREIF=7.0% |
+| Drift | Assignment-specified μ; covariance from historical data |
 
 ## Calibration Panel
-- Rows used: 58
-- Date range: 2003-12-31 to 2023-06-30
-- Columns: date, SPY, AGG, CAMBRIDGE_ASSOCIATES, NCREIF
 
-## Risk Metrics (loss convention)
-- VaR: 23.913603%
-- CVaR: 32.562837%
-- Tail count: 2500
-- Mean terminal return: 22.087622%
-- Terminal return standard deviation: 28.681348%
+| Parameter | Value |
+|-----------|-------|
+| Rows used | 58 |
+| Date range | 2003-12-31 to 2023-06-30 |
+| Columns | date, SPY, AGG, CAMBRIDGE_ASSOCIATES, NCREIF |
+
+## Risk Metrics
+
+| Metric | Value |
+|--------|------:|
+| VaR (95%) | 23.9136% |
+| CVaR (95%) | 32.5628% |
+| Tail scenarios | 2,500 |
+| Mean terminal return | 22.0876% |
+| Terminal return std | 28.6813% |
 
 ## Risk Decomposition (Component CVaR, linear approximation)
 
