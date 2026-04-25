@@ -164,6 +164,11 @@ def write_cvar_report(
         f"| Rows used | {result.calibration_rows} |",
         f"| Date range | {start_date} to {end_date} |",
         f"| Columns | {', '.join(panel.columns)} |",
+        *([
+            "| AGG proxy | VBMFX (Vanguard Total Bond Market Index Fund) used for "
+            f"{start_date} to 2003-09-30 — AGG ETF inception was Sep 2003; "
+            "VBMFX tracks the same Bloomberg Barclays US Aggregate Index |",
+        ] if str(start_date) < "2003-10-01" else []),
         "",
         "## Risk Metrics",
         "",
