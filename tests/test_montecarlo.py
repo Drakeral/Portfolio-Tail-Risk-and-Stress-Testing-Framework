@@ -224,8 +224,8 @@ def test_block_bootstrap_reproducible_with_seed() -> None:
     inputs = SimulationInputs(quarterly_panel=panel)
     config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=2000, seed=7, engine="block_bootstrap", block_size=4)
 
-    _tr1, l1 = block_bootstrap_engine(inputs, config)
-    _tr2, l2 = block_bootstrap_engine(inputs, config)
+    _tr1, l1, _sc1, _df1 = block_bootstrap_engine(inputs, config)
+    _tr2, l2, _sc2, _df2 = block_bootstrap_engine(inputs, config)
 
     assert np.allclose(l1, l2)
 
@@ -235,7 +235,7 @@ def test_block_bootstrap_cvar_exceeds_var() -> None:
     inputs = SimulationInputs(quarterly_panel=panel)
     config = MonteCarloConfig(confidence=0.95, horizon_quarters=8, n_simulations=5000, seed=42, engine="block_bootstrap", block_size=4)
 
-    _tr, losses = block_bootstrap_engine(inputs, config)
+    _tr, losses, _sc, _df = block_bootstrap_engine(inputs, config)
 
     var = float(np.quantile(losses, config.confidence))
     cvar = float(losses[losses >= var].mean())
@@ -248,8 +248,8 @@ def test_block_bootstrap_block_size_changes_output() -> None:
     inputs = SimulationInputs(quarterly_panel=panel)
     shared = {"confidence": 0.95, "horizon_quarters": 8, "n_simulations": 3000, "seed": 99, "engine": "block_bootstrap"}
 
-    _tr1, l1 = block_bootstrap_engine(inputs, MonteCarloConfig(**shared, block_size=1))
-    _tr2, l2 = block_bootstrap_engine(inputs, MonteCarloConfig(**shared, block_size=6))
+    _tr1, l1, _sc1, _df1 = block_bootstrap_engine(inputs, MonteCarloConfig(**shared, block_size=1))
+    _tr2, l2, _sc2, _df2 = block_bootstrap_engine(inputs, MonteCarloConfig(**shared, block_size=6))
 
     assert not np.allclose(l1, l2)
 
@@ -274,8 +274,8 @@ def test_student_t_reproducible_with_seed() -> None:
     inputs = SimulationInputs(quarterly_panel=panel)
     config = MonteCarloConfig(confidence=0.95, horizon_quarters=4, n_simulations=2000, seed=7, engine="student_t")
 
-    _tr1, l1 = student_t_engine(inputs, config)
-    _tr2, l2 = student_t_engine(inputs, config)
+    _tr1, l1, _sc1, _df1 = student_t_engine(inputs, config)
+    _tr2, l2, _sc2, _df2 = student_t_engine(inputs, config)
 
     assert np.allclose(l1, l2)
 
@@ -285,7 +285,7 @@ def test_student_t_cvar_exceeds_var() -> None:
     inputs = SimulationInputs(quarterly_panel=panel)
     config = MonteCarloConfig(confidence=0.95, horizon_quarters=8, n_simulations=5000, seed=42, engine="student_t")
 
-    _tr, losses = student_t_engine(inputs, config)
+    _tr, losses, _sc, _df = student_t_engine(inputs, config)
 
     var = float(np.quantile(losses, config.confidence))
     cvar = float(losses[losses >= var].mean())

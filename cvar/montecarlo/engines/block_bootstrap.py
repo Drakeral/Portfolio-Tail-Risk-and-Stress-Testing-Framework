@@ -49,7 +49,7 @@ def _stationary_block_bootstrap(
 def simulate_terminal_losses(
     inputs: SimulationInputs,
     config: MonteCarloConfig,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, None]:
     """Simulate terminal losses via a stationary block bootstrap on the quarterly panel.
 
     Sampling complete rows preserves the full four-asset joint distribution,
@@ -57,8 +57,8 @@ def simulate_terminal_losses(
     dependence (autocorrelation) in private asset returns that an i.i.d. bootstrap
     would miss.
 
-    With ~95 quarterly rows and block_size=4, the effective number of independent
-    blocks is ~24 — a real limitation, but unavoidable given the data history.
+    Returns (terminal_returns, losses, scenarios, None).
+    scenarios shape: (n_simulations, horizon_quarters, n_assets).
     """
     if config.block_size < 1:
         raise ValueError("block_size must be at least 1.")
@@ -89,4 +89,4 @@ def simulate_terminal_losses(
     terminal_wealth = np.prod(1.0 + quarterly_portfolio_returns, axis=1)
     terminal_returns = terminal_wealth - 1.0
     losses = -terminal_returns
-    return terminal_returns, losses
+    return terminal_returns, losses, scenarios, None

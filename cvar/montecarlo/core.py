@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
-from .config import SimulationInputs
+from .config import ASSET_COLUMNS, DEFAULT_WEIGHTS, SimulationInputs
 from .engines import simulate_terminal_losses
 from .panel import validate_model_inputs
 
@@ -32,6 +32,31 @@ class MonteCarloResult:
     tail_count: int
     mean_terminal_return: float
     terminal_return_std: float
+    # Per-asset risk decomposition (Euler allocation, linear approximation).
+    # marginal_cvar[i] = -E[sum_q r_{i,q} | loss > VaR]
+    # component_cvar[i] = w_i * marginal_cvar[i]; sum == cvar (approx).
+    marginal_cvar: tuple[float, ...]
+    component_cvar: tuple[float, ...]
+    # Degrees of freedom fitted by the student_t engine; None for other engines.
+    fitted_df: float | None
+
+
+def _compute_risk_decomposition(
+    scenarios: np.ndarray,
+    losses: np.ndarray,
+    var: float,
+    weights: np.ndarray,
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Marginal and component CVaR via conditional expectation over tail scenarios.
+
+    Uses a linear approximation: asset contribution ≈ w_i * sum_q r_{i,q}.
+    Components sum to portfolio CVaR under this approximation (Euler's theorem).
+    """
+    tail = scenarios[losses >= var]  # (n_tail, horizon_q, n_assets)
+    horizon_returns = tail.sum(axis=1)  # (n_tail, n_assets) — sum across quarters
+    marginal = tuple(-float(v) for v in horizon_returns.mean(axis=0))
+    component = tuple(float(w * m) for w, m in zip(weights, marginal, strict=False))
+    return marginal, component
 
 
 def run_monte_carlo_cvar(
@@ -49,13 +74,17 @@ def run_monte_carlo_cvar(
         raise ValueError("n_simulations must be positive.")
 
     inputs = SimulationInputs(quarterly_panel=panel)
-    terminal_returns, losses = simulate_terminal_losses(inputs, config)
+    terminal_returns, losses, scenarios, fitted_df = simulate_terminal_losses(inputs, config)
+
     var = float(np.quantile(losses, config.confidence))
     tail_losses = losses[losses >= var]
     if tail_losses.size == 0:
         raise ValueError(
             "No tail losses found for CVaR estimation; check simulation configuration."
         )
+
+    weights = np.asarray([DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS], dtype=np.float64)
+    marginal_cvar, component_cvar = _compute_risk_decomposition(scenarios, losses, var, weights)
 
     result = MonteCarloResult(
         confidence=config.confidence,
@@ -69,27 +98,35 @@ def run_monte_carlo_cvar(
         tail_count=int(tail_losses.size),
         mean_terminal_return=float(terminal_returns.mean()),
         terminal_return_std=float(terminal_returns.std(ddof=1)),
+        marginal_cvar=marginal_cvar,
+        component_cvar=component_cvar,
+        fitted_df=fitted_df,
     )
     return result, losses
 
 
 def result_to_frame(result: MonteCarloResult) -> pl.DataFrame:
-    return pl.DataFrame(
-        {
-            "as_of_utc": [datetime.now(UTC).replace(microsecond=0).isoformat()],
-            "confidence": [result.confidence],
-            "horizon_quarters": [result.horizon_quarters],
-            "n_simulations": [result.n_simulations],
-            "seed": [result.seed],
-            "engine": [result.engine],
-            "calibration_rows": [result.calibration_rows],
-            "var_loss": [result.var],
-            "cvar_loss": [result.cvar],
-            "tail_count": [result.tail_count],
-            "mean_terminal_return": [result.mean_terminal_return],
-            "terminal_return_std": [result.terminal_return_std],
-        }
-    )
+    row: dict = {
+        "as_of_utc": [datetime.now(UTC).replace(microsecond=0).isoformat()],
+        "confidence": [result.confidence],
+        "horizon_quarters": [result.horizon_quarters],
+        "n_simulations": [result.n_simulations],
+        "seed": [result.seed],
+        "engine": [result.engine],
+        "calibration_rows": [result.calibration_rows],
+        "var_loss": [result.var],
+        "cvar_loss": [result.cvar],
+        "tail_count": [result.tail_count],
+        "mean_terminal_return": [result.mean_terminal_return],
+        "terminal_return_std": [result.terminal_return_std],
+        "fitted_df": [result.fitted_df],
+    }
+    for col, mc, cc in zip(  # noqa: B905
+        ASSET_COLUMNS, result.marginal_cvar, result.component_cvar
+    ):
+        row[f"marginal_cvar_{col}"] = [mc]
+        row[f"component_cvar_{col}"] = [cc]
+    return pl.DataFrame(row)
 
 
 def write_cvar_report(
@@ -128,7 +165,30 @@ def write_cvar_report(
         f"- Tail count: {result.tail_count}",
         f"- Mean terminal return: {result.mean_terminal_return:.6%}",
         f"- Terminal return standard deviation: {result.terminal_return_std:.6%}",
+    ]
+
+    if result.fitted_df is not None:
+        lines.append(f"- Fitted degrees of freedom: {result.fitted_df:.2f}")
+
+    weights = {col: DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS}
+    total_component = sum(result.component_cvar)
+    lines += [
+        "",
+        "## Risk Decomposition (Component CVaR, linear approximation)",
+        f"{'Asset':<26} {'Weight':>7} {'Marginal CVaR':>14} {'Component CVaR':>15} {'% Total':>9}",
+        "-" * 81,
+    ]
+    for col, mc, cc in zip(  # noqa: B905
+        ASSET_COLUMNS, result.marginal_cvar, result.component_cvar
+    ):
+        pct = cc / total_component * 100 if total_component else 0.0
+        lines.append(
+            f"{col:<28} {weights[col]:>8.0%} {mc:>15.4%} {cc:>16.4%} {pct:>11.1f}%"
+        )
+    lines += [
+        f"{'TOTAL':<28} {'100%':>8} {'':>15} {total_component:>16.4%} {'100.0%':>12}",
         "",
     ]
+
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines), encoding="utf-8")
