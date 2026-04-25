@@ -176,19 +176,18 @@ def write_cvar_report(
     lines += [
         "",
         "## Risk Decomposition (Component CVaR, linear approximation)",
-        f"{'Asset':<12} {'Weight':>7} {'Marginal CVaR':>14} {'Component CVaR':>15} {'% Total':>9}",
-        "-" * 60,
+        "",
+        "| Asset | Weight | Marginal CVaR | Component CVaR | % of Total |",
+        "|-------|-------:|-------------:|---------------:|-----------:|",
     ]
     for col, mc, cc in zip(  # noqa: B905
         ASSET_COLUMNS, result.marginal_cvar, result.component_cvar
     ):
         pct = cc / total_component * 100 if total_component else 0.0
         label = display_name.get(col, col)
-        lines.append(
-            f"{label:<12} {weights[col]:>7.0%} {mc:>14.4%} {cc:>15.4%} {pct:>8.1f}%"
-        )
+        lines.append(f"| {label} | {weights[col]:.0%} | {mc:.4%} | {cc:.4%} | {pct:.1f}% |")
     lines += [
-        f"{'TOTAL':<12} {'100%':>7} {'':>14} {total_component:>15.4%} {'100.0%':>9}",
+        f"| **TOTAL** | **100%** | | **{total_component:.4%}** | **100.0%** |",
         "",
     ]
 

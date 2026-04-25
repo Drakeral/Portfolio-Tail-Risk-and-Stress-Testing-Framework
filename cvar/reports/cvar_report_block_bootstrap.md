@@ -24,10 +24,11 @@
 - Terminal return standard deviation: 28.681348%
 
 ## Risk Decomposition (Component CVaR, linear approximation)
-Asset         Weight  Marginal CVaR  Component CVaR   % Total
-------------------------------------------------------------
-SPY              40%       47.1616%        18.8646%     52.0%
-AGG              20%      -11.0793%        -2.2159%     -6.1%
-CAI              25%       83.5228%        20.8807%     57.5%
-NCREIF           15%       -8.2886%        -1.2433%     -3.4%
-TOTAL           100%                       36.2862%    100.0%
+
+| Asset | Weight | Marginal CVaR | Component CVaR | % of Total |
+|-------|-------:|-------------:|---------------:|-----------:|
+| SPY | 40% | 47.1616% | 18.8646% | 52.0% |
+| AGG | 20% | -11.0793% | -2.2159% | -6.1% |
+| CAI | 25% | 83.5228% | 20.8807% | 57.5% |
+| NCREIF | 15% | -8.2886% | -1.2433% | -3.4% |
+| **TOTAL** | **100%** | | **36.2862%** | **100.0%** |
