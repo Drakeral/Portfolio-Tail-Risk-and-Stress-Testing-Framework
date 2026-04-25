@@ -210,7 +210,5 @@ __marimo__/
 .DS_Store
 **/.DS_Store
 
-# Claude Code
-# settings.json (project hooks) is intentionally tracked.
-# settings.local.json contains personal permission overrides — keep it private.
-.claude/settings.local.json
+# Claude Code — entire directory is local only
+.claude/
