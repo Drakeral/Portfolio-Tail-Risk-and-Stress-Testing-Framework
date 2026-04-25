@@ -75,14 +75,20 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--summary-output",
         type=Path,
-        default=DEFAULT_REPORTS_DIR / "cvar_summary.parquet",
-        help="Output parquet path for CVaR metrics.",
+        default=None,
+        help=(
+            "Output parquet path for CVaR metrics. "
+            "Defaults to cvar_summary_{engine}.parquet in the reports directory."
+        ),
     )
     parser.add_argument(
         "--report-output",
         type=Path,
-        default=DEFAULT_REPORTS_DIR / "cvar_report.md",
-        help="Output markdown path for a human-readable summary.",
+        default=None,
+        help=(
+            "Output markdown path for a human-readable summary. "
+            "Defaults to cvar_report_{engine}.md in the reports directory."
+        ),
     )
     return parser.parse_args()
 
@@ -135,12 +141,13 @@ def main() -> int:
         engine=args.engine,
         block_size=args.block_size,
     )
+    engine = args.engine
     run_pipeline(
         simulation_config,
         outputs=OutputPaths(
             panel=args.panel_output,
-            summary=args.summary_output,
-            report=args.report_output,
+            summary=args.summary_output or DEFAULT_REPORTS_DIR / f"cvar_summary_{engine}.parquet",
+            report=args.report_output or DEFAULT_REPORTS_DIR / f"cvar_report_{engine}.md",
         ),
         use_unsmoothed_cambridge=not args.use_smoothed_cambridge,
         logger=logger,
