@@ -9,7 +9,7 @@ import polars as pl
 
 from .config import SimulationInputs
 from .engines import simulate_terminal_losses
-from .panel import load_aligned_daily_returns, validate_model_inputs
+from .panel import validate_model_inputs
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -34,34 +34,11 @@ class MonteCarloResult:
     terminal_return_std: float
 
 
-def _build_inputs(
-    panel: pl.DataFrame,
-    config: MonteCarloConfig,
-    data_dir: Path | None,
-) -> SimulationInputs:
-    if config.engine == "bootstrap":
-        if data_dir is None:
-            raise ValueError(
-                "data_dir is required when using the bootstrap engine. "
-                "Pass the directory containing SPY.parquet and AGG.parquet."
-            )
-        return SimulationInputs(
-            quarterly_panel=panel,
-            public_daily_returns=load_aligned_daily_returns(data_dir),
-        )
-    return SimulationInputs(quarterly_panel=panel)
-
-
 def run_monte_carlo_cvar(
     panel: pl.DataFrame,
     config: MonteCarloConfig,
-    *,
-    data_dir: Path | None = None,
 ) -> tuple[MonteCarloResult, np.ndarray]:
-    """Run the Monte Carlo engine and return summary metrics plus simulated losses.
-
-    data_dir: directory containing raw parquet files. Required when config.engine='bootstrap'.
-    """
+    """Run the Monte Carlo engine and return summary metrics plus simulated losses."""
     validate_model_inputs(panel)
 
     if not (0.0 < config.confidence < 1.0):
@@ -71,7 +48,7 @@ def run_monte_carlo_cvar(
     if config.n_simulations <= 0:
         raise ValueError("n_simulations must be positive.")
 
-    inputs = _build_inputs(panel, config, data_dir)
+    inputs = SimulationInputs(quarterly_panel=panel)
     terminal_returns, losses = simulate_terminal_losses(inputs, config)
     var = float(np.quantile(losses, config.confidence))
     tail_losses = losses[losses >= var]

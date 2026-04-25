@@ -4,12 +4,10 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from .config import ASSET_COLUMNS, MIN_CALIBRATION_ROWS, PUBLIC_ASSET_COLUMNS
+from .config import ASSET_COLUMNS, MIN_CALIBRATION_ROWS
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import numpy as np
 
 
 def validate_model_inputs(panel: pl.DataFrame) -> None:
@@ -144,39 +142,3 @@ def build_quarterly_return_panel(
 
     validate_model_inputs(panel)
     return panel
-
-
-def load_aligned_daily_returns(final_dir: Path) -> np.ndarray:
-    """Load and align daily returns for public assets (SPY, AGG).
-
-    Returns shape (n_days, 2) with columns ordered as PUBLIC_ASSET_COLUMNS.
-    Dates are inner-joined so only days present in both series are included,
-    preserving the SPY-AGG daily correlation for bootstrapping.
-    """
-    frames = []
-    for ticker in PUBLIC_ASSET_COLUMNS:
-        raw = pl.read_parquet(final_dir / f"{ticker}.parquet")
-        price_col = "adj_close" if "adj_close" in raw.columns else "close"
-        if price_col not in raw.columns:
-            msg = f"{ticker}.parquet must contain 'adj_close' or 'close'."
-            raise ValueError(msg)
-        daily = (
-            raw.select(
-                pl.col("date").cast(pl.Date),
-                pl.col(price_col).cast(pl.Float64, strict=False).alias("price"),
-            )
-            .drop_nulls()
-            .sort("date")
-            .with_columns(
-                (pl.col("price") / pl.col("price").shift(1) - 1.0).alias(ticker)
-            )
-            .drop_nulls([ticker])
-            .select("date", ticker)
-        )
-        frames.append(daily)
-
-    aligned = frames[0]
-    for frame in frames[1:]:
-        aligned = aligned.join(frame, on="date", how="inner")
-
-    return aligned.select(*PUBLIC_ASSET_COLUMNS).to_numpy()

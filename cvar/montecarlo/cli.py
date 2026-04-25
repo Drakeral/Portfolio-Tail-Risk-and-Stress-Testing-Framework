@@ -47,12 +47,12 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--engine",
-        choices=["gaussian", "bootstrap", "block_bootstrap", "student_t"],
+        choices=["gaussian", "block_bootstrap", "student_t"],
         default="gaussian",
         help=(
             "Simulation engine: 'gaussian' (multivariate normal), 'student_t' (fat-tailed"
             " with Ledoit-Wolf shrinkage), 'block_bootstrap' (stationary block bootstrap"
-            " preserving serial dependence), 'bootstrap' (iid daily/quarterly bootstrap)."
+            " preserving full cross-asset correlation and serial dependence)."
         ),
     )
     parser.add_argument(
@@ -100,7 +100,7 @@ def run_pipeline(
     )
     write_parquet_atomic(panel, outputs.panel)
 
-    result, _losses = run_monte_carlo_cvar(panel, config, data_dir=DEFAULT_CONFIG.final_dir)
+    result, _losses = run_monte_carlo_cvar(panel, config)
 
     summary_frame = result_to_frame(result)
     write_parquet_atomic(summary_frame, outputs.summary)
