@@ -5,6 +5,7 @@ import numpy as np
 from cvar.montecarlo.config import (
     ASSET_COLUMNS,
     DEFAULT_WEIGHTS,
+    EXPECTED_QUARTERLY_RETURNS,
     MonteCarloConfig,
     SimulationInputs,
 )
@@ -64,15 +65,25 @@ def simulate_terminal_losses(
 
     calibration = inputs.quarterly_panel.select(*ASSET_COLUMNS).to_numpy()
     weights = np.asarray([DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS], dtype=np.float64)
+    assignment_mu = np.asarray(
+        [EXPECTED_QUARTERLY_RETURNS[col] for col in ASSET_COLUMNS], dtype=np.float64
+    )
+
+    # Recentered bootstrap: remove historical mean from each observation so the
+    # bootstrap samples pure dependence/volatility structure, then add the
+    # assignment-specified drift back to each simulated quarter.
+    hist_mu = calibration.mean(axis=0)
+    demeaned = calibration - hist_mu
 
     rng = np.random.default_rng(config.seed)
     scenarios = _stationary_block_bootstrap(
-        calibration,
+        demeaned,
         config.n_simulations,
         config.horizon_quarters,
         config.block_size,
         rng,
     )
+    scenarios = scenarios + assignment_mu
 
     quarterly_portfolio_returns = scenarios @ weights  # (n_simulations, horizon_quarters)
     terminal_wealth = np.prod(1.0 + quarterly_portfolio_returns, axis=1)

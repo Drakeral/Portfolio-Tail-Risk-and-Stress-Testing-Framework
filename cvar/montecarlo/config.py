@@ -23,6 +23,22 @@ DEFAULT_WEIGHTS = {
     "NCREIF": 0.15,
 }
 
+# Assignment-specified annual expected returns.
+EXPECTED_ANNUAL_RETURNS = {
+    "SPY": 0.060,
+    "AGG": 0.045,
+    "CAMBRIDGE_ASSOCIATES": 0.095,
+    "NCREIF": 0.070,
+}
+
+# Compounded to quarterly: (1 + r_annual)^(1/4) - 1.
+# Used as the drift vector mu in all simulation engines; historical data
+# calibrates only the covariance / dependence structure.
+EXPECTED_QUARTERLY_RETURNS = {
+    col: (1.0 + EXPECTED_ANNUAL_RETURNS[col]) ** 0.25 - 1.0
+    for col in ASSET_COLUMNS
+}
+
 MONTECARLO_PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULT_REPORTS_DIR = MONTECARLO_PACKAGE_DIR.parent / "reports"
 

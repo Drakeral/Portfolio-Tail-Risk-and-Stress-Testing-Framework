@@ -5,6 +5,7 @@ import numpy as np
 from cvar.montecarlo.config import (
     ASSET_COLUMNS,
     DEFAULT_WEIGHTS,
+    EXPECTED_QUARTERLY_RETURNS,
     MonteCarloConfig,
     SimulationInputs,
 )
@@ -16,7 +17,7 @@ def simulate_terminal_losses(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate terminal returns and losses using quarterly multivariate normal draws."""
     calibration = inputs.quarterly_panel.select(*ASSET_COLUMNS).to_numpy()
-    mu = calibration.mean(axis=0)
+    mu = np.asarray([EXPECTED_QUARTERLY_RETURNS[col] for col in ASSET_COLUMNS], dtype=np.float64)
     cov = np.cov(calibration, rowvar=False, ddof=1)
 
     rng = np.random.default_rng(config.seed)

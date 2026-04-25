@@ -114,6 +114,8 @@ def write_cvar_report(
         f"- Seed: {result.seed}",
         f"- Cambridge series mode: {cambridge_mode}",
         "- Portfolio weights: SPY=40%, AGG=20%, CAMBRIDGE_ASSOCIATES=25%, NCREIF=15%",
+        "- Expected returns (p.a.): SPY=6.0%, AGG=4.5%, CAMBRIDGE_ASSOCIATES=9.5%, NCREIF=7.0%",
+        "- Drift: assignment-specified mu; covariance calibrated from historical data",
         "",
         "## Calibration Panel",
         f"- Rows used: {result.calibration_rows}",

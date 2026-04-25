@@ -8,6 +8,7 @@ from sklearn.covariance import LedoitWolf
 from cvar.montecarlo.config import (
     ASSET_COLUMNS,
     DEFAULT_WEIGHTS,
+    EXPECTED_QUARTERLY_RETURNS,
     MonteCarloConfig,
     SimulationInputs,
 )
@@ -48,7 +49,7 @@ def simulate_terminal_losses(
     where shape = cov * (df-2)/df so that Cov(T) = cov.
     """
     calibration = inputs.quarterly_panel.select(*ASSET_COLUMNS).to_numpy()
-    mu = calibration.mean(axis=0)
+    mu = np.asarray([EXPECTED_QUARTERLY_RETURNS[col] for col in ASSET_COLUMNS], dtype=np.float64)
 
     cov = LedoitWolf().fit(calibration).covariance_
     df = fit_degrees_of_freedom(calibration, mu, cov)
