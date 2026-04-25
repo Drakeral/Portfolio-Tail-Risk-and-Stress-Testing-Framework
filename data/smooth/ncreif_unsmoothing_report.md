@@ -1,4 +1,4 @@
-# NCREIF FGW Unsmoothing
+# NCREIF Property Index FGW Unsmoothing
 
 ## Summary
 NCREIF Property Index quarterly return series unsmoothed using Fisher-Geltner-Webb method.
@@ -29,7 +29,7 @@ $$r_t = \frac{r_t^* - \alpha r_{t-1}^*}{1 - \alpha}$$
 | lag1_autocorrelation_after | 0.540834 |
 
 ## Interpretation
-NCREIF exhibits strong positive lag-1 autocorrelation (ACF = 0.9009), consistent with appraisal smoothing.
+NCREIF Property Index exhibits strong positive lag-1 autocorrelation (ACF = 0.9009), consistent with appraisal smoothing.
 FGW unsmoothing reduces that serial dependence (ACF → 0.5408) and increases measured volatility.
 Annualised volatility rises from 4.28% to 19.61%, a 4.59x increase.
 

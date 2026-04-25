@@ -1,7 +1,7 @@
-# Cambridge Associates FGW Unsmoothing
+# Cambridge Associates US Private Equity Index FGW Unsmoothing
 
 ## Summary
-This report applies Fisher-Geltner-Webb (FGW) unsmoothing to the reported Cambridge Associates private equity quarterly return series.
+Cambridge Associates US Private Equity Index quarterly return series unsmoothed using Fisher-Geltner-Webb method.
 The aligned sample drops the first quarter because the FGW inversion requires the prior reported return.
 
 ## Method
@@ -29,15 +29,16 @@ $$r_t = \frac{r_t^* - \alpha r_{t-1}^*}{1 - \alpha}$$
 | lag1_autocorrelation_after | 0.393063 |
 
 ## Interpretation
-The reported Cambridge series exhibits strong positive lag-1 autocorrelation, which is consistent with appraisal smoothing. FGW unsmoothing reduces that serial dependence and materially increases measured volatility.
-Annualised volatility rises from 8.58% to 24.86%, a 2.90x increase. That higher dispersion is the point of the exercise: the unsmoothed series better reflects the underlying economic risk of the private equity exposure.
+Cambridge Associates US Private Equity Index exhibits strong positive lag-1 autocorrelation (ACF = 0.7964), consistent with appraisal smoothing.
+FGW unsmoothing reduces that serial dependence (ACF → 0.3931) and increases measured volatility.
+Annualised volatility rises from 8.58% to 24.86%, a 2.90x increase.
 
 ## Figures
 ### Quarterly Return Comparison
-![Quarterly return comparison](figures/cambridge_return_comparison.png)
+![Return Comparison](figures/cambridge_return_comparison.png)
 
 ### Growth of $1
-![Growth of one comparison](figures/cambridge_growth_of_1.png)
+![Growth of One](figures/cambridge_growth_of_1.png)
 
 ### Distribution Comparison
-![Distribution comparison](figures/cambridge_distribution_comparison.png)
+![Distribution](figures/cambridge_distribution_comparison.png)
