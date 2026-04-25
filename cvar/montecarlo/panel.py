@@ -62,8 +62,20 @@ def _read_public_quarterly_returns(path: Path, ticker: str) -> pl.DataFrame:
         )
         .group_by("year", "quarter", maintain_order=True)
         .agg(
-            pl.col("date").sort().last().alias("date"),
             pl.col("price").sort_by("date").last().alias("quarter_end_price"),
+        )
+        # Snap to canonical calendar quarter-end so dates align with private asset series.
+        # The price is still from the last trading day; only the date label is standardised.
+        .with_columns(
+            (
+                pl.col("year").cast(pl.String)
+                + pl.when(pl.col("quarter") == 1).then(pl.lit("-03-31"))
+                .when(pl.col("quarter") == 2).then(pl.lit("-06-30"))
+                .when(pl.col("quarter") == 3).then(pl.lit("-09-30"))
+                .otherwise(pl.lit("-12-31"))
+            )
+            .str.to_date()
+            .alias("date")
         )
         .sort("date")
         .with_columns(

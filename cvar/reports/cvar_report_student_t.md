@@ -18,27 +18,27 @@
 
 | Parameter | Value |
 |-----------|-------|
-| Rows used | 58 |
-| Date range | 2003-12-31 to 2023-06-30 |
+| Rows used | 81 |
+| Date range | 2003-12-31 to 2023-12-31 |
 | Columns | date, SPY, AGG, CAMBRIDGE_ASSOCIATES, NCREIF |
 
 ## Risk Metrics
 
 | Metric | Value |
 |--------|------:|
-| VaR (95%) | 14.0151% |
-| CVaR (95%) | 27.3434% |
+| VaR (95%) | 10.6966% |
+| CVaR (95%) | 22.1719% |
 | Tail scenarios | 2,500 |
-| Mean terminal return | 21.4749% |
-| Terminal return std | 25.1301% |
-| Fitted degrees of freedom | 2.88 |
+| Mean terminal return | 21.3495% |
+| Terminal return std | 22.7314% |
+| Fitted degrees of freedom | 3.01 |
 
 ## Risk Decomposition (Component CVaR, linear approximation)
 
 | Asset | Weight | Marginal CVaR | Component CVaR | % of Total |
 |-------|-------:|-------------:|---------------:|-----------:|
-| SPY | 40% | 35.2088% | 14.0835% | 56.6% |
-| AGG | 20% | -9.9625% | -1.9925% | -8.0% |
-| CAI | 25% | 62.0098% | 15.5024% | 62.3% |
-| NCREIF | 15% | -18.1589% | -2.7238% | -11.0% |
-| **TOTAL** | **100%** | | **24.8696%** | **100.0%** |
+| SPY | 40% | 31.7227% | 12.6891% | 62.8% |
+| AGG | 20% | -8.1764% | -1.6353% | -8.1% |
+| CAI | 25% | 47.2854% | 11.8213% | 58.5% |
+| NCREIF | 15% | -17.7538% | -2.6631% | -13.2% |
+| **TOTAL** | **100%** | | **20.2121%** | **100.0%** |
