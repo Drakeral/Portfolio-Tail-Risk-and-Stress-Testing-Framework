@@ -1,9 +1,9 @@
-"""Historical data-driven stress-test scenarios for the CVaR portfolio."""
+"""Historical stress testing for the CVaR portfolio."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -13,36 +13,38 @@ from src.core.config import load_config
 from src.core.simulation import compute_path_losses
 from src.core.utils import ensure_dir
 
+if TYPE_CHECKING:
+    from src.core.types import AppConfig
 
 DATA_DIR = Path("data/final")
 OUTPUT_DIR = Path("results/stress")
 
-
-@dataclass(frozen=True)
-class StressScenario:
-    name: str
-    display_name: str
-    shocks: dict[str, float]
-    description: str
+Q1, Q2, Q3 = 1, 2, 3
 
 
-def _read_price_return_file(path: Path, asset_name: str) -> pl.DataFrame:
-    frame = pl.read_parquet(path)
+def get_asset_names(config: AppConfig) -> tuple[str, ...]:
+    return tuple(asset.name.upper() for asset in config.portfolio.assets)
+
+
+def get_weights(config: AppConfig) -> np.ndarray:
+    return np.array(
+        [asset.weight for asset in config.portfolio.assets],
+        dtype=np.float64,
+    )
+
+
+def read_public_asset(path: Path, asset_name: str) -> pl.DataFrame:
+    df = pl.read_parquet(path)
 
     price_col = (
         "total_return_index"
-        if "total_return_index" in frame.columns
+        if "total_return_index" in df.columns
         else "adj_close"
-        if "adj_close" in frame.columns
-        else None
     )
 
-    if price_col is None:
-        raise ValueError(f"{path} needs total_return_index or adj_close column.")
-
     return (
-        frame.select(
-            pl.col("date").cast(pl.Date).alias("date"),
+        df.select(
+            pl.col("date").cast(pl.Date),
             pl.col(price_col).cast(pl.Float64).alias("price"),
         )
         .drop_nulls()
@@ -52,20 +54,30 @@ def _read_price_return_file(path: Path, asset_name: str) -> pl.DataFrame:
             pl.col("date").dt.quarter().alias("quarter"),
         )
         .group_by("year", "quarter")
-        .agg(pl.col("price").sort_by("date").last().alias("quarter_end_price"))
+        .agg(
+            pl.col("price")
+            .sort_by("date")
+            .last()
+            .alias("quarter_end_price")
+        )
         .sort("year", "quarter")
         .with_columns(
-            (pl.col("quarter_end_price") / pl.col("quarter_end_price").shift(1) - 1.0).alias(
-                asset_name
-            )
+            (
+                pl.col("quarter_end_price")
+                / pl.col("quarter_end_price").shift(1)
+                - 1
+            ).alias(asset_name)
         )
         .drop_nulls(asset_name)
         .with_columns(
             (
                 pl.col("year").cast(pl.String)
-                + pl.when(pl.col("quarter") == 1).then(pl.lit("-03-31"))
-                .when(pl.col("quarter") == 2).then(pl.lit("-06-30"))
-                .when(pl.col("quarter") == 3).then(pl.lit("-09-30"))
+                + pl.when(pl.col("quarter") == Q1)
+                .then(pl.lit("-03-31"))
+                .when(pl.col("quarter") == Q2)
+                .then(pl.lit("-06-30"))
+                .when(pl.col("quarter") == Q3)
+                .then(pl.lit("-09-30"))
                 .otherwise(pl.lit("-12-31"))
             )
             .str.to_date()
@@ -75,288 +87,216 @@ def _read_price_return_file(path: Path, asset_name: str) -> pl.DataFrame:
     )
 
 
-def _read_quarterly_return_file(path: Path, asset_name: str) -> pl.DataFrame:
-    frame = pl.read_parquet(path)
-
-    preferred_cols = [
-        "return_decimal",
-        "reported_return_decimal",
-        "unsmoothed_return_decimal",
-        "adj_close",
-    ]
-    return_col = next((col for col in preferred_cols if col in frame.columns), None)
-
-    if return_col is None:
-        raise ValueError(f"{path} needs one of {preferred_cols}.")
-
-    if return_col == "adj_close":
-        return (
-            frame.select(
-                pl.col("date").cast(pl.Date).alias("date"),
-                pl.col("adj_close").cast(pl.Float64).alias("price"),
-            )
-            .drop_nulls()
-            .sort("date")
-            .with_columns((pl.col("price") / pl.col("price").shift(1) - 1.0).alias(asset_name))
-            .drop_nulls(asset_name)
-            .select("date", asset_name)
-        )
+def read_private_asset(path: Path, asset_name: str) -> pl.DataFrame:
+    df = pl.read_parquet(path)
 
     return (
-        frame.select(
-            pl.col("date").cast(pl.Date).alias("date"),
-            pl.col(return_col).cast(pl.Float64).alias(asset_name),
+        df.select(
+            pl.col("date").cast(pl.Date),
+            pl.col("return_decimal").cast(pl.Float64).alias(asset_name),
         )
         .drop_nulls()
         .sort("date")
     )
 
 
-def build_historical_return_panel() -> pl.DataFrame:
-    spy = _read_price_return_file(DATA_DIR / "SPY_div_Index.parquet", "SPY")
-    agg = _read_price_return_file(DATA_DIR / "AGG_div_Index.parquet", "AGG")
-    private_equity = _read_quarterly_return_file(
+def build_panel() -> pl.DataFrame:
+    spy = read_public_asset(DATA_DIR / "SPY_div_Index.parquet", "SPY")
+    agg = read_public_asset(DATA_DIR / "AGG_div_Index.parquet", "AGG")
+    pe = read_private_asset(
         DATA_DIR / "Cambridge_Associates.parquet",
         "PRIVATE_EQUITY",
     )
-    real_estate = _read_quarterly_return_file(
+    re = read_private_asset(
         DATA_DIR / "NCREIF.parquet",
         "REAL_ESTATE",
     )
 
     panel = (
         spy.join(agg, on="date", how="inner")
-        .join(private_equity, on="date", how="inner")
-        .join(real_estate, on="date", how="inner")
+        .join(pe, on="date", how="inner")
+        .join(re, on="date", how="inner")
         .sort("date")
         .drop_nulls()
     )
 
     if panel.is_empty():
-        raise ValueError("Historical stress panel is empty after date alignment.")
+        msg = "Historical stress panel is empty."
+        raise ValueError(msg)
 
     return panel
 
 
-def _weights(config) -> np.ndarray:
-    return np.array([asset.weight for asset in config.portfolio.assets], dtype=np.float64)
+def portfolio_expr(
+    asset_names: tuple[str, ...],
+    weights: np.ndarray,
+) -> pl.Expr:
+    expr = pl.lit(0.0)
 
-
-def _asset_names(config) -> tuple[str, ...]:
-    return tuple(asset.name.upper() for asset in config.portfolio.assets)
-
-
-def _display_names(config) -> dict[str, str]:
-    return {asset.name.upper(): asset.display_name for asset in config.portfolio.assets}
-
-
-def _portfolio_return_expr(asset_names: tuple[str, ...], weights: np.ndarray) -> pl.Expr:
-    expr = None
     for asset, weight in zip(asset_names, weights, strict=True):
-        term = pl.col(asset) * float(weight)
-        expr = term if expr is None else expr + term
+        expr += pl.col(asset) * float(weight)
+
     return expr.alias("portfolio_return")
 
 
-def build_historical_scenarios(
-    config_path: str | Path = "configs/default.yaml",
-) -> tuple[list[StressScenario], pl.DataFrame]:
-    config = load_config(config_path)
-    weights = _weights(config)
-    asset_names = _asset_names(config)
-    display_names = _display_names(config)
+def build_scenarios(
+    panel: pl.DataFrame,
+    asset_names: tuple[str, ...],
+    weights: np.ndarray,
+) -> list[dict]:
+    panel = panel.with_columns(portfolio_expr(asset_names, weights))
 
-    panel = build_historical_return_panel()
-    panel_with_portfolio = panel.with_columns(_portfolio_return_expr(asset_names, weights))
+    scenarios = []
 
-    scenarios: list[StressScenario] = []
+    worst = panel.sort("portfolio_return").head(1).to_dicts()[0]
 
-    worst_portfolio_row = panel_with_portfolio.sort("portfolio_return").head(1).to_dicts()[0]
     scenarios.append(
-        StressScenario(
-            name="worst_historical_portfolio_quarter",
-            display_name="Worst Historical Portfolio Quarter",
-            shocks={asset: float(worst_portfolio_row[asset]) for asset in asset_names},
-            description=f"Worst aligned portfolio quarter observed on {worst_portfolio_row['date']}.",
-        )
+        {
+            "scenario": "worst_portfolio_quarter",
+            "scenario_label": "Worst Portfolio Quarter",
+            "description": f"Worst portfolio quarter on {worst['date']}",
+            "shocks": {
+                asset: float(worst[asset]) for asset in asset_names
+            },
+        }
     )
 
     for asset in asset_names:
         row = panel.sort(asset).head(1).to_dicts()[0]
+
         scenarios.append(
-            StressScenario(
-                name=f"worst_historical_{asset.lower()}_quarter",
-                display_name=f"Worst Historical {display_names.get(asset, asset)} Quarter",
-                shocks={asset: float(row[asset])},
-                description=f"Worst observed quarter for {display_names.get(asset, asset)} on {row['date']}.",
-            )
+            {
+                "scenario": f"worst_{asset.lower()}",
+                "scenario_label": f"Worst {asset} Quarter",
+                "description": f"Worst {asset} quarter on {row['date']}",
+                "shocks": {asset: float(row[asset])},
+            }
         )
 
-    return scenarios, panel
+    return scenarios
 
 
-def build_stress_path(
-    scenario: StressScenario,
+def scenario_to_path(
+    shocks: dict[str, float],
     asset_names: tuple[str, ...],
-    horizon_quarters: int,
+    horizon: int,
 ) -> np.ndarray:
-    path = np.zeros((1, horizon_quarters, len(asset_names)), dtype=np.float64)
+    path = np.zeros((1, horizon, len(asset_names)))
 
-    for asset, shock in scenario.shocks.items():
-        if asset not in asset_names:
-            raise ValueError(f"Unknown asset in scenario {scenario.name}: {asset}")
+    for asset, shock in shocks.items():
         path[0, 0, asset_names.index(asset)] = shock
 
     return np.maximum(path, -0.999999)
 
 
-def run_stress_tests(config_path: str | Path = "configs/default.yaml") -> pl.DataFrame:
+def run_stress_tests(
+    config_path: str | Path = "configs/default.yaml",
+) -> pl.DataFrame:
     config = load_config(config_path)
-    weights = _weights(config)
-    asset_names = _asset_names(config)
-    display_names = _display_names(config)
 
-    scenarios, panel = build_historical_scenarios(config_path)
+    asset_names = get_asset_names(config)
+    weights = get_weights(config)
+    panel = build_panel()
+    scenarios = build_scenarios(panel, asset_names, weights)
 
     rows = []
 
-    for scenario in scenarios:
-        path = build_stress_path(
-            scenario=scenario,
-            asset_names=asset_names,
-            horizon_quarters=config.portfolio.horizon_quarters,
+    for s in scenarios:
+        path = scenario_to_path(
+            s["shocks"],
+            asset_names,
+            config.portfolio.horizon_quarters,
         )
 
-        losses, terminal_values, portfolio_quarterly_returns = compute_path_losses(
+        losses, terminal, returns = compute_path_losses(
             path,
             weights,
             config.portfolio.initial_value,
         )
 
         row = {
-            "scenario": scenario.name,
-            "scenario_label": scenario.display_name,
-            "description": scenario.description,
+            "scenario": s["scenario"],
+            "label": s["scenario_label"],
+            "description": s["description"],
             "portfolio_loss": float(losses[0]),
-            "terminal_value": float(terminal_values[0]),
-            "portfolio_return_q1": float(portfolio_quarterly_returns[0, 0]),
+            "terminal_value": float(terminal[0]),
+            "q1_return": float(returns[0, 0]),
             "sample_start": panel["date"].min(),
             "sample_end": panel["date"].max(),
             "quarters_used": panel.height,
         }
 
+        # add shocks + contributions
         for asset, weight in zip(asset_names, weights, strict=True):
-            shock = scenario.shocks.get(asset, 0.0)
+            shock = s["shocks"].get(asset, 0.0)
             row[f"{asset}_shock"] = shock
-            row[f"{asset}_loss_contribution"] = -shock * float(weight)
+            row[f"{asset}_contribution"] = -shock * float(weight)
 
         rows.append(row)
 
     return pl.DataFrame(rows)
+def save_report(df: pl.DataFrame, out: Path) -> Path:
+    path = out / "stress_report.md"
 
+    worst = df.sort("portfolio_loss", descending=True).head(1).to_dicts()[0]
 
-def save_stress_chart(frame: pl.DataFrame, output_dir: Path) -> Path:
-    path = output_dir / "historical_stress_losses.png"
+    lines = [
+        "# Stress Test Summary",
+        "",
+        "## Key Result",
+        "",
+        f"Worst loss: **{worst['portfolio_loss']:.2%}**",
+        f"Scenario: **{worst['label']}**",
+        "",
+        "## Scenarios",
+        "",
+        "| Scenario | Loss |",
+        "|---|---|",
+    ]
 
-    df = frame.select("scenario_label", "portfolio_loss").to_pandas()
-    df = df.sort_values("portfolio_loss", ascending=True)
+    lines.extend(
+        [
+            f"| {row['label']} | {row['portfolio_loss']:.2%} |"
+            for row in df.to_dicts()
+        ]
+    )
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.barh(df["scenario_label"], df["portfolio_loss"])
-    ax.set_title("Historical Stress Scenario Portfolio Losses")
-    ax.set_xlabel("Portfolio loss")
-    ax.xaxis.set_major_formatter(lambda x, _: f"{x:.1%}")
+    path.write_text("\n".join(lines))
+    return path
 
-    for i, value in enumerate(df["portfolio_loss"]):
-        ax.text(value, i, f" {value:.1%}", va="center")
+def save_chart(df: pl.DataFrame, out: Path) -> Path:
+    path = out / "stress_chart.png"
+
+    pdf = df.to_pandas().sort_values("portfolio_loss")
+
+    fig, ax = plt.subplots()
+    ax.barh(pdf["label"], pdf["portfolio_loss"])
+    ax.set_title("Stress Scenario Losses")
+    ax.set_xlabel("Loss")
 
     fig.tight_layout()
-    fig.savefig(path, dpi=180)
+    fig.savefig(path)
     plt.close(fig)
 
     return path
 
 
-def save_stress_report(frame: pl.DataFrame, output_dir: Path) -> Path:
-    path = output_dir / "historical_stress_report.md"
+def main() -> None:
+    out = ensure_dir(OUTPUT_DIR)
 
-    worst = frame.sort("portfolio_loss", descending=True).head(1).to_dicts()[0]
+    df = run_stress_tests()
+    csv = out / "stress_results.csv"
 
-    lines = [
-        "# Historical Stress Test Report",
-        "",
-        "## Overview",
-        "",
-        "This report summarizes historical stress scenarios constructed from the worst observed quarterly returns in the available dataset.",
-        "",
-        f"- Sample period: {worst['sample_start']} to {worst['sample_end']}",
-        f"- Quarters used: {worst['quarters_used']}",
-        "",
-        "## Key Result",
-        "",
-        f"The largest stress loss is **{worst['portfolio_loss']:.2%}**, under the scenario:",
-        "",
-        f"**{worst['scenario_label']}**",
-        "",
-        worst["description"],
-        "",
-        "## Scenario Summary",
-        "",
-        "| Scenario | Portfolio Loss | Terminal Value |",
-        "|---|---:|---:|",
-    ]
+    df.write_csv(csv)
+    chart = save_chart(df, out)
 
-    for row in frame.sort("portfolio_loss", descending=True).to_dicts():
-        lines.append(
-            f"| {row['scenario_label']} | {row['portfolio_loss']:.2%} | {row['terminal_value']:.2%} |"
-        )
+    report = save_report(df, out)
 
-    lines.extend(
-        [
-            "",
-            "## Interpretation",
-            "",
-            "The historical stress test provides a data-driven benchmark for downside risk. "
-            "Unlike arbitrary shock assumptions, these scenarios are calibrated from actual observed quarterly returns.",
-            "",
-            "The worst historical portfolio quarter reflects realized cross-asset co-movement. "
-            "This makes it useful as a qualitative comparison against model-based 95% CVaR estimates.",
-            "",
-            "If the historical stress loss exceeds model-based CVaR, it may indicate that the model underestimates extreme downside risk. "
-            "If model-based CVaR exceeds the historical stress loss, the model is more conservative than the worst observed historical quarter.",
-            "",
-            "## Limitation",
-            "",
-            "This is a one-quarter historical stress applied within the three-year portfolio framework. "
-            "It does not represent a full three-year crisis path and is limited by the available historical sample.",
-        ]
-    )
-
-    path.write_text("\n".join(lines), encoding="utf-8")
-    return path
-
-
-def save_stress_tests(
-    config_path: str | Path = "configs/default.yaml",
-    output_dir: str | Path = OUTPUT_DIR,
-) -> dict[str, Path]:
-    output_dir = ensure_dir(Path(output_dir))
-    frame = run_stress_tests(config_path)
-
-    csv_path = output_dir / "historical_stress_summary.csv"
-    frame.write_csv(csv_path)
-
-    chart_path = save_stress_chart(frame, output_dir)
-    report_path = save_stress_report(frame, output_dir)
-
-    return {
-        "summary_csv": csv_path,
-        "chart_png": chart_path,
-        "report_md": report_path,
-    }
+    print("Saved:")
+    print(csv)
+    print(chart)
+    print(report)
 
 
 if __name__ == "__main__":
-    paths = save_stress_tests()
-    for name, path in paths.items():
-        print(f"{name}: {path}")
+    main()
