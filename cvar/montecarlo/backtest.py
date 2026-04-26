@@ -7,6 +7,8 @@ import numpy as np
 from scipy.stats import chi2
 from scipy.stats import t as t_dist
 
+from src.core.risk_metrics import compute_var_cvar as _src_var_cvar
+
 from .config import ASSET_COLUMNS, DEFAULT_WEIGHTS, MonteCarloConfig, SimulationInputs
 from .engines import simulate_terminal_losses
 from .panel import validate_model_inputs
@@ -225,10 +227,9 @@ def rolling_window_backtest(
         calibration = panel.slice(0, t)
         inputs = SimulationInputs(quarterly_panel=calibration)
         _tr, losses, _scenarios, _df = simulate_terminal_losses(inputs, step_config)
-        pv_t = float(np.quantile(losses, step_config.confidence))
-        predicted_vars.append(pv_t)
-        tail = losses[losses >= pv_t]
-        predicted_ess.append(float(tail.mean()) if tail.size > 0 else pv_t)
+        tail_t = _src_var_cvar(losses, step_config.confidence)
+        predicted_vars.append(tail_t.var)
+        predicted_ess.append(tail_t.cvar)
 
         row_returns = np.array([rows[t][col] for col in ASSET_COLUMNS])
         actual_losses.append(float(-(weights @ row_returns)))

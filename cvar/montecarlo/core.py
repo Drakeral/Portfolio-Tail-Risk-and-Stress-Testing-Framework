@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
+from src.core.decomposition import compute_scenario_asset_contributions
+from src.core.risk_metrics import compute_var_cvar as _src_var_cvar
+
 from .config import ASSET_COLUMNS, DEFAULT_WEIGHTS, SimulationInputs
 from .engines import simulate_terminal_losses
 from .panel import validate_model_inputs
@@ -33,31 +36,14 @@ class MonteCarloResult:
     tail_count: int
     mean_terminal_return: float
     terminal_return_std: float
-    # Per-asset risk decomposition (Euler allocation, linear approximation).
-    # marginal_cvar[i] = -E[sum_q r_{i,q} | loss > VaR]
-    # component_cvar[i] = w_i * marginal_cvar[i]; sum == cvar (approx).
+    # Per-asset risk decomposition (exact pathwise Euler allocation).
+    # component_cvar[i] = mean exact loss contribution of asset i over CVaR tail scenarios.
+    # marginal_cvar[i]  = component_cvar[i] / weight[i]  (per-unit contribution).
+    # sum(component_cvar) == cvar exactly by construction.
     marginal_cvar: tuple[float, ...]
     component_cvar: tuple[float, ...]
-    # Degrees of freedom fitted by the student_t engine; None for other engines.
+    # Engine-specific scalar parameter: df for student_t/copula_t, theta for copula_clayton.
     fitted_df: float | None
-
-
-def _compute_risk_decomposition(
-    scenarios: np.ndarray,
-    losses: np.ndarray,
-    var: float,
-    weights: np.ndarray,
-) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """Marginal and component CVaR via conditional expectation over tail scenarios.
-
-    Uses a linear approximation: asset contribution ≈ w_i * sum_q r_{i,q}.
-    Components sum to portfolio CVaR under this approximation (Euler's theorem).
-    """
-    tail = scenarios[losses >= var]  # (n_tail, horizon_q, n_assets)
-    horizon_returns = tail.sum(axis=1)  # (n_tail, n_assets) — sum across quarters
-    marginal = tuple(-float(v) for v in horizon_returns.mean(axis=0))
-    component = tuple(float(w * m) for w, m in zip(weights, marginal, strict=False))
-    return marginal, component
 
 
 def run_monte_carlo_cvar(
@@ -77,15 +63,19 @@ def run_monte_carlo_cvar(
     inputs = SimulationInputs(quarterly_panel=panel)
     terminal_returns, losses, scenarios, fitted_df = simulate_terminal_losses(inputs, config)
 
-    var = float(np.quantile(losses, config.confidence))
-    tail_losses = losses[losses >= var]
-    if tail_losses.size == 0:
-        raise ValueError(
-            "No tail losses found for CVaR estimation; check simulation configuration."
-        )
+    # D2: discrete top-k tail selection (ceil((1-c)*n) scenarios) — more rigorous
+    # than interpolated quantile, especially at small sample sizes.
+    tail_risk = _src_var_cvar(losses, config.confidence)
 
+    # D3: exact pathwise Euler decomposition — components sum to cvar exactly.
     weights = np.asarray([DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS], dtype=np.float64)
-    marginal_cvar, component_cvar = _compute_risk_decomposition(scenarios, losses, var, weights)
+    all_contribs = compute_scenario_asset_contributions(scenarios, weights)
+    tail_contribs = all_contribs[tail_risk.tail_indices]
+    component_cvar = tuple(float(v) for v in tail_contribs.mean(axis=0))
+    marginal_cvar = tuple(
+        float(c / w) if w > 0 else 0.0
+        for c, w in zip(component_cvar, weights, strict=False)
+    )
 
     result = MonteCarloResult(
         confidence=config.confidence,
@@ -94,9 +84,9 @@ def run_monte_carlo_cvar(
         seed=config.seed,
         engine=config.engine,
         calibration_rows=panel.height,
-        var=var,
-        cvar=float(tail_losses.mean()),
-        tail_count=int(tail_losses.size),
+        var=tail_risk.var,
+        cvar=tail_risk.cvar,
+        tail_count=tail_risk.n_tail,
         mean_terminal_return=float(terminal_returns.mean()),
         terminal_return_std=float(terminal_returns.std(ddof=1)),
         marginal_cvar=marginal_cvar,

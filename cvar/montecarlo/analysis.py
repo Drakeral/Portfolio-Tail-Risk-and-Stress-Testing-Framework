@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from src.core.risk_metrics import compute_var_cvar as _src_var_cvar
+
 from .config import MonteCarloConfig, SimulationInputs
 from .engines import simulate_terminal_losses
 
@@ -37,9 +39,7 @@ def cvar_confidence_interval(
         resampled = panel[list(idx)]
         inputs = SimulationInputs(quarterly_panel=resampled)
         _tr, losses, _scenarios, _df = simulate_terminal_losses(inputs, config)
-        var = float(np.quantile(losses, config.confidence))
-        tail = losses[losses >= var]
-        cvar_samples.append(float(tail.mean()) if tail.size > 0 else var)
+        cvar_samples.append(_src_var_cvar(losses, config.confidence).cvar)
 
     arr = np.array(cvar_samples)
     alpha = (1.0 - ci_level) / 2.0
@@ -76,8 +76,6 @@ def block_size_sensitivity(  # noqa: PLR0913
         )
         inputs = SimulationInputs(quarterly_panel=panel)
         _tr, losses, _scenarios, _df = simulate_terminal_losses(inputs, cfg)
-        var = float(np.quantile(losses, confidence))
-        tail = losses[losses >= var]
-        results[bs] = float(tail.mean()) if tail.size > 0 else var
+        results[bs] = _src_var_cvar(losses, confidence).cvar
 
     return results
