@@ -73,6 +73,7 @@ def test_series_lengths_match_n_test() -> None:
     panel = _make_panel(25)
     result = rolling_window_backtest(panel, _fast_config(), min_calibration_rows=15)
     assert len(result.predicted_var) == result.n_test
+    assert len(result.predicted_es) == result.n_test
     assert len(result.actual_loss) == result.n_test
 
 
@@ -107,3 +108,37 @@ def test_compare_engines_quantile_loss_finite() -> None:
     panel = _make_panel(25)
     results = compare_engines(panel, n_simulations=500, min_calibration_rows=15)
     assert all(np.isfinite(r.mean_quantile_loss) for r in results)
+
+
+def test_christoffersen_p_value_in_range() -> None:
+    panel = _make_panel(25)
+    result = rolling_window_backtest(panel, _fast_config(), min_calibration_rows=15)
+    assert 0.0 <= result.christoffersen_p_value <= 1.0
+
+
+def test_cc_p_value_in_range() -> None:
+    panel = _make_panel(25)
+    result = rolling_window_backtest(panel, _fast_config(), min_calibration_rows=15)
+    assert 0.0 <= result.cc_p_value <= 1.0
+
+
+def test_cc_lr_equals_sum_of_components() -> None:
+    panel = _make_panel(25)
+    result = rolling_window_backtest(panel, _fast_config(), min_calibration_rows=15)
+    assert abs(result.cc_lr - (result.kupiec_lr + result.christoffersen_lr)) < 1e-9
+
+
+def test_predicted_es_ge_predicted_var() -> None:
+    panel = _make_panel(25)
+    result = rolling_window_backtest(panel, _fast_config(), min_calibration_rows=15)
+    assert (result.predicted_es >= result.predicted_var - 1e-9).all()
+
+
+def test_mcneil_frey_none_or_finite() -> None:
+    panel = _make_panel(25)
+    result = rolling_window_backtest(panel, _fast_config(), min_calibration_rows=15)
+    if result.mcneil_frey_t_stat is not None:
+        assert np.isfinite(result.mcneil_frey_t_stat)
+        assert 0.0 <= result.mcneil_frey_p_value <= 1.0
+    else:
+        assert result.mcneil_frey_p_value is None
