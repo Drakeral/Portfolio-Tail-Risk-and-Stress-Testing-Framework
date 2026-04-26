@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from .block_bootstrap import simulate_terminal_losses as _block_bootstrap
 from .gaussian import simulate_terminal_losses as _gaussian
+from .gaussian_copula import simulate_terminal_losses as _gaussian_copula
 from .student_t import simulate_terminal_losses as _student_t
 
 if TYPE_CHECKING:
@@ -15,6 +16,7 @@ _ENGINES = {
     "gaussian": _gaussian,
     "block_bootstrap": _block_bootstrap,
     "student_t": _student_t,
+    "gaussian_copula": _gaussian_copula,
 }
 
 

@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from src.approaches.hybrid import ewma_filtered_bootstrap  # noqa: F401
+from src.approaches.hybrid import gaussian_copula  # noqa: F401
 from src.approaches.non_parametric import historical_bootstrap  # noqa: F401
 from src.approaches.parametric import multivariate_normal  # noqa: F401
 from src.compare.compare_models import run_comparisons
