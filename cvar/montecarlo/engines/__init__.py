@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from .block_bootstrap import simulate_terminal_losses as _block_bootstrap
+from .gaussian import simulate_terminal_losses as _gaussian
+from .student_t import simulate_terminal_losses as _student_t
+
+if TYPE_CHECKING:
+    import numpy as np
+
+    from cvar.montecarlo.config import MonteCarloConfig, SimulationInputs
+
+_ENGINES = {
+    "gaussian": _gaussian,
+    "block_bootstrap": _block_bootstrap,
+    "student_t": _student_t,
+}
+
+
+def simulate_terminal_losses(
+    inputs: SimulationInputs,
+    config: MonteCarloConfig,
+) -> tuple[np.ndarray, np.ndarray]:
+    engine_fn = _ENGINES.get(config.engine)
+    if engine_fn is None:
+        valid = ", ".join(f'"{k}"' for k in _ENGINES)
+        msg = f"Unknown engine '{config.engine}'. Valid options: {valid}."
+        raise ValueError(msg)
+    return engine_fn(inputs, config)
+
+
+__all__ = ["simulate_terminal_losses"]
