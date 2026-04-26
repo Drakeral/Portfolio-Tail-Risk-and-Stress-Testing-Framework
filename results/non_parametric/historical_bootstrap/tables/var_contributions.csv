@@ -1,0 +1,5 @@
+model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
+historical_quarterly_bootstrap,non_parametric,SPY,US Equities,0.4,0.06,0.16028967914227565,0.7631233243581255
+historical_quarterly_bootstrap,non_parametric,AGG,US Bonds,0.2,0.045,-0.020349566765476515,-0.09688227665322154
+historical_quarterly_bootstrap,non_parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.062268545077748684,0.29645439043206967
+historical_quarterly_bootstrap,non_parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.007835609344790035,0.03730456186302696
