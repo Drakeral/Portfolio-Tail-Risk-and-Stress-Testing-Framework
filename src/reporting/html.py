@@ -159,14 +159,42 @@ HTML_TEMPLATE = r"""<!doctype html>
     .decision-note {
       color: var(--muted);
       margin: -4px 0 12px;
-      max-width: 980px;
+      max-width: 1160px;
+    }
+    .decision-note p {
+      margin: 0 0 10px;
+    }
+    .decision-note code {
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .decision-criteria {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 8px;
+      margin: 10px 0;
     }
     .decision-rule {
-      display: block;
-      margin-top: 4px;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      min-height: 118px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 10px;
+      color: var(--ink);
     }
     .decision-status {
       font-weight: 800;
+    }
+    .decision-rule span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .decision-footnote {
+      font-size: 13px;
     }
     .status-pass { color: var(--pass); }
     .status-watch { color: var(--watch); }
@@ -423,13 +451,28 @@ HTML_TEMPLATE = r"""<!doctype html>
     <section class="warning" id="warning-section" hidden></section>
     <section>
       <h2>Decision Matrix</h2>
-      <p class="decision-note">
-        Status tiers use the selected confidence level and the model's coverage, independence, and tail-loss diagnostics.
-        <span class="decision-rule"><strong class="decision-status status-pass">Pass</strong>: all available required diagnostics clear the 10% watch threshold.</span>
-        <span class="decision-rule"><strong class="decision-status status-watch">Watch</strong>: any required p-value is between 5% and 10%, or conservative coverage rejection or weak tail efficiency applies.</span>
-        <span class="decision-rule"><strong class="decision-status status-fail">Fail</strong>: any required p-value rejects below 5%, except conservative coverage rejections, which stay on Watch.</span>
-        <span class="decision-rule"><strong class="decision-status status-missing">Missing</strong>: required evidence is absent, so the model is not ranked.</span>
-      </p>
+      <div class="decision-note">
+        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. The rules are evaluated in this order.</p>
+        <div class="decision-criteria" aria-label="Status decision criteria">
+          <div class="decision-rule">
+            <strong class="decision-status status-missing">Missing</strong>
+            <span>A required diagnostic is absent with no valid not-applicable reason. Missing models remain visible but are not ranked.</span>
+          </div>
+          <div class="decision-rule">
+            <strong class="decision-status status-fail">Fail</strong>
+            <span>Any applicable required p-value is below 5%, except conservative coverage rejections where actual VaR breaches are below the expected rate.</span>
+          </div>
+          <div class="decision-rule">
+            <strong class="decision-status status-watch">Watch</strong>
+            <span>No fail rule fires, but a required p-value is between 5% and 10%, conservative coverage rejects, or peer tail efficiency is weak.</span>
+          </div>
+          <div class="decision-rule">
+            <strong class="decision-status status-pass">Pass</strong>
+            <span>No missing, fail, or watch rule fires: all applicable required p-values are at least 10%, and tail efficiency is not flagged.</span>
+          </div>
+        </div>
+        <p class="decision-footnote">Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances. Tail efficiency uses <code>CVaR - VaR</code> and flags Watch above the peer threshold, computed as median plus 2 x scaled MAD, or above median when peer dispersion is zero.</p>
+      </div>
       <div class="summary-grid">
         <div class="recommendation" id="recommendation"></div>
         <div class="table-scroll" id="decision-matrix"></div>
