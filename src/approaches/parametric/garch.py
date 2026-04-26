@@ -131,4 +131,9 @@ class GarchModel(BaseRiskModel):
         return np.maximum(paths, MAX_NEGATIVE_RETURN).astype(np.float64, copy=False)
 
 
-register_model(GarchModel.model_name, GarchModel)
+register_model(
+    GarchModel.model_name,
+    GarchModel,
+    family=GarchModel.family,
+    method="garch",
+)

@@ -80,14 +80,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T08:16:49+00:00",
+  "created_timestamp": "2026-04-26T09:36:26+00:00",
   "data_file_used": {
     "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
     "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.13090077674956999,
+  "empirical_quantile_95": 0.1309007767495698,
   "family": "hybrid",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -138,15 +138,15 @@
   },
   "model_name": "gaussian_copula",
   "package_versions": {
-    "matplotlib": "3.10.6",
-    "numpy": "2.3.5",
+    "matplotlib": "3.10.9",
+    "numpy": "2.4.4",
     "polars": "1.40.1",
     "pyyaml": "6.0.3"
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.13089291434321793,
-  "terminal_loss_cvar_95": 0.2025003691952738,
+  "tail_cutoff_var_95": 0.1308929143432177,
+  "terminal_loss_cvar_95": 0.20250036919527376,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

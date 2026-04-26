@@ -68,4 +68,10 @@ class MultivariateNormalModel(BaseRiskModel):
         )
         return np.maximum(draws, -0.999999).astype(np.float64, copy=False)
 
-register_model(MultivariateNormalModel.model_name, MultivariateNormalModel)
+
+register_model(
+    MultivariateNormalModel.model_name,
+    MultivariateNormalModel,
+    family=MultivariateNormalModel.family,
+    method="multivariate_normal",
+)
