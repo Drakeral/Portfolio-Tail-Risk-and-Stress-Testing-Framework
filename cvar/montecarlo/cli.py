@@ -47,12 +47,13 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--engine",
-        choices=["gaussian", "block_bootstrap", "student_t"],
+        choices=["gaussian", "block_bootstrap", "student_t", "gaussian_copula"],
         default="gaussian",
         help=(
             "Simulation engine: 'gaussian' (multivariate normal), 'student_t' (fat-tailed"
             " with Ledoit-Wolf shrinkage), 'block_bootstrap' (stationary block bootstrap"
-            " preserving full cross-asset correlation and serial dependence)."
+            " preserving full cross-asset correlation and serial dependence),"
+            " 'gaussian_copula' (Gaussian copula with empirical marginals)."
         ),
     )
     parser.add_argument(

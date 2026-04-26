@@ -1,0 +1,5 @@
+model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
+gaussian_copula,hybrid,SPY,US Equities,0.4,0.06,0.09578062952882434,0.472989900756486
+gaussian_copula,hybrid,AGG,US Bonds,0.2,0.045,-0.02087073457141609,-0.10306516800120083
+gaussian_copula,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.09849500920740828,0.48639422040968344
+gaussian_copula,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.02909546503045709,0.14368104683503044
