@@ -1,0 +1,67 @@
+project:
+  name: "quarterly_rebalanced_cvar"
+  data_dir: "data/final"
+  results_dir: "results"
+  private_asset_variant: "unsmoothed"
+
+portfolio:
+  initial_value: 1.0
+  horizon_quarters: 12
+  confidence: 0.95
+  rebalance_frequency: "quarterly"
+
+  assets:
+    - name: "SPY"
+      display_name: "US Equities"
+      weight: 0.40
+      expected_return: 0.060
+      return_column: null
+
+    - name: "AGG"
+      display_name: "US Bonds"
+      weight: 0.20
+      expected_return: 0.045
+      return_column: null
+
+    - name: "Private_Equity"
+      display_name: "US Private Equity"
+      weight: 0.25
+      expected_return: 0.095
+      return_column: null
+
+    - name: "Real_Estate"
+      display_name: "US Real Estate"
+      weight: 0.15
+      expected_return: 0.070
+      return_column: null
+
+expected_returns:
+  frequency: "annual"
+  use_forward_mean: true
+  demean_historical_returns: true
+
+simulation:
+  n_scenarios: 10000
+  seed: 12345
+  batch_size: 25000
+
+parametric_multivariate_normal:
+  covariance_estimator: "sample"
+  covariance_jitter: 1.0e-10
+
+historical_quarterly_bootstrap:
+  sample_whole_vectors: true
+  use_residual_bootstrap: true
+
+ewma_filtered_historical_bootstrap:
+  lambda_vol: 0.90
+  min_periods: 12
+  use_residual_bootstrap: true
+
+outputs:
+  save_loss_distribution_plot: true
+  save_contribution_plot: true
+  save_tail_scenario_table: true
+  max_tail_scenarios_to_save: 100
+  save_heatmap: true
+  max_heatmap_scenarios: 25

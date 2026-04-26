@@ -124,6 +124,11 @@ class PipelineConfig:
         """Return the final parquet path for the unsmoothed Cambridge series."""
         return self.final_dir / "Cambridge_Associates_unsmoothed.parquet"
 
+    @property
+    def ncreif_unsmoothed_final_path(self) -> Path:
+        """Return the final parquet path for the unsmoothed NCREIF series."""
+        return self.final_dir / "NCREIF_unsmoothed.parquet"
+
 
 DEFAULT_CONFIG = PipelineConfig(
     tickers=("SPY", "AGG"),
