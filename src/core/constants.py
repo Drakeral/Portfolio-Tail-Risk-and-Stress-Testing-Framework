@@ -1,13 +1,25 @@
 """Shared constants for the CVaR framework."""
 
-MODEL_OUTPUTS = {
-    "parametric_multivariate_normal": ("parametric", "multivariate_normal"),
-    "historical_quarterly_bootstrap": ("non_parametric", "historical_bootstrap"),
-    "ewma_filtered_historical_bootstrap": ("hybrid", "ewma_filtered_bootstrap"),
-    "parametric_garch": ("parametric", "garch"),
-    "parametric_gjr_garch": ("parametric", "gjr_garch"),
-    "gaussian_copula": ("hybrid", "gaussian_copula")
-}
+from collections.abc import Iterator, Mapping
+
+from src.core.registry import get_model_spec, list_models
+
+
+class _ModelOutputs(Mapping[str, tuple[str, str]]):
+    """Dynamic compatibility view of model output metadata."""
+
+    def __getitem__(self, model_name: str) -> tuple[str, str]:
+        spec = get_model_spec(model_name)
+        return spec.family, spec.method
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(list_models())
+
+    def __len__(self) -> int:
+        return len(list_models())
+
+
+MODEL_OUTPUTS: Mapping[str, tuple[str, str]] = _ModelOutputs()
 
 QUARTER_END_DAY = {
     1: (3, 31),

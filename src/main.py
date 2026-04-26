@@ -14,9 +14,8 @@ from src.approaches.parametric import (
 )
 from src.compare.compare_models import run_comparisons
 from src.core.config import load_config, with_cli_overrides
-from src.core.constants import MODEL_OUTPUTS
 from src.core.data_loader import load_returns_data
-from src.core.registry import get_model, list_models
+from src.core.registry import get_model, list_models, model_output_dir
 from src.core.runner import run_risk_model
 
 
@@ -54,11 +53,6 @@ def _selected_models(raw_models: list[str]) -> tuple[str, ...]:
     return tuple(raw_models)
 
 
-def _output_dir(results_dir: Path, model_name: str) -> Path:
-    family_dir, method_dir = MODEL_OUTPUTS[model_name]
-    return results_dir / family_dir / method_dir
-
-
 def main() -> int:
     """Run selected models and comparison outputs."""
     args = _parse_args()
@@ -82,7 +76,7 @@ def main() -> int:
     )
     for model_name in model_names:
         model = get_model(model_name)
-        result = run_risk_model(model, data, config, _output_dir(results_dir, model_name))
+        result = run_risk_model(model, data, config, model_output_dir(results_dir, model_name))
         print(
             f"{model_name}: VaR_95={result.var_95:.4f}, "
             f"CVaR_95={result.cvar_95:.4f}, n_tail={result.n_tail}"

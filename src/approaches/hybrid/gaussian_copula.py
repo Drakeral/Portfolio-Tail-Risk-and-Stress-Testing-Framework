@@ -109,4 +109,9 @@ class GaussianCopulaModel(BaseRiskModel):
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
 
-register_model(GaussianCopulaModel.model_name, GaussianCopulaModel)
+register_model(
+    GaussianCopulaModel.model_name,
+    GaussianCopulaModel,
+    family=GaussianCopulaModel.family,
+    method="gaussian_copula",
+)

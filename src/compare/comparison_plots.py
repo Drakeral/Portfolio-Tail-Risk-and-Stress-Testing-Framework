@@ -12,8 +12,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from src.core.constants import MODEL_OUTPUTS
 from src.core.plotting import mirrored_loss_axis, save_taxonomy_tree
+from src.core.registry import list_model_specs, model_output_dir
 from src.core.utils import ensure_dir
 
 if TYPE_CHECKING:
@@ -25,8 +25,7 @@ def _pct(value: float) -> str:
 
 
 def _model_dir(results_dir: Path, model_name: str) -> Path:
-    family_dir, method_dir = MODEL_OUTPUTS[model_name]
-    return results_dir / family_dir / method_dir
+    return model_output_dir(results_dir, model_name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -275,7 +274,8 @@ def save_loss_overlay(results_dir: Path, path: Path) -> None:
     """Save overlaid loss distributions for available model outputs."""
     ensure_dir(path.parent)
     fig, ax = plt.subplots(figsize=(9, 5))
-    for model_name in MODEL_OUTPUTS:
+    for spec in list_model_specs():
+        model_name = spec.name
         loss_path = _model_dir(results_dir, model_name) / "tables" / "loss_distribution.csv"
         if not loss_path.exists():
             continue

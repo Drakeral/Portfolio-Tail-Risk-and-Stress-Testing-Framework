@@ -1,7 +1,10 @@
 import numpy as np
 import pytest
 
+from src.approaches.hybrid.gaussian_copula import GaussianCopulaModel
 from src.approaches.non_parametric.historical_bootstrap import HistoricalBootstrapModel
+from src.approaches.parametric.garch import GarchModel
+from src.approaches.parametric.gjr_garch import GJRGarchModel
 from src.approaches.parametric.multivariate_normal import MultivariateNormalModel
 from src.core.config import DEFAULT_CONFIG
 
@@ -33,6 +36,12 @@ def test_models_reject_simulation_before_fit():
         HistoricalBootstrapModel().simulate(1, 1, rng)
     with pytest.raises(RuntimeError, match="fit"):
         MultivariateNormalModel().simulate(1, 1, rng)
+    with pytest.raises(RuntimeError, match="fit"):
+        GaussianCopulaModel().simulate(1, 1, rng)
+    with pytest.raises(RuntimeError, match="fit"):
+        GarchModel().simulate(1, 1, rng)
+    with pytest.raises(RuntimeError, match="fit"):
+        GJRGarchModel().simulate(1, 1, rng)
 
 
 def test_multivariate_normal_fit_loads_singular_covariance_with_jitter():
@@ -52,3 +61,52 @@ def test_multivariate_normal_fit_loads_singular_covariance_with_jitter():
     assert np.linalg.eigvalsh(model.covariance_).min() >= 0.0
     paths = model.simulate(4, 2, np.random.default_rng(123))
     assert paths.shape == (4, 2, 2)
+
+
+def test_gaussian_copula_simulates_finite_reproducible_paths_after_fit():
+    returns = np.array(
+        [
+            [0.01, 0.02, 0.03, 0.01],
+            [0.03, -0.01, 0.04, 0.02],
+            [-0.02, 0.04, 0.01, -0.01],
+            [0.05, 0.01, -0.02, 0.03],
+            [0.00, 0.03, 0.02, -0.02],
+            [-0.01, 0.02, 0.05, 0.01],
+        ],
+    )
+    expected = np.array([0.005, 0.006, 0.007, 0.004])
+    model = GaussianCopulaModel().fit(returns, expected, DEFAULT_CONFIG)
+
+    paths_a = model.simulate(5, 3, np.random.default_rng(123))
+    paths_b = model.simulate(5, 3, np.random.default_rng(123))
+
+    assert paths_a.shape == (5, 3, 4)
+    assert np.isfinite(paths_a).all()
+    assert (paths_a > -1.0).all()
+    np.testing.assert_allclose(paths_a, paths_b)
+    assert model.metadata_["key_assumption"]
+
+
+@pytest.mark.parametrize("model_cls", [GarchModel, GJRGarchModel])
+def test_garch_models_simulate_finite_reproducible_paths_after_fit(model_cls):
+    returns = np.array(
+        [
+            [0.01, 0.02, 0.03, 0.01],
+            [0.03, -0.01, 0.04, 0.02],
+            [-0.02, 0.04, 0.01, -0.01],
+            [0.05, 0.01, -0.02, 0.03],
+            [0.00, 0.03, 0.02, -0.02],
+            [-0.01, 0.02, 0.05, 0.01],
+        ],
+    )
+    expected = np.array([0.005, 0.006, 0.007, 0.004])
+    model = model_cls().fit(returns, expected, DEFAULT_CONFIG)
+
+    paths_a = model.simulate(5, 3, np.random.default_rng(123))
+    paths_b = model.simulate(5, 3, np.random.default_rng(123))
+
+    assert paths_a.shape == (5, 3, 4)
+    assert np.isfinite(paths_a).all()
+    assert (paths_a > -1.0).all()
+    np.testing.assert_allclose(paths_a, paths_b)
+    assert model.metadata_["key_assumption"]
