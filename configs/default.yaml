@@ -65,3 +65,11 @@ outputs:
   max_tail_scenarios_to_save: 100
   save_heatmap: true
   max_heatmap_scenarios: 25
+
+reporting:
+  confidence_grid: [0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99]
+  default_confidence: 0.95
+  work_dir: "html_interactive"
+  manifest_filename: "report_manifest.json"
+  final_report_filename: "interactive_var_cvar_report.html"
+  backtest_min_calibration_rows: null

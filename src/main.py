@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import sys
 
 from src.approaches.hybrid import ewma_filtered_bootstrap, gaussian_copula  # noqa: F401
 from src.approaches.non_parametric import historical_bootstrap  # noqa: F401
@@ -17,6 +18,7 @@ from src.core.config import load_config, with_cli_overrides
 from src.core.data_loader import load_returns_data
 from src.core.registry import get_model, list_models, model_output_dir
 from src.core.runner import run_risk_model
+from src.reporting import ReportArtifactError, generate_interactive_report
 
 
 def _parse_args() -> argparse.Namespace:
@@ -37,6 +39,11 @@ def _parse_args() -> argparse.Namespace:
         "--no-compare",
         action="store_true",
         help="Skip comparison outputs after models.",
+    )
+    parser.add_argument(
+        "--no-report",
+        action="store_true",
+        help="Skip the interactive HTML report for --models all.",
     )
     parser.add_argument("--n-scenarios", type=int, default=None, help="Override scenario count.")
     parser.add_argument("--seed", type=int, default=None, help="Override RNG seed.")
@@ -70,6 +77,8 @@ def main() -> int:
 
     data = load_returns_data(config)
     model_names = _selected_models(args.models)
+    report_enabled = "all" in args.models and not args.no_report
+    model_results = []
     print(
         f"Loaded {data.returns.shape[0]} quarterly observations for "
         f"{', '.join(data.asset_names)}."
@@ -77,6 +86,7 @@ def main() -> int:
     for model_name in model_names:
         model = get_model(model_name)
         result = run_risk_model(model, data, config, model_output_dir(results_dir, model_name))
+        model_results.append(result)
         print(
             f"{model_name}: VaR_95={result.var_95:.4f}, "
             f"CVaR_95={result.cvar_95:.4f}, n_tail={result.n_tail}"
@@ -85,6 +95,20 @@ def main() -> int:
     if not args.no_compare:
         paths = run_comparisons(results_dir)
         print(f"Comparison outputs refreshed: {len(paths)} artifacts")
+    if report_enabled:
+        try:
+            paths = generate_interactive_report(
+                model_results,
+                data,
+                config,
+                selected_model_names=model_names,
+                config_path=args.config,
+                command=sys.argv,
+            )
+        except ReportArtifactError as exc:
+            print(exc)
+            return 1
+        print(f"Interactive report written: {paths['html']}")
     return 0
 
 

@@ -74,13 +74,32 @@
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
     },
+    "reporting": {
+      "backtest_min_calibration_rows": null,
+      "confidence_grid": [
+        0.9,
+        0.91,
+        0.92,
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.99
+      ],
+      "default_confidence": 0.95,
+      "final_report_filename": "interactive_var_cvar_report.html",
+      "manifest_filename": "report_manifest.json",
+      "work_dir": "html_interactive"
+    },
     "simulation": {
       "batch_size": 25000,
       "n_scenarios": 10000,
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T09:36:27+00:00",
+  "created_timestamp": "2026-04-26T11:58:10+00:00",
   "data_file_used": {
     "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
