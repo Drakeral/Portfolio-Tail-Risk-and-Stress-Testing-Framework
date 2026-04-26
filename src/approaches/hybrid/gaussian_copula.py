@@ -22,7 +22,7 @@ class GaussianCopulaModel(BaseRiskModel):
 
     This sits between ``parametric_multivariate_normal`` (forces normal marginals)
     and ``ewma_filtered_historical_bootstrap`` (fully non-parametric) in the
-    parametric–non-parametric spectrum.
+    parametric-non-parametric spectrum.
     """
 
     model_name = "gaussian_copula"
@@ -42,7 +42,7 @@ class GaussianCopulaModel(BaseRiskModel):
         config: AppConfig,
     ) -> GaussianCopulaModel:
         """Fit Ledoit-Wolf correlation matrix and store empirical marginal grids."""
-        n_obs, n_assets = returns.shape
+        n_obs, _n_assets = returns.shape
 
         hist_std = returns.std(axis=0, ddof=1)
         hist_std = np.where(hist_std == 0, 1.0, hist_std)
