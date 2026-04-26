@@ -1,0 +1,152 @@
+{
+  "asset_columns_used": {
+    "AGG": "adj_close",
+    "PRIVATE_EQUITY": "unsmoothed_return_decimal",
+    "REAL_ESTATE": "unsmoothed_return_decimal",
+    "SPY": "adj_close"
+  },
+  "config_snapshot": {
+    "ewma_filtered_historical_bootstrap": {
+      "lambda_vol": 0.9,
+      "min_periods": 12,
+      "use_residual_bootstrap": true
+    },
+    "expected_returns": {
+      "demean_historical_returns": true,
+      "frequency": "annual",
+      "use_forward_mean": true
+    },
+    "historical_quarterly_bootstrap": {
+      "sample_whole_vectors": true,
+      "use_residual_bootstrap": true
+    },
+    "outputs": {
+      "max_heatmap_scenarios": 25,
+      "max_tail_scenarios_to_save": 100,
+      "save_contribution_plot": true,
+      "save_heatmap": true,
+      "save_loss_distribution_plot": true,
+      "save_tail_scenario_table": true
+    },
+    "parametric_multivariate_normal": {
+      "covariance_estimator": "sample",
+      "covariance_jitter": 1e-10
+    },
+    "portfolio": {
+      "assets": [
+        {
+          "display_name": "US Equities",
+          "expected_return": 0.06,
+          "name": "SPY",
+          "return_column": null,
+          "weight": 0.4
+        },
+        {
+          "display_name": "US Bonds",
+          "expected_return": 0.045,
+          "name": "AGG",
+          "return_column": null,
+          "weight": 0.2
+        },
+        {
+          "display_name": "US Private Equity",
+          "expected_return": 0.095,
+          "name": "Private_Equity",
+          "return_column": null,
+          "weight": 0.25
+        },
+        {
+          "display_name": "US Real Estate",
+          "expected_return": 0.07,
+          "name": "Real_Estate",
+          "return_column": null,
+          "weight": 0.15
+        }
+      ],
+      "confidence": 0.95,
+      "horizon_quarters": 12,
+      "initial_value": 1.0,
+      "rebalance_frequency": "quarterly"
+    },
+    "project": {
+      "data_dir": "data/final",
+      "name": "quarterly_rebalanced_cvar",
+      "private_asset_variant": "unsmoothed",
+      "results_dir": "results"
+    },
+    "simulation": {
+      "batch_size": 25000,
+      "n_scenarios": 10000,
+      "seed": 12345
+    }
+  },
+  "created_timestamp": "2026-04-26T08:16:49+00:00",
+  "data_file_used": {
+    "AGG": "data/final/AGG.parquet",
+    "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
+    "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
+    "SPY": "data/final/SPY.parquet"
+  },
+  "empirical_quantile_95": 0.13090077674956999,
+  "family": "hybrid",
+  "loss_convention": "loss_positive; larger positive values are worse losses",
+  "model_metadata": {
+    "confidence": 0.95,
+    "covariance_estimator": "LedoitWolf (on standardised returns \u2192 correlation)",
+    "expected_return_frequency": "annual",
+    "horizon_quarters": 12,
+    "key_assumption": "Gaussian rank correlation with empirical marginals; preserves per-asset skewness and kurtosis from history.",
+    "marginals": "empirical quantile function (Hazen plotting positions)",
+    "n_scenarios": 10000,
+    "portfolio": {
+      "assets": [
+        {
+          "display_name": "US Equities",
+          "expected_return": 0.06,
+          "name": "SPY",
+          "return_column": null,
+          "weight": 0.4
+        },
+        {
+          "display_name": "US Bonds",
+          "expected_return": 0.045,
+          "name": "AGG",
+          "return_column": null,
+          "weight": 0.2
+        },
+        {
+          "display_name": "US Private Equity",
+          "expected_return": 0.095,
+          "name": "Private_Equity",
+          "return_column": null,
+          "weight": 0.25
+        },
+        {
+          "display_name": "US Real Estate",
+          "expected_return": 0.07,
+          "name": "Real_Estate",
+          "return_column": null,
+          "weight": 0.15
+        }
+      ],
+      "confidence": 0.95,
+      "horizon_quarters": 12,
+      "initial_value": 1.0,
+      "rebalance_frequency": "quarterly"
+    },
+    "seed": 12345
+  },
+  "model_name": "gaussian_copula",
+  "package_versions": {
+    "matplotlib": "3.10.6",
+    "numpy": "2.3.5",
+    "polars": "1.40.1",
+    "pyyaml": "6.0.3"
+  },
+  "private_asset_variant": "unsmoothed",
+  "seed": 12345,
+  "tail_cutoff_var_95": 0.13089291434321793,
+  "terminal_loss_cvar_95": 0.2025003691952738,
+  "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
+  "warnings": []
+}
