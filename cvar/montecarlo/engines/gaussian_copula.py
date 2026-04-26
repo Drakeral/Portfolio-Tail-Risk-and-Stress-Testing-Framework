@@ -18,6 +18,7 @@ def simulate_terminal_losses(
     config: MonteCarloConfig,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, None]:
     """Simulate terminal losses using a Gaussian copula with empirical marginals.
+    
     Returns (terminal_returns, losses, scenarios, None).
     scenarios shape: (n_simulations, horizon_quarters, n_assets).
     """
