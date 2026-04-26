@@ -7,7 +7,11 @@ from pathlib import Path
 
 from src.approaches.hybrid import ewma_filtered_bootstrap, gaussian_copula  # noqa: F401
 from src.approaches.non_parametric import historical_bootstrap  # noqa: F401
-from src.approaches.parametric import multivariate_normal  # noqa: F401
+from src.approaches.parametric import (
+    garch,  # noqa: F401
+    gjr_garch,  # noqa: F401
+    multivariate_normal,  # noqa: F401
+)
 from src.compare.compare_models import run_comparisons
 from src.core.config import load_config, with_cli_overrides
 from src.core.constants import MODEL_OUTPUTS

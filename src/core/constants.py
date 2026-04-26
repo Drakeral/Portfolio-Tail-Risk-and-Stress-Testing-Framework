@@ -4,7 +4,9 @@ MODEL_OUTPUTS = {
     "parametric_multivariate_normal": ("parametric", "multivariate_normal"),
     "historical_quarterly_bootstrap": ("non_parametric", "historical_bootstrap"),
     "ewma_filtered_historical_bootstrap": ("hybrid", "ewma_filtered_bootstrap"),
-    "gaussian_copula": ("hybrid", "gaussian_copula"),
+    "parametric_garch": ("parametric", "garch"),
+    "parametric_gjr_garch": ("parametric", "gjr_garch"),
+    "gaussian_copula": ("hybrid", "gaussian_copula")
 }
 
 QUARTER_END_DAY = {
