@@ -3,6 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .block_bootstrap import simulate_terminal_losses as _block_bootstrap
+from .copula_clayton import simulate_terminal_losses as _copula_clayton
+from .copula_gaussian import simulate_terminal_losses as _copula_gaussian
+from .copula_t import simulate_terminal_losses as _copula_t
 from .gaussian import simulate_terminal_losses as _gaussian
 from .student_t import simulate_terminal_losses as _student_t
 
@@ -15,6 +18,9 @@ _ENGINES = {
     "gaussian": _gaussian,
     "block_bootstrap": _block_bootstrap,
     "student_t": _student_t,
+    "copula_gaussian": _copula_gaussian,
+    "copula_t": _copula_t,
+    "copula_clayton": _copula_clayton,
 }
 
 

@@ -54,13 +54,19 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--engine",
-        choices=["gaussian", "block_bootstrap", "student_t", "all"],
+        choices=[
+            "gaussian",
+            "block_bootstrap",
+            "student_t",
+            "copula_gaussian",
+            "copula_t",
+            "copula_clayton",
+            "all",
+        ],
         default="gaussian",
         help=(
-            "Simulation engine: 'gaussian' (multivariate normal), 'student_t' (fat-tailed"
-            " with Ledoit-Wolf shrinkage), 'block_bootstrap' (stationary block bootstrap"
-            " preserving full cross-asset correlation and serial dependence),"
-            " 'all' (run all three engines and write a single consolidated report)."
+            "Simulation engine. 'all' runs all six engines (three parametric + three"
+            " copula) and writes a single consolidated comparison report."
         ),
     )
     parser.add_argument(
@@ -150,7 +156,14 @@ def run_all_engines_pipeline(
     )
     write_parquet_atomic(panel, DEFAULT_REPORTS_DIR / "quarterly_return_panel.parquet")
 
-    all_engines = ["gaussian", "student_t", "block_bootstrap"]
+    all_engines = [
+        "gaussian",
+        "student_t",
+        "block_bootstrap",
+        "copula_gaussian",
+        "copula_t",
+        "copula_clayton",
+    ]
     results: dict[str, MonteCarloResult] = {}
     for engine in all_engines:
         eng_config = MonteCarloConfig(
@@ -175,6 +188,7 @@ def run_all_engines_pipeline(
 
     backtest_list = compare_engines(
         panel,
+        engines=all_engines,
         confidence=config.confidence,
         n_simulations=min(config.n_simulations, 5_000),
         seed=config.seed,

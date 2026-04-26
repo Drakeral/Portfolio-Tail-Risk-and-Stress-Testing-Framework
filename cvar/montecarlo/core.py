@@ -183,7 +183,13 @@ def write_cvar_report(
     ]
 
     if result.fitted_df is not None:
-        lines.append(f"| Fitted degrees of freedom | {result.fitted_df:.2f} |")
+        _param_labels = {
+            "student_t": "Fitted degrees of freedom",
+            "copula_t": "t-copula degrees of freedom (nu)",
+            "copula_clayton": "Clayton parameter (theta)",
+        }
+        param_label = _param_labels.get(result.engine, "Fitted parameter")
+        lines.append(f"| {param_label} | {result.fitted_df:.2f} |")
 
     display_name = {"CAMBRIDGE_ASSOCIATES": "CAI"}
     weights = {col: DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS}
@@ -210,15 +216,127 @@ def write_cvar_report(
     report_path.write_text("\n".join(lines), encoding="utf-8")
 
 
-_ENGINE_ORDER = ["gaussian", "student_t", "block_bootstrap"]
+_ENGINE_ORDER = [
+    "gaussian",
+    "student_t",
+    "block_bootstrap",
+    "copula_gaussian",
+    "copula_t",
+    "copula_clayton",
+]
 _ENGINE_DISPLAY = {
     "gaussian": "Gaussian",
     "student_t": "Student-t",
     "block_bootstrap": "Block Bootstrap",
+    "copula_gaussian": "Copula (Gaussian)",
+    "copula_t": "Copula (t)",
+    "copula_clayton": "Copula (Clayton)",
 }
+# Engine-specific scalar parameter label shown in report tables.
+_ENGINE_PARAM_LABEL = {
+    "student_t": "df",
+    "copula_t": "nu",
+    "copula_clayton": "theta",
+}
+# Grouped for side-by-side comparison tables (keeps table width manageable).
+_ENGINE_GROUPS = [
+    ("Parametric Engines", ["gaussian", "student_t", "block_bootstrap"]),
+    ("Copula Engines", ["copula_gaussian", "copula_t", "copula_clayton"]),
+]
 
 
-def write_combined_report(
+def _risk_metrics_table(
+    group_engines: list[str],
+    results: dict[str, MonteCarloResult],
+) -> list[str]:
+    """Build a Risk Metrics comparison table for one engine group."""
+    headers = " | ".join(_ENGINE_DISPLAY[e] for e in group_engines)
+    sep = "|".join(":---:" for _ in group_engines)
+    param_row = " | ".join(
+        f"{results[e].fitted_df:.2f} ({_ENGINE_PARAM_LABEL[e]})"
+        if results[e].fitted_df is not None
+        else "—"
+        for e in group_engines
+    )
+    return [
+        f"| Metric | {headers} |",
+        f"|--------|{sep}|",
+        "| **VaR (95%)** | "
+        + " | ".join(f"{results[e].var:.4%}" for e in group_engines)
+        + " |",
+        "| **CVaR (95%)** | "
+        + " | ".join(f"{results[e].cvar:.4%}" for e in group_engines)
+        + " |",
+        "| Mean terminal return | "
+        + " | ".join(f"{results[e].mean_terminal_return:.4%}" for e in group_engines)
+        + " |",
+        "| Terminal return std | "
+        + " | ".join(f"{results[e].terminal_return_std:.4%}" for e in group_engines)
+        + " |",
+        f"| Engine param | {param_row} |",
+        "",
+    ]
+
+
+def _backtest_table(
+    group_engines: list[str],
+    backtests: dict[str, BacktestResult],
+) -> list[str]:
+    """Build a Backtesting Results table for one engine group."""
+    bt_eng = [e for e in group_engines if e in backtests]
+    if not bt_eng:
+        return []
+    headers = " | ".join(_ENGINE_DISPLAY[e] for e in bt_eng)
+    sep = "|".join(":---:" for _ in bt_eng)
+    exp = [f"{backtests[e].n_test * backtests[e].expected_rate:.1f}" for e in bt_eng]
+
+    def _fmt(e: str, attr: str, fmt: str) -> str:
+        val = getattr(backtests[e], attr)
+        return "n/a" if val is None else format(val, fmt)
+
+    return [
+        f"| Test | {headers} |",
+        f"|------|{sep}|",
+        "| Test quarters | " + " | ".join(str(backtests[e].n_test) for e in bt_eng) + " |",
+        "| Expected violations | " + " | ".join(exp) + " |",
+        "| Actual violations | "
+        + " | ".join(str(backtests[e].n_violations) for e in bt_eng)
+        + " |",
+        "| Violation rate | "
+        + " | ".join(f"{backtests[e].violation_rate:.2%}" for e in bt_eng)
+        + " |",
+        "| Kupiec LR | "
+        + " | ".join(f"{backtests[e].kupiec_lr:.4f}" for e in bt_eng)
+        + " |",
+        "| Kupiec p-value | "
+        + " | ".join(f"{backtests[e].kupiec_p_value:.4f}" for e in bt_eng)
+        + " |",
+        "| Christoffersen (ind) LR | "
+        + " | ".join(f"{backtests[e].christoffersen_lr:.4f}" for e in bt_eng)
+        + " |",
+        "| Christoffersen p-value | "
+        + " | ".join(f"{backtests[e].christoffersen_p_value:.4f}" for e in bt_eng)
+        + " |",
+        "| Cond. coverage LR | "
+        + " | ".join(f"{backtests[e].cc_lr:.4f}" for e in bt_eng)
+        + " |",
+        "| Cond. coverage p-value | "
+        + " | ".join(f"{backtests[e].cc_p_value:.4f}" for e in bt_eng)
+        + " |",
+        "| McNeil-Frey t-stat | "
+        + " | ".join(_fmt(e, "mcneil_frey_t_stat", ".4f") for e in bt_eng)
+        + " |",
+        "| McNeil-Frey p-value | "
+        + " | ".join(_fmt(e, "mcneil_frey_p_value", ".4f") for e in bt_eng)
+        + " |",
+        "| Mean quantile loss | "
+        + " | ".join(f"{backtests[e].mean_quantile_loss:.6f}" for e in bt_eng)
+        + " |",
+        "",
+    ]
+
+
+def write_combined_report(  # noqa: C901
     report_path: Path,
     results: dict[str, MonteCarloResult],
     panel: pl.DataFrame,
@@ -226,15 +344,14 @@ def write_combined_report(
     backtests: dict[str, BacktestResult] | None = None,
     use_unsmoothed_cambridge: bool,
 ) -> None:
-    """Write a single consolidated report comparing all engines side-by-side."""
-    engines = [e for e in _ENGINE_ORDER if e in results]
-    ref = results[engines[0]]
+    """Write a single consolidated report comparing all engines, grouped by type."""
+    all_engines = [e for e in _ENGINE_ORDER if e in results]
+    ref = results[all_engines[0]]
     start_date = panel.get_column("date").min()
     end_date = panel.get_column("date").max()
     cambridge_mode = "unsmoothed" if use_unsmoothed_cambridge else "smoothed"
-
-    eng_headers = " | ".join(_ENGINE_DISPLAY[e] for e in engines)
-    eng_sep = "|".join(":---:" for _ in engines)
+    display_name = {"CAMBRIDGE_ASSOCIATES": "CAI"}
+    weights_map = {col: DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS}
 
     lines = [
         "# Monte Carlo CVaR Report",
@@ -243,7 +360,7 @@ def write_combined_report(
         "",
         "| Parameter | Value |",
         "|-----------|-------|",
-        f"| Engines | {', '.join(_ENGINE_DISPLAY[e] for e in engines)} |",
+        f"| Engines | {', '.join(_ENGINE_DISPLAY[e] for e in all_engines)} |",
         f"| Confidence level | {ref.confidence:.2%} |",
         f"| Horizon | {ref.horizon_quarters} quarters |",
         f"| Simulations | {ref.n_simulations:,} |",
@@ -251,7 +368,7 @@ def write_combined_report(
         f"| Cambridge series | {cambridge_mode} |",
         "| Portfolio weights | SPY=40%, AGG=20%, CAI=25%, NCREIF=15% |",
         "| Expected returns (p.a.) | SPY=6.0%, AGG=4.5%, CAI=9.5%, NCREIF=7.0% |",
-        "| Drift | Assignment-specified μ; covariance from historical data |",
+        "| Drift | Assignment-specified mu (forward-looking); covariance from historical data |",
         "",
         "## Calibration Panel",
         "",
@@ -265,65 +382,46 @@ def write_combined_report(
             f"{start_date} to 2003-09-30 — AGG ETF inception was Sep 2003; "
             "VBMFX tracks the same Bloomberg Barclays US Aggregate Index |",
         ] if str(start_date) < "2003-10-01" else []),
-        "",
-        "## Risk Metrics",
-        "",
-        f"| Metric | {eng_headers} |",
-        f"|--------|{eng_sep}|",
-        "| **VaR (95%)** | "
-        + " | ".join(f"{results[e].var:.4%}" for e in engines)
-        + " |",
-        "| **CVaR (95%)** | "
-        + " | ".join(f"{results[e].cvar:.4%}" for e in engines)
-        + " |",
-        "| Mean terminal return | "
-        + " | ".join(f"{results[e].mean_terminal_return:.4%}" for e in engines)
-        + " |",
-        "| Terminal return std | "
-        + " | ".join(f"{results[e].terminal_return_std:.4%}" for e in engines)
-        + " |",
-        "| Fitted df (Student-t) | "
-        + " | ".join(
-            f"{results[e].fitted_df:.2f}" if results[e].fitted_df is not None else "—"
-            for e in engines
-        )
-        + " |",
-        "",
-        "## Risk Decomposition",
-        "",
     ]
 
-    display_name = {"CAMBRIDGE_ASSOCIATES": "CAI"}
-    weights_map = {col: DEFAULT_WEIGHTS[col] for col in ASSET_COLUMNS}
+    # Risk Metrics — one table per group
+    lines += ["", "## Risk Metrics", ""]
+    for group_name, group_eng_all in _ENGINE_GROUPS:
+        group_eng = [e for e in group_eng_all if e in results]
+        if not group_eng:
+            continue
+        lines += [f"### {group_name}", ""]
+        lines += _risk_metrics_table(group_eng, results)
 
-    for eng in engines:
-        r = results[eng]
-        total_cc = sum(r.component_cvar)
-        lines += [
-            f"### {_ENGINE_DISPLAY[eng]}",
-            "",
-            "| Asset | Weight | Marginal CVaR | Component CVaR | % of Total |",
-            "|-------|-------:|-------------:|---------------:|-----------:|",
-        ]
-        for col, mc, cc in zip(ASSET_COLUMNS, r.marginal_cvar, r.component_cvar, strict=False):
-            pct = cc / total_cc * 100 if total_cc else 0.0
-            label = display_name.get(col, col)
-            lines.append(
-                f"| {label} | {weights_map[col]:.0%} | {mc:.4%} | {cc:.4%} | {pct:.1f}% |"
-            )
-        lines += [f"| **TOTAL** | **100%** | | **{total_cc:.4%}** | **100.0%** |", ""]
+    # Risk Decomposition — one sub-section per engine
+    lines += ["## Risk Decomposition", ""]
+    for group_name, group_eng_all in _ENGINE_GROUPS:
+        group_eng = [e for e in group_eng_all if e in results]
+        if not group_eng:
+            continue
+        lines += [f"### {group_name}", ""]
+        for eng in group_eng:
+            r = results[eng]
+            total_cc = sum(r.component_cvar)
+            lines += [
+                f"#### {_ENGINE_DISPLAY[eng]}",
+                "",
+                "| Asset | Weight | Marginal CVaR | Component CVaR | % of Total |",
+                "|-------|-------:|-------------:|---------------:|-----------:|",
+            ]
+            for col, mc, cc in zip(
+                ASSET_COLUMNS, r.marginal_cvar, r.component_cvar, strict=False
+            ):
+                pct = cc / total_cc * 100 if total_cc else 0.0
+                label = display_name.get(col, col)
+                lines.append(
+                    f"| {label} | {weights_map[col]:.0%}"
+                    f" | {mc:.4%} | {cc:.4%} | {pct:.1f}% |"
+                )
+            lines += [f"| **TOTAL** | **100%** | | **{total_cc:.4%}** | **100.0%** |", ""]
 
+    # Backtesting — one table per group, then cross-engine ranking
     if backtests:
-        bt_engines = [e for e in engines if e in backtests]
-        bt_headers = " | ".join(_ENGINE_DISPLAY[e] for e in bt_engines)
-        bt_sep = "|".join(":---:" for _ in bt_engines)
-
-        def _fmt(e: str, attr: str, fmt: str) -> str:
-            val = getattr(backtests[e], attr)
-            return "n/a" if val is None else format(val, fmt)
-
-        exp_viols = [f"{backtests[e].n_test * backtests[e].expected_rate:.1f}" for e in bt_engines]
-
         lines += [
             "## Backtesting",
             "",
@@ -331,61 +429,33 @@ def write_combined_report(
             "p-values > 0.05 indicate the engine is not rejected at the 5% level "
             "(higher is better for all p-value rows).",
             "",
-            "### Results",
-            "",
-            f"| Test | {bt_headers} |",
-            f"|------|{bt_sep}|",
-            "| Test quarters | "
-            + " | ".join(str(backtests[e].n_test) for e in bt_engines)
-            + " |",
-            "| Expected violations | " + " | ".join(exp_viols) + " |",
-            "| Actual violations | "
-            + " | ".join(str(backtests[e].n_violations) for e in bt_engines)
-            + " |",
-            "| Violation rate | "
-            + " | ".join(f"{backtests[e].violation_rate:.2%}" for e in bt_engines)
-            + " |",
-            "| Kupiec LR | "
-            + " | ".join(f"{backtests[e].kupiec_lr:.4f}" for e in bt_engines)
-            + " |",
-            "| Kupiec p-value | "
-            + " | ".join(f"{backtests[e].kupiec_p_value:.4f}" for e in bt_engines)
-            + " |",
-            "| Christoffersen (ind) LR | "
-            + " | ".join(f"{backtests[e].christoffersen_lr:.4f}" for e in bt_engines)
-            + " |",
-            "| Christoffersen p-value | "
-            + " | ".join(f"{backtests[e].christoffersen_p_value:.4f}" for e in bt_engines)
-            + " |",
-            "| Cond. coverage LR | "
-            + " | ".join(f"{backtests[e].cc_lr:.4f}" for e in bt_engines)
-            + " |",
-            "| Cond. coverage p-value | "
-            + " | ".join(f"{backtests[e].cc_p_value:.4f}" for e in bt_engines)
-            + " |",
-            "| McNeil-Frey t-stat | "
-            + " | ".join(_fmt(e, "mcneil_frey_t_stat", ".4f") for e in bt_engines)
-            + " |",
-            "| McNeil-Frey p-value | "
-            + " | ".join(_fmt(e, "mcneil_frey_p_value", ".4f") for e in bt_engines)
-            + " |",
-            "| Mean quantile loss | "
-            + " | ".join(f"{backtests[e].mean_quantile_loss:.6f}" for e in bt_engines)
-            + " |",
-            "",
         ]
+        for group_name, group_eng_all in _ENGINE_GROUPS:
+            group_eng = [e for e in group_eng_all if e in backtests]
+            if not group_eng:
+                continue
+            lines += [f"### {group_name}", ""]
+            lines += _backtest_table(group_eng, backtests)
 
-        ranked = sorted(bt_engines, key=lambda e: backtests[e].mean_quantile_loss)
+        all_bt = [e for e in all_engines if e in backtests]
+        ranked = sorted(all_bt, key=lambda e: backtests[e].mean_quantile_loss)
         lines += [
-            "### Engine Ranking (by mean quantile loss)",
+            "### Cross-Engine Ranking (by mean quantile loss)",
             "",
-            "| Rank | Engine | Quantile Loss | Kupiec p | Cond. Coverage p |",
-            "|------|--------|:-------------:|:--------:|:----------------:|",
+            "| Rank | Engine | Group | Quantile Loss | Kupiec p | Cond. Coverage p |",
+            "|------|--------|-------|:-------------:|:--------:|:----------------:|",
         ]
+        group_tag = {
+            e: gname
+            for gname, glist in _ENGINE_GROUPS
+            for e in glist
+        }
         for rank, eng in enumerate(ranked, 1):
             bt = backtests[eng]
+            tag = group_tag.get(eng, "")
             lines.append(
-                f"| {rank} | {_ENGINE_DISPLAY[eng]} | {bt.mean_quantile_loss:.6f}"
+                f"| {rank} | {_ENGINE_DISPLAY[eng]} | {tag}"
+                f" | {bt.mean_quantile_loss:.6f}"
                 f" | {bt.kupiec_p_value:.4f} | {bt.cc_p_value:.4f} |"
             )
         lines.append("")
