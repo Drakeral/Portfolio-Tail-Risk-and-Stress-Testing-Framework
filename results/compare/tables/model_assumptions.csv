@@ -1,4 +1,7 @@
 model_name,family,private_asset_variant,seed,expected_return_frequency,key_assumption
-parametric_multivariate_normal,parametric,unsmoothed,12345,annual,IID multivariate normal quarterly returns with sample covariance.
-historical_quarterly_bootstrap,non_parametric,unsmoothed,12345,annual,Whole-vector quarterly residual bootstrap preserves empirical co-movement.
 ewma_filtered_historical_bootstrap,hybrid,unsmoothed,12345,annual,Whole-vector standardized residual bootstrap with latest EWMA vol rescaling.
+gaussian_copula,hybrid,unsmoothed,12345,annual,Gaussian rank correlation with empirical marginals; preserves per-asset skewness and kurtosis from history.
+historical_quarterly_bootstrap,non_parametric,unsmoothed,12345,annual,Whole-vector quarterly residual bootstrap preserves empirical co-movement.
+parametric_garch,parametric,unsmoothed,12345,annual,"Univariate GARCH(1,1)-style volatility per asset with correlated standardized normal shocks."
+parametric_gjr_garch,parametric,unsmoothed,12345,annual,"GJR-GARCH(1,1)-style volatility where negative shocks increase future variance more than positive shocks."
+parametric_multivariate_normal,parametric,unsmoothed,12345,annual,IID multivariate normal quarterly returns with sample covariance.

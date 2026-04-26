@@ -89,4 +89,10 @@ class EWMAFilteredBootstrapModel(BaseRiskModel):
         simulated = self.expected_quarterly_returns_ + sampled_z * self.latest_sigma_
         return np.maximum(simulated, -0.999999).astype(np.float64, copy=False)
 
-register_model(EWMAFilteredBootstrapModel.model_name, EWMAFilteredBootstrapModel)
+
+register_model(
+    EWMAFilteredBootstrapModel.model_name,
+    EWMAFilteredBootstrapModel,
+    family=EWMAFilteredBootstrapModel.family,
+    method="ewma_filtered_bootstrap",
+)

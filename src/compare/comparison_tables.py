@@ -9,13 +9,12 @@ from typing import Any
 
 import polars as pl
 
-from src.core.constants import MODEL_OUTPUTS
+from src.core.registry import list_model_specs, model_output_dir
 from src.core.utils import ensure_dir
 
 
 def _model_dir(results_dir: Path, model_name: str) -> Path:
-    family_dir, method_dir = MODEL_OUTPUTS[model_name]
-    return results_dir / family_dir / method_dir
+    return model_output_dir(results_dir, model_name)
 
 
 def _read_csv_if_exists(path: Path) -> pl.DataFrame | None:
@@ -76,9 +75,9 @@ class ComparisonSet:
     @classmethod
     def from_results(cls, results_dir: Path) -> ComparisonSet:
         metadata_by_model = {
-            model_name: payload
-            for model_name in MODEL_OUTPUTS
-            if (payload := _read_metadata_if_exists(results_dir, model_name)) is not None
+            spec.name: payload
+            for spec in list_model_specs()
+            if (payload := _read_metadata_if_exists(results_dir, spec.name)) is not None
         }
         return cls(
             results_dir=results_dir,
@@ -160,7 +159,8 @@ def _with_domain_risk_aliases(frame: pl.DataFrame) -> pl.DataFrame:
 def load_model_risk_summaries(results_dir: Path) -> pl.DataFrame:
     """Load and combine per-model risk summaries."""
     frames = []
-    for model_name in MODEL_OUTPUTS:
+    for spec in list_model_specs():
+        model_name = spec.name
         frame = _read_csv_if_exists(
             _model_dir(results_dir, model_name) / "tables" / "risk_summary.csv"
         )
@@ -177,7 +177,8 @@ def load_model_risk_summaries(results_dir: Path) -> pl.DataFrame:
 
 def _load_model_contribution_table(results_dir: Path, filename: str) -> pl.DataFrame:
     frames = []
-    for model_name in MODEL_OUTPUTS:
+    for spec in list_model_specs():
+        model_name = spec.name
         frame = _read_csv_if_exists(
             _model_dir(results_dir, model_name) / "tables" / filename
         )
@@ -201,7 +202,8 @@ def load_model_var_contributions(results_dir: Path) -> pl.DataFrame:
 def load_model_assumptions(results_dir: Path) -> pl.DataFrame:
     """Load key model assumptions from metadata files."""
     rows: list[dict[str, Any]] = []
-    for model_name in MODEL_OUTPUTS:
+    for spec in list_model_specs():
+        model_name = spec.name
         payload = _read_metadata_if_exists(results_dir, model_name)
         if payload is None:
             continue

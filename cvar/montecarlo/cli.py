@@ -58,6 +58,7 @@ def _parse_args() -> argparse.Namespace:
             "gaussian",
             "block_bootstrap",
             "student_t",
+            "gaussian_copula",
             "copula_gaussian",
             "copula_t",
             "copula_clayton",
@@ -65,8 +66,7 @@ def _parse_args() -> argparse.Namespace:
         ],
         default="gaussian",
         help=(
-            "Simulation engine. 'all' runs all six engines (three parametric + three"
-            " copula) and writes a single consolidated comparison report."
+            "Simulation engine. 'all' runs all engines and writes a consolidated report."
         ),
     )
     parser.add_argument(

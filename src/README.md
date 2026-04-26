@@ -1,106 +1,87 @@
 # `src` Framework Guide
 
-## Outline
-
-1. Mental model.
-2. Design patterns used.
-3. Module map.
-4. Execution flow.
-5. Model contract.
-6. Add-model checklist.
-7. Output contract.
-8. Failure modes.
-
-## Mental Model
+## Purpose
 
 `src` runs comparable 3-year, quarterly rebalanced portfolio VaR/CVaR models.
 
-- Approach modules only generate simulated quarterly asset-return paths.
-- Core modules own config, data loading, validation, risk math, attribution, plotting, metadata, and disk writes.
-- Compare modules read standardized model outputs and build cross-model tables/figures.
-- Loss convention: positive loss is bad; larger loss is worse.
-- Reproducibility comes from YAML config plus CLI overrides.
+**Core rule**: 
+approach modules generate simulated quarterly asset-return paths. Core modules own config, data loading, validation, VaR/CVaR math, attribution, plots, metadata, and writes. Compare modules read standardized outputs.
 
-Keep comparisons fair: same data, portfolio weights, horizon, confidence, expected returns, seed, output schema, VaR/CVaR math, and contribution math.
+Use same data, weights, horizon, confidence, expected returns, seed, output schema, VaR/CVaR math, and contribution math across models.
 
-## Design Patterns Used
-
-| Pattern | Where | Purpose | LLM coding rule |
-| --- | --- | --- | --- |
-| Strategy | `BaseRiskModel.fit()`, `BaseRiskModel.simulate()` | Swap VaR/CVaR methods behind one interface. | New model implements only model-specific path generation. |
-| Registry/factory | `register_model()`, `get_model()`, `src/main.py` imports | Map CLI names to model classes. | Add import in `src/main.py`; add `register_model(...)` at file bottom. |
-| Template workflow | `run_risk_model()` | Force same fit/simulate/report/write pipeline for every model. | Do not bypass runner for model-specific reporting. |
-| DTO/value objects | Dataclasses in `src/core/types.py` | Carry config, data, tail risk, and results with stable field names. | Reuse existing dataclasses; avoid loose dicts for shared contracts. |
-| Separation of concerns | `approaches/`, `core/`, `compare/` | Keep simulation logic separate from math, IO, plots, and comparison. | Do not write files or compute output tables inside approach modules. |
-| Dependency injection | `run_risk_model(..., writer=...)` | Let tests/future flows swap artifact writer. | Pass writer explicitly when testing output behavior. |
-| Functional core | `risk_metrics.py`, `simulation.py`, `decomposition.py` | Pure math is easy to test and reuse. | Put deterministic calculations in core fns, not model classes. |
-
-## Module Map
+## Architecture
 
 ```text
 src/
-  main.py                         CLI. Imports models so registration runs.
-
-  core/
-    config.py                     YAML -> AppConfig.
-    validation.py                 Config/data/weight checks.
-    data_loader.py                Final parquet -> DataBundle.
-    types.py                      Dataclasses + BaseRiskModel.
-    registry.py                   CLI name -> model class.
-    runner.py                     Shared fit -> simulate -> report -> write flow.
-    reporting.py                  ModelResult + metadata + expected returns.
-    risk_metrics.py               Loss-positive VaR/CVaR.
-    decomposition.py              VaR/CVaR asset contributions.
-    simulation.py                 Rebalanced terminal-loss math.
-    plotting.py                   Per-model plots + taxonomy tree.
-    output_writer.py              CSV/JSON/PNG writer.
-    constants.py                  model_name -> results folder.
-    expected_returns.py           Annual/quarterly conversion.
-    utils.py                      Small IO helpers.
+  main.py                         CLI; imports model modules so registration runs
 
   approaches/
-    parametric/                   Distribution or fitted-parameter models.
-    non_parametric/               Empirical resampling models.
-    hybrid/                       Empirical data plus filters/transforms.
+    parametric/                   fitted distributions, copulas, param assumptions
+    non_parametric/               empirical resampling
+    hybrid/                       filters, regimes, shrinkage, transformed empirical samples
+
+  core/
+    types.py                      AppConfig, DataBundle, ModelResult, BaseRiskModel
+    registry.py                   ModelSpec, register_model(), get_model(), model_output_dir()
+    runner.py                     shared fit -> simulate -> report -> write flow
+    config.py                     YAML -> AppConfig
+    validation.py                 config, returns, weights validation
+    data_loader.py                final parquet -> DataBundle
+    reporting.py                  ModelResult assembly + metadata
+    risk_metrics.py               loss-positive VaR/CVaR
+    decomposition.py              VaR/CVaR asset contributions
+    simulation.py                 rebalanced terminal-loss math
+    output_writer.py              CSV/JSON/PNG writer
+    plotting.py                   per-model plots + taxonomy tree
+    expected_returns.py           annual/cumulative/quarterly conversion
+    constants.py                  dynamic MODEL_OUTPUTS compatibility view
 
   compare/
-    compare_models.py             Comparison workflow.
-    comparison_tables.py          Cross-model CSVs.
-    comparison_plots.py           Cross-model PNGs.
+    compare_models.py             comparison workflow
+    comparison_tables.py          cross-model CSVs
+    comparison_plots.py           cross-model PNGs
 ```
 
-## Execution Flow
+## Flow
 
 ```text
 python -m src.main
   -> load AppConfig from YAML
   -> apply CLI overrides
   -> load aligned quarterly returns
-  -> select registered model(s)
+  -> select registered ModelSpec(s)
+  -> instantiate spec.model_cls
   -> model.fit(returns, expected_quarterly_returns, config)
   -> model.simulate(n_scenarios, horizon_quarters, rng)
   -> build ModelResult
-  -> write model artifacts
-  -> optionally rebuild comparison artifacts
+  -> write results/<spec.family>/<spec.method>/
+  -> optionally rebuild results/compare/
 ```
 
-## Existing Models
+Do not bypass `run_risk_model()` for model-specific reporting or writes.
 
-| CLI `model_name` | Family | File | Output dir |
+## Registered Models
+
+| CLI name | Family | Method | File |
 | --- | --- | --- | --- |
-| `parametric_multivariate_normal` | `parametric` | `src/approaches/parametric/multivariate_normal.py` | `results/parametric/multivariate_normal/` |
-| `historical_quarterly_bootstrap` | `non_parametric` | `src/approaches/non_parametric/historical_bootstrap.py` | `results/non_parametric/historical_bootstrap/` |
-| `ewma_filtered_historical_bootstrap` | `hybrid` | `src/approaches/hybrid/ewma_filtered_bootstrap.py` | `results/hybrid/ewma_filtered_bootstrap/` |
+| `parametric_multivariate_normal` | `parametric` | `multivariate_normal` | `src/approaches/parametric/multivariate_normal.py` |
+| `parametric_garch` | `parametric` | `garch` | `src/approaches/parametric/garch.py` |
+| `parametric_gjr_garch` | `parametric` | `gjr_garch` | `src/approaches/parametric/gjr_garch.py` |
+| `historical_quarterly_bootstrap` | `non_parametric` | `historical_bootstrap` | `src/approaches/non_parametric/historical_bootstrap.py` |
+| `ewma_filtered_historical_bootstrap` | `hybrid` | `ewma_filtered_bootstrap` | `src/approaches/hybrid/ewma_filtered_bootstrap.py` |
+| `gaussian_copula` | `hybrid` | `gaussian_copula` | `src/approaches/hybrid/gaussian_copula.py` |
+
+Output dir = `results/<family>/<method>/`, derived from `ModelSpec`, not hardcoded constants.
 
 ## Model Contract
 
-Every model must subclass `BaseRiskModel` from `src/core/types.py`.
+Every model subclasses `BaseRiskModel` from `src/core/types.py`.
 
 Required class attrs:
 
 ```python
 model_name = "unique_lower_snake_case_cli_name"
-family = "parametric"  # or "non_parametric" or "hybrid"
+family = "parametric"  # "parametric" | "non_parametric" | "hybrid"
 ```
 
 Required methods:
@@ -122,38 +103,75 @@ def simulate(
 ) -> np.ndarray: ...  # shape S x H x N
 ```
 
-`simulate()` rules:
-
-- Return quarterly asset returns with shape `S x H x N`.
-- Asset order must match `config.portfolio.assets`.
-- Values must be finite.
-- Values must be `> -1.0`; use `np.maximum(draws, -0.999999)` if needed.
-- Use provided `rng`; never create a hidden RNG.
-- Raise `RuntimeError("Model must be fit before simulate().")` if unfitted.
-- Do not write files. `core/output_writer.py` owns disk output.
-
 `fit()` rules:
 
 - Store fitted params on `self` with trailing underscore attrs, e.g. `mean_`.
 - Store metadata on `self.metadata_`.
-- Include `**metadata_for_model(config)` and `"key_assumption"`.
-- Use `expected_quarterly_returns` as forward mean unless method explicitly requires otherwise.
+- Include `**metadata_for_model(config)`.
+- Include `metadata_["key_assumption"]`; comparison tables read it.
+- Use `expected_quarterly_returns` as forward mean unless the method explicitly needs another mean.
+- Do not write files.
 
-## Add-Model Checklist
+`simulate()` rules:
 
-1. Pick folder by main assumption.
+- Return quarterly asset returns, shape `S x H x N`.
+- Asset order must match `config.portfolio.assets`.
+- Values must be finite.
+- Values must be `> -1.0`; clamp if needed: `np.maximum(draws, -0.999999)`.
+- Use the provided `rng`; never create hidden RNGs.
+- Raise `RuntimeError("Model must be fit before simulate().")` if unfitted.
+- Do not compute VaR/CVaR, contributions, plots, tables, or metadata.
+
+## Registry Contract
+
+Register exactly once at file bottom:
+
+```python
+register_model(
+    ModelClass.model_name,
+    ModelClass,
+    family=ModelClass.family,
+    method="method_output_dir",
+)
+```
+
+`ModelSpec` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | CLI model name and stable model id |
+| `family` | output family dir and comparison grouping |
+| `method` | output method dir |
+| `model_cls` | concrete `BaseRiskModel` subclass |
+| `config_key` | config section name; defaults to `name` |
+
+`src/main.py` must import each model module until auto-discovery exists:
+
+```python
+from src.approaches.parametric import student_t  # noqa: F401
+```
+
+Never edit `MODEL_OUTPUTS` for new models. Use:
+
+```python
+from src.core.registry import model_output_dir
+
+output_dir = model_output_dir(results_dir, "parametric_student_t")
+```
+
+## Add Model
+
+1. Pick folder by primary assumption:
 
 | Folder | Use for |
 | --- | --- |
-| `src/approaches/parametric/` | Assumed distributions, fitted params, copulas. |
-| `src/approaches/non_parametric/` | Direct empirical resampling. |
-| `src/approaches/hybrid/` | Filters, volatility scaling, regimes, shrinkage, transformed empirical samples. |
+| `src/approaches/parametric/` | assumed distributions, fitted params, copulas |
+| `src/approaches/non_parametric/` | direct empirical resampling |
+| `src/approaches/hybrid/` | filters, volatility scaling, regimes, shrinkage, transformed empirical samples |
 
 2. Create one model file.
 
-Example: `src/approaches/parametric/student_t.py`.
-
-3. Implement this minimal shape.
+3. Implement minimal model:
 
 ```python
 """Student-t parametric CVaR model."""
@@ -208,48 +226,37 @@ class StudentTModel(BaseRiskModel):
         return np.maximum(draws, -0.999999).astype(np.float64, copy=False)
 
 
-register_model(StudentTModel.model_name, StudentTModel)
+register_model(
+    StudentTModel.model_name,
+    StudentTModel,
+    family=StudentTModel.family,
+    method="student_t",
+)
 ```
 
-4. Import module in `src/main.py` so `register_model(...)` runs.
+4. Add `src/main.py` import.
 
-```python
-from src.approaches.parametric import student_t  # noqa: F401
-```
-
-5. Add output mapping in `src/core/constants.py`.
-
-```python
-MODEL_OUTPUTS = {
-    "parametric_student_t": ("parametric", "student_t"),
-}
-```
-
-Left side equals `model_name`. Right side controls `results/<family>/<method>/`.
-
-6. Add config only if new knobs are required.
-
-Touch all relevant places:
+5. Add config only when new knobs are required:
 
 - `src/core/types.py`: add config dataclass + `AppConfig` field.
 - `src/core/config.py`: add `DEFAULT_CONFIG` value + YAML merge.
 - `configs/default.yaml`: add YAML section.
 - `src/core/validation.py`: validate values that can break math.
 
-Prefer config field name matching `model_name`, e.g. `parametric_student_t`.
+Prefer config key = `ModelSpec.config_key` = model name, e.g. `parametric_student_t`.
 
-7. Add tests.
-
-Minimum checks:
+6. Add focused tests:
 
 - `fit()` stores fitted params.
 - `simulate()` before `fit()` raises `RuntimeError`.
 - `simulate()` after `fit()` returns `S x H x N`.
-- outputs are finite and `> -1.0`.
-- same seed gives same stochastic output.
-- model appears in `list_models()`.
+- simulated values are finite and `> -1.0`.
+- same seed gives same output.
+- `list_models()` includes the model.
+- `get_model_spec(model_name)` has expected `family`, `method`, `config_key`.
+- `model_output_dir(results_dir, model_name)` resolves to `results/<family>/<method>/`.
 
-8. Run checks.
+7. Run checks:
 
 ```bash
 uv run python -m pytest
@@ -259,64 +266,59 @@ uv run python -m src.main --config configs/default.yaml --models parametric_stud
 
 ## Output Contract
 
-Each model writes under:
+Default per-model output:
 
 ```text
 results/<family>/<method>/
+  tables/risk_summary.csv
+  tables/cvar_contributions.csv
+  tables/var_contributions.csv
+  tables/tail_scenarios.csv
+  tables/loss_distribution.csv
+  metadata/metadata.json
+  figures/loss_distribution.png
+  figures/cvar_contributions.png
+  figures/var_contributions.png
+  figures/tail_contribution_heatmap.png
 ```
 
-Required per-model artifacts:
+Config flags can skip `tail_scenarios.csv` and figures. Core tables, loss distribution, and metadata are always written.
+
+Comparison output:
 
 ```text
-tables/risk_summary.csv
-tables/cvar_contributions.csv
-tables/var_contributions.csv
-tables/tail_scenarios.csv
-tables/loss_distribution.csv
-metadata/metadata.json
-figures/loss_distribution.png
-figures/cvar_contributions.png
-figures/var_contributions.png
-figures/tail_contribution_heatmap.png
+results/compare/tables/model_risk_summary.csv
+results/compare/tables/model_contribution_summary.csv
+results/compare/tables/model_var_contribution_summary.csv
+results/compare/tables/model_assumptions.csv
+results/compare/figures/cvar_by_model.png
+results/compare/figures/var_by_model.png
+results/compare/figures/contribution_by_model_grouped_bar.png
+results/compare/figures/contribution_by_model_stacked_bar.png
+results/compare/figures/var_contribution_by_model_grouped_bar.png
+results/compare/figures/var_contribution_by_model_stacked_bar.png
+results/compare/figures/loss_distribution_overlay.png
+results/compare/figures/cvar_method_taxonomy_tree.png
 ```
 
-Comparison artifacts live under:
+## Risk Math
 
-```text
-results/compare/tables/
-results/compare/figures/
-```
+- Loss convention: positive loss is bad; larger loss is worse.
+- `compute_path_losses()` compounds quarterly rebalanced portfolio returns.
+- VaR/CVaR use the right tail of losses.
+- Headline `VaR_95` = smallest loss inside the selected worst tail, not the interpolated quantile.
+- `empirical_quantile_95` stores `np.quantile(losses, confidence)`.
+- `CVaR_95` = mean loss over the selected worst tail.
 
-## Family Rules
+## Common Failures
 
-`parametric/`:
-
-- Fit parameters in `fit()`.
-- Sample from assumed distribution in `simulate()`.
-- Keep covariance/correlation matrices symmetric and numerically valid.
-- Do not bootstrap historical rows directly.
-
-`non_parametric/`:
-
-- Resample empirical history.
-- Preserve cross-asset dependence by sampling full return vectors unless independence is intentional.
-- Do not make fitted distribution params the main method.
-
-`hybrid/`:
-
-- Put filtering/calibration in `fit()`.
-- Put path generation in `simulate()`.
-- Store filter params, valid rows, latest vol/regime state, and assumptions in `metadata_`.
-- Do not change output schema for one model.
-
-## Failure Modes
-
-| Symptom | Likely cause |
+| Symptom | Cause |
 | --- | --- |
-| `Unknown model` | Missing `register_model(...)`, missing `src/main.py` import, or name typo. |
-| Model absent from CLI `all` | Module not imported in `src/main.py`. |
-| Missing output dir | Missing `MODEL_OUTPUTS` entry. |
-| Shape error | `simulate()` did not return `S x H x N`. |
-| Compounding error | Simulated return contains `<= -1.0`. |
-| Non-reproducible run | Model ignored provided `rng`. |
-| Empty assumptions in compare table | Missing `metadata_["key_assumption"]`. |
+| `Unknown model` | missing registration, missing `src/main.py` import, or typo |
+| model absent from CLI `all` | module not imported in `src/main.py` |
+| wrong output dir | wrong registered `family` or `method` |
+| shape error | `simulate()` did not return `S x H x N` |
+| compounding error | simulated return contains `<= -1.0` |
+| non-reproducible run | model ignored provided `rng` |
+| empty assumption table cell | missing `metadata_["key_assumption"]` |
+| config load error | new config field missing from `AppConfig`, `DEFAULT_CONFIG`, YAML merge, or YAML |

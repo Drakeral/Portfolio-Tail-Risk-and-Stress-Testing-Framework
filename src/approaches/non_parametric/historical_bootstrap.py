@@ -66,4 +66,10 @@ class HistoricalBootstrapModel(BaseRiskModel):
             sampled = sampled + self.expected_quarterly_returns_
         return np.maximum(sampled, -0.999999).astype(np.float64, copy=False)
 
-register_model(HistoricalBootstrapModel.model_name, HistoricalBootstrapModel)
+
+register_model(
+    HistoricalBootstrapModel.model_name,
+    HistoricalBootstrapModel,
+    family=HistoricalBootstrapModel.family,
+    method="historical_bootstrap",
+)
