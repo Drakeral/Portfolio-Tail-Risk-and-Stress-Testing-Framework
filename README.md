@@ -1,48 +1,91 @@
-# Portfolio CVaR Project
+# Quarterly Rebalanced CVaR Framework
 
-[![CI](https://github.com/wilsonteng97/FE5211-VaR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wilsonteng97/FE5211-VaR/actions/workflows/ci.yml)
+This repository estimates and compares 3-year 95% VaR and CVaR / Expected Shortfall for a fixed-weight multi-asset portfolio rebalanced quarterly.
 
-This repository estimates the portfolio's 95% VaR and 95% CVaR over a 3-year horizon for a quarterly rebalanced portfolio of:
+The root README is the project entry point. For framework internals, module responsibilities, model contracts, add-model steps, output schema, and failure modes, see [`src/README.md`](src/README.md).
 
-| Asset Class | Symbol/Name | Weight | Expected Return | Data Source |
-| --- | --- | --- | --- | --- |
-| US Equities | SPY | 40% | 6.0% | yfinance |
-| US Bonds | AGG | 20% | 4.5% | yfinance |
-| US Private Equities | Cambridge Associates Index | 25% | 9.5% | given |
-| US Real Estate | NCREIF Property Index | 15% | 7.0% | given |
+## Portfolio
 
-# How to run?
-This repository estimates the portfolio's 95% VaR and 95% CVaR over a 3-year horizon for a quarterly rebalanced portfolio of:
+The default portfolio is:
 
-### Why `uv` and `ruff`?
-- `uv` manages reproducible virtual environments and dependency syncing from `pyproject.toml`, so everyone uses the same packages and commands.
-- `ruff` is a fast Python linter/formatter that catches style and quality issues early, keeping this repo consistent and easy to maintain.
+| Asset | Weight | Expected return |
+| --- | ---: | ---: |
+| SPY / US Equities | 40% | 6.0% |
+| AGG / US Bonds | 20% | 4.5% |
+| Cambridge Associates US Private Equity Index | 25% | 9.5% |
+| NCREIF Property Index | 15% | 7.0% |
 
-### Setup
+## Data and Risk Measure
 
-Install the project environment with `uv`:
+The aligned estimation sample is built from cleaned data under `data/final/`, which is treated as read-only. SPY and AGG daily adjusted prices are converted to calendar quarter-end returns, then joined to quarterly Cambridge and NCREIF return series.
+
+The framework measures terminal 3-year portfolio loss after 12 quarterly rebalances:
+
+```text
+portfolio return per quarter = sum(weight_i * return_i)
+terminal value = product(1 + portfolio return_t)
+terminal loss = 1 - terminal value
+```
+
+Losses are positive when the portfolio loses value. The 95% CVaR is the mean loss among the worst 5% simulated scenarios.
+
+## Framework Summary
+
+The code under `src/` runs comparable VaR/CVaR models through one shared workflow: load config and data, fit selected models, simulate quarterly return paths, compute risk and attribution, write artifacts, then optionally rebuild comparisons.
+
+Implemented model families:
+
+- Parametric
+    - multivariate normal
+- Non-parametric
+    - historical quarterly bootstrap
+- Hybrid
+    - EWMA-filtered historical bootstrap
+
+Generated artifacts are written under `results/`. Per-model outputs include risk summaries, contribution tables, tail/loss samples, metadata, and figures. Cross-model comparison outputs live under `results/compare/`.
+
+## Run
+
+Install dependencies:
 
 ```bash
 uv sync -U
-source .venv/bin/activate
 ```
 
-### Data download/cleaning
-
-Use `python data/scripts/run_pipeline.py --force` instead if you would like to force redownload of the data.
-You can then run the workflow with either `uv` or the repository virtual environment:
-
-Price mode can be switched from the CLI:
-`uv run python data/scripts/run_pipeline.py --auto-adjust`
-`uv run python data/scripts/run_pipeline.py --no-auto-adjust`
-Add `--force` when you want to rewrite the cached raw and clean parquet outputs in the selected mode.
-
-`close` and `adj_close` do not mean the same thing in every mode:
-- With `--auto-adjust` (the current default), yfinance returns auto-adjusted OHLC data. In the clean dataset, `close` is already adjusted, and `adj_close` is set equal to `close` because yfinance omits a separate vendor `Adj Close` column in this mode.
-- With `--no-auto-adjust`, yfinance returns raw OHLC plus vendor `Adj Close`. In the clean dataset, `close` is the raw vendor close and `adj_close` is the vendor adjusted close.
-or
-
-The validation report records the price mode and these column semantics in its Overview section so downstream analysis can see which interpretation applies.
+Run all implemented models:
 
 ```bash
+uv run python -m src.main --config configs/default.yaml --models all
+```
+
+Run one model:
+
+```bash
+uv run python -m src.main --config configs/default.yaml --models historical_quarterly_bootstrap
+```
+
+Rebuild comparisons from existing model outputs:
+
+```bash
+uv run python -m src.main --config configs/default.yaml --compare-only
+```
+
+Override scenario count and seed:
+
+```bash
+uv run python -m src.main --config configs/default.yaml --models all --n-scenarios 100000 --seed 42
+```
+
+## Testing
+
+Run the focused test suite:
+
+```bash
+uv run python -m pytest
+```
+
+Run lint:
+
+```bash
+uv run python -m ruff check src tests
 ```
