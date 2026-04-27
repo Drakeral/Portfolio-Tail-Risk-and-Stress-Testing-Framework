@@ -107,27 +107,35 @@ def derive_status(
             "reasons": [f"Missing required diagnostic: {key}" for key in missing],
         }
 
-    conservative_coverage_reject = p_values.get(
-        "coverage_p_value", WATCH_P_VALUE_THRESHOLD
-    ) < FAIL_P_VALUE_THRESHOLD and _coverage_rejects_on_conservative_side(diagnostics)
-    failed = [
-        key
-        for key, value in p_values.items()
-        if value < FAIL_P_VALUE_THRESHOLD
-        and not (key == "coverage_p_value" and conservative_coverage_reject)
-    ]
-    if failed:
+    # Only the coverage test (Kupiec) determines Fail — aligned with Basel traffic light.
+    # Independence and tail-loss tests below threshold raise to Watch, not Fail.
+    conservative_coverage_reject = (
+        p_values.get("coverage_p_value", WATCH_P_VALUE_THRESHOLD) < FAIL_P_VALUE_THRESHOLD
+        and _coverage_rejects_on_conservative_side(diagnostics)
+    )
+    coverage_p = p_values.get("coverage_p_value")
+    if (
+        coverage_p is not None
+        and coverage_p < FAIL_P_VALUE_THRESHOLD
+        and not conservative_coverage_reject
+    ):
         return {
             "status": "Fail",
-            "reasons": [f"{key} rejects at 5%" for key in failed] + unavailable,
+            "reasons": ["coverage_p_value rejects at 5%: violation rate inconsistent with model"]
+            + unavailable,
         }
 
-    watched = [
-        key
-        for key, value in p_values.items()
-        if FAIL_P_VALUE_THRESHOLD <= value < WATCH_P_VALUE_THRESHOLD
-    ]
-    reasons = [f"{key} between 5% and 10%" for key in watched]
+    reasons = []
+    for key, value in p_values.items():
+        if key == "coverage_p_value":
+            if value < WATCH_P_VALUE_THRESHOLD:
+                reasons.append(f"{key} between 5% and 10%")
+        else:
+            # Independence and tail-loss: any rejection below 5% is a Watch concern
+            if value < FAIL_P_VALUE_THRESHOLD:
+                reasons.append(f"{key} rejects at 5% (violation clustering or CVaR bias)")
+            elif value < WATCH_P_VALUE_THRESHOLD:
+                reasons.append(f"{key} between 5% and 10%")
     if conservative_coverage_reject:
         reasons.append("coverage_p_value rejects at 5% on conservative side")
     if tail_efficiency_watch:

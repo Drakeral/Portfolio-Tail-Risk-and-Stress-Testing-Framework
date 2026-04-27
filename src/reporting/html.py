@@ -460,11 +460,11 @@ HTML_TEMPLATE = r"""<!doctype html>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-fail">Fail</strong>
-            <span>Any applicable required p-value is below 5%, except conservative coverage rejections where actual VaR breaches are below the expected rate.</span>
+            <span>Coverage p-value (Kupiec) is below 5% and the violation rate is above the expected rate. Independence and tail-loss tests do not trigger Fail — only Watch.</span>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-watch">Watch</strong>
-            <span>No fail rule fires, but a required p-value is between 5% and 10%, conservative coverage rejects, or peer tail efficiency is weak.</span>
+            <span>Coverage p-value is between 5–10%, or independence/tail-loss p-values are below 5% (violation clustering or CVaR bias detected), or peer tail efficiency is weak.</span>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-pass">Pass</strong>
