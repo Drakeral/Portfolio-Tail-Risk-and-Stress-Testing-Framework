@@ -149,12 +149,12 @@ HTML_TEMPLATE = r"""<!doctype html>
       align-items: start;
     }
     .recommendation {
-      min-height: 84px;
       border-left: 4px solid var(--accent);
       background: #1a3033;
       padding: 12px;
       border-radius: 6px;
       font-size: 15px;
+      margin-bottom: 14px;
     }
     .decision-note {
       color: var(--muted);
@@ -452,7 +452,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     <section>
       <h2>Decision Matrix</h2>
       <div class="decision-note">
-        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. The rules are evaluated in this order.</p>
+        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. Within each tier, models are ranked by calibration accuracy (smallest |violation rate - expected rate|), then by highest minimum p-value across all three tests.</p>
         <div class="decision-criteria" aria-label="Status decision criteria">
           <div class="decision-rule">
             <strong class="decision-status status-missing">Missing</strong>
@@ -460,30 +460,28 @@ HTML_TEMPLATE = r"""<!doctype html>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-fail">Fail</strong>
-            <span>Any applicable required p-value is below 5%, except conservative coverage rejections where actual VaR breaches are below the expected rate.</span>
+            <span>Coverage p-value (Kupiec) is below 5% and the violation rate is above the expected rate. Independence and tail-loss tests do not trigger Fail — only Watch.</span>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-watch">Watch</strong>
-            <span>No fail rule fires, but a required p-value is between 5% and 10%, conservative coverage rejects, or peer tail efficiency is weak.</span>
+            <span>Coverage p-value is between 5-10%, or independence/tail-loss p-values are below 5% (violation clustering or CVaR bias detected), or peer tail efficiency is weak.</span>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-pass">Pass</strong>
             <span>No missing, fail, or watch rule fires: all applicable required p-values are at least 10%, and tail efficiency is not flagged.</span>
           </div>
         </div>
-        <p class="decision-footnote">Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances. Tail efficiency uses <code>CVaR - VaR</code> and flags Watch above the peer threshold, computed as median plus 2 x scaled MAD, or above median when peer dispersion is zero.</p>
+        <p class="decision-footnote">Backtests use a 1-quarter-ahead design: at each step the model is fit on all prior quarters, then one quarter is simulated and predicted VaR is compared against the actual next-quarter portfolio loss. This produces independent observations suitable for coverage and independence testing, regardless of the portfolio horizon. Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances. Tail efficiency uses <code>CVaR - VaR</code> and flags Watch above the peer threshold, computed as median plus 2 x scaled MAD, or above median when peer dispersion is zero.</p>
       </div>
-      <div class="summary-grid">
-        <div class="recommendation" id="recommendation"></div>
-        <div class="table-scroll" id="decision-matrix"></div>
-      </div>
+      <div class="recommendation" id="recommendation"></div>
+      <div class="table-scroll" id="decision-matrix"></div>
     </section>
     <section>
       <h2>Risk Leaderboard</h2>
       <p class="leaderboard-note">
         <div>Ranks are assigned within status tiers: Pass, then Watch, then Fail.</div>
         <div>Missing models are shown without a rank.</div>
-        <div>Within each tier, lower CVaR ranks first; lower CVaR-VaR breaks ties.</div>
+        <div>Within each tier, closest violation rate to target ranks first; highest minimum p-value breaks ties.</div>
       </p>
       <div class="legend">
         <span><i class="swatch" style="background: var(--var)"></i>VaR</span>
@@ -693,17 +691,29 @@ HTML_TEMPLATE = r"""<!doctype html>
         <table>
           <thead>
             <tr>
-              <th style="width: 52px;">Rank</th>
+              <th style="width: 44px;">Rank</th>
               <th>Model</th>
-              <th style="width: 110px;">Family</th>
-              <th style="width: 92px;">Status</th>
-              <th style="width: 92px;">VaR</th>
-              <th style="width: 92px;">CVaR</th>
-              <th style="width: 110px;">CVaR-VaR</th>
+              <th style="width: 96px;">Family</th>
+              <th style="width: 88px;">Status</th>
+              <th style="width: 88px;">VaR</th>
+              <th style="width: 88px;">CVaR</th>
+              <th style="width: 148px;">Violations / Expected</th>
+              <th style="width: 96px;">Calib. Gap</th>
+              <th style="width: 88px;">Kupiec p</th>
+              <th style="width: 110px;">Indep. p</th>
+              <th style="width: 110px;">Tail-Loss p</th>
+              <th style="width: 88px;">Pinball</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.map((row) => `
+            ${rows.map((row) => {
+              const vr = row.violation_rate;
+              const evr = row.expected_violation_rate;
+              const cg = row.calibration_gap;
+              const mql = row.mean_quantile_loss;
+              const exc = row.n_exceedances;
+              const naWithCount = exc != null ? `n/a (${exc} exc.)` : "n/a";
+              return `
               <tr>
                 <td>${row.rank ?? ""}</td>
                 <td>${esc(row.model_id)}</td>
@@ -711,9 +721,14 @@ HTML_TEMPLATE = r"""<!doctype html>
                 <td><span class="pill ${statusClass[row.status]}">${esc(row.status)}</span></td>
                 <td>${pct(row.var)}</td>
                 <td>${pct(row.cvar)}</td>
-                <td>${pct(row.tail_excess_loss)}</td>
+                <td>${vr != null && evr != null ? pct(vr) + " / " + pct(evr) : "n/a"}</td>
+                <td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td>
+                <td>${pval(row.coverage_p_value)}</td>
+                <td>${row.independence_p_value != null ? pval(row.independence_p_value) : naWithCount}</td>
+                <td>${row.tail_loss_p_value != null ? pval(row.tail_loss_p_value) : naWithCount}</td>
+                <td>${mql != null ? Number(mql).toFixed(4) : "n/a"}</td>
               </tr>
-            `).join("")}
+            `}).join("")}
           </tbody>
         </table>
       `;
@@ -891,16 +906,25 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
 
     function diagnosticTable(diagnostics) {
+      const vr = diagnostics.violation_rate;
+      const evr = diagnostics.expected_violation_rate;
+      const cg = diagnostics.calibration_gap;
+      const mtr = diagnostics.mean_tail_residual;
+      const mql = diagnostics.mean_quantile_loss;
       return `
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Diagnostic</th><th>Value</th></tr></thead>
+            <thead><tr><th>Diagnostic</th><th>Value</th><th style="color:var(--muted);font-size:12px;">Interpretation</th></tr></thead>
             <tbody>
-              <tr><td>Backtest windows</td><td>${esc(diagnostics.n_backtest ?? 0)}</td></tr>
-              <tr><td>Exceedances</td><td>${esc(diagnostics.n_exceedances ?? 0)}</td></tr>
-              <tr><td>Coverage p-value</td><td>${pval(diagnostics.coverage_p_value)}</td></tr>
-              <tr><td>Independence p-value</td><td>${pval(diagnostics.independence_p_value)}</td></tr>
-              <tr><td>Tail-loss p-value</td><td>${pval(diagnostics.tail_loss_p_value)}</td></tr>
+              <tr><td>Backtest windows</td><td>${esc(diagnostics.n_backtest ?? 0)}</td><td></td></tr>
+              <tr><td>VaR exceedances</td><td>${esc(diagnostics.n_exceedances ?? 0)}</td><td></td></tr>
+              <tr><td>Violation rate</td><td>${vr != null ? pct(vr) : "n/a"}</td><td>Target: ${evr != null ? pct(evr) : "n/a"}</td></tr>
+              <tr><td>Calibration gap</td><td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td><td>|actual - expected|; lower = more accurate</td></tr>
+              <tr><td>Kupiec p-value</td><td>${pval(diagnostics.coverage_p_value)}</td><td>H₀: correct coverage; p ≥ 0.10 = pass</td></tr>
+              <tr><td>Christoffersen p-value</td><td>${pval(diagnostics.independence_p_value)}</td><td>H₀: violations independent; p ≥ 0.10 = pass</td></tr>
+              <tr><td>McNeil-Frey p-value</td><td>${pval(diagnostics.tail_loss_p_value)}</td><td>H₀: CVaR unbiased; p ≥ 0.10 = pass</td></tr>
+              <tr><td>Mean tail residual</td><td>${mtr != null ? Number(mtr).toFixed(4) : "n/a"}</td><td>Avg CVaR shortfall on exceedances; lower = less ES bias</td></tr>
+              <tr><td>Pinball (quantile) loss</td><td>${mql != null ? Number(mql).toFixed(4) : "n/a"}</td><td>Proper scoring rule; lower = better probabilistic forecast</td></tr>
             </tbody>
           </table>
         </div>

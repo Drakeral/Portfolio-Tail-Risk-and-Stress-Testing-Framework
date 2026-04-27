@@ -1,0 +1,5 @@
+model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
+copula_t,parametric,SPY,US Equities,0.4,0.06,-0.005289102480224068,-0.041563099153635034
+copula_t,parametric,AGG,US Bonds,0.2,0.045,-0.030578610934264113,-0.24029442480899055
+copula_t,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.12156277363424252,0.9552708862878503
+copula_t,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.041559706338275396,0.3265866376747756

@@ -75,11 +75,11 @@ def test_materialize_cambridge_unsmoothing_writes_expected_outputs(tmp_path) -> 
     assert frame.get_column("source_file").unique().to_list() == ["Cambridge_Associates.parquet"]
 
     alpha_hat = frame.get_column("alpha_hat").item(0)
-    annualized_vol_before = (
-        frame.get_column("reported_return_decimal").to_numpy().std(ddof=1) * (4.0**0.5)
+    annualized_vol_before = frame.get_column("reported_return_decimal").to_numpy().std(ddof=1) * (
+        4.0**0.5
     )
-    annualized_vol_after = (
-        frame.get_column("unsmoothed_return_decimal").to_numpy().std(ddof=1) * (4.0**0.5)
+    annualized_vol_after = frame.get_column("unsmoothed_return_decimal").to_numpy().std(ddof=1) * (
+        4.0**0.5
     )
 
     assert math.isclose(alpha_hat, EXPECTED_ALPHA, rel_tol=0.0, abs_tol=1e-15)

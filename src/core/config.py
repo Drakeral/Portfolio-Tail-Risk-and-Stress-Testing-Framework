@@ -14,8 +14,8 @@ from src.core.types import (
     EWMABootstrapConfig,
     ExpectedReturnsConfig,
     HistoricalBootstrapConfig,
+    MonteCarloEngineConfig,
     OutputsConfig,
-    ParametricConfig,
     PortfolioConfig,
     ProjectConfig,
     ReportingConfig,
@@ -44,10 +44,10 @@ DEFAULT_CONFIG = AppConfig(
     ),
     expected_returns=ExpectedReturnsConfig(),
     simulation=SimulationConfig(),
-    parametric_multivariate_normal=ParametricConfig(),
     historical_quarterly_bootstrap=HistoricalBootstrapConfig(),
     ewma_filtered_historical_bootstrap=EWMABootstrapConfig(),
     outputs=OutputsConfig(),
+    monte_carlo=MonteCarloEngineConfig(),
     reporting=ReportingConfig(),
 )
 
@@ -77,9 +77,7 @@ def load_config(path: str | Path) -> AppConfig:
         else DEFAULT_CONFIG.portfolio.assets
     )
     portfolio_defaults = {
-        key: value
-        for key, value in asdict(DEFAULT_CONFIG.portfolio).items()
-        if key != "assets"
+        key: value for key, value in asdict(DEFAULT_CONFIG.portfolio).items() if key != "assets"
     }
     portfolio = PortfolioConfig(
         **{**portfolio_defaults, **{k: v for k, v in raw_portfolio.items() if k != "assets"}},
@@ -108,12 +106,6 @@ def load_config(path: str | Path) -> AppConfig:
         simulation=SimulationConfig(
             **{**asdict(DEFAULT_CONFIG.simulation), **raw.get("simulation", {})}
         ),
-        parametric_multivariate_normal=ParametricConfig(
-            **{
-                **asdict(DEFAULT_CONFIG.parametric_multivariate_normal),
-                **raw.get("parametric_multivariate_normal", {}),
-            }
-        ),
         historical_quarterly_bootstrap=HistoricalBootstrapConfig(
             **{
                 **asdict(DEFAULT_CONFIG.historical_quarterly_bootstrap),
@@ -127,6 +119,9 @@ def load_config(path: str | Path) -> AppConfig:
             }
         ),
         outputs=OutputsConfig(**{**asdict(DEFAULT_CONFIG.outputs), **raw.get("outputs", {})}),
+        monte_carlo=MonteCarloEngineConfig(
+            **{**asdict(DEFAULT_CONFIG.monte_carlo), **raw.get("monte_carlo", {})}
+        ),
         reporting=reporting,
     )
     validate_config(config)

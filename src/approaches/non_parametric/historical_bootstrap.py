@@ -8,7 +8,7 @@ import numpy as np
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 
 class HistoricalBootstrapModel(BaseRiskModel):
@@ -28,6 +28,8 @@ class HistoricalBootstrapModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> HistoricalBootstrapModel:
         """Store raw or demeaned quarterly vectors for bootstrap simulation."""
         historical_mean = returns.mean(axis=0)

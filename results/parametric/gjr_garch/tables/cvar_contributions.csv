@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-parametric_gjr_garch,parametric,SPY,US Equities,0.4,0.06,0.13234091969629913,0.35436937181953115
-parametric_gjr_garch,parametric,AGG,US Bonds,0.2,0.045,-0.019209918022698565,-0.05143841072005749
-parametric_gjr_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.20157111233289743,0.5397471063242923
-parametric_gjr_garch,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.0587526205739385,0.1573219325762331
+parametric_gjr_garch,parametric,SPY,US Equities,0.4,0.06,0.12383537244206107,0.34855566304439617
+parametric_gjr_garch,parametric,AGG,US Bonds,0.2,0.045,-0.024578411765480923,-0.06918010937063732
+parametric_gjr_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.19641848915542442,0.5528531579600103
+parametric_gjr_garch,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.059606031927446776,0.16777128836623112

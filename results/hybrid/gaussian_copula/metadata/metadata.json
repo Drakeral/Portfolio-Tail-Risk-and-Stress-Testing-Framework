@@ -20,6 +20,9 @@
       "sample_whole_vectors": true,
       "use_residual_bootstrap": true
     },
+    "monte_carlo": {
+      "block_size": 4
+    },
     "outputs": {
       "max_heatmap_scenarios": 25,
       "max_tail_scenarios_to_save": 100,
@@ -27,10 +30,6 @@
       "save_heatmap": true,
       "save_loss_distribution_plot": true,
       "save_tail_scenario_table": true
-    },
-    "parametric_multivariate_normal": {
-      "covariance_estimator": "sample",
-      "covariance_jitter": 1e-10
     },
     "portfolio": {
       "assets": [
@@ -99,14 +98,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T14:15:49+00:00",
+  "created_timestamp": "2026-04-27T06:13:20+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG_div_Index.parquet",
+    "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY_div_Index.parquet"
+    "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.1553164776131216,
+  "empirical_quantile_95": 0.12899880855298523,
   "family": "hybrid",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -164,8 +163,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.15531630052603196,
-  "terminal_loss_cvar_95": 0.2282766507013025,
+  "tail_cutoff_var_95": 0.1289888848175914,
+  "terminal_loss_cvar_95": 0.20050523526589462,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

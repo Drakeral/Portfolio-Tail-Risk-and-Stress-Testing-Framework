@@ -1,2 +1,1 @@
 """Non-parametric CVaR approaches."""
-

@@ -26,7 +26,7 @@ def run_risk_model(
     """Run fit, simulation, result assembly, and artifact writing for one model."""
     q_expected = quarterly_expected_returns(config)
     rng = np.random.default_rng(config.simulation.seed)
-    model.fit(data.returns, q_expected, config)
+    model.fit(data.returns, q_expected, config, _data=data)
     paths = model.simulate(
         config.simulation.n_scenarios,
         config.portfolio.horizon_quarters,

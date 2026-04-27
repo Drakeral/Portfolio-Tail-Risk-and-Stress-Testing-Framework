@@ -36,11 +36,7 @@ def get_weights(config: AppConfig) -> np.ndarray:
 def read_public_asset(path: Path, asset_name: str) -> pl.DataFrame:
     df = pl.read_parquet(path)
 
-    price_col = (
-        "total_return_index"
-        if "total_return_index" in df.columns
-        else "adj_close"
-    )
+    price_col = "total_return_index" if "total_return_index" in df.columns else "adj_close"
 
     return (
         df.select(
@@ -54,19 +50,12 @@ def read_public_asset(path: Path, asset_name: str) -> pl.DataFrame:
             pl.col("date").dt.quarter().alias("quarter"),
         )
         .group_by("year", "quarter")
-        .agg(
-            pl.col("price")
-            .sort_by("date")
-            .last()
-            .alias("quarter_end_price")
-        )
+        .agg(pl.col("price").sort_by("date").last().alias("quarter_end_price"))
         .sort("year", "quarter")
         .with_columns(
-            (
-                pl.col("quarter_end_price")
-                / pl.col("quarter_end_price").shift(1)
-                - 1
-            ).alias(asset_name)
+            (pl.col("quarter_end_price") / pl.col("quarter_end_price").shift(1) - 1).alias(
+                asset_name
+            )
         )
         .drop_nulls(asset_name)
         .with_columns(
@@ -155,9 +144,7 @@ def build_scenarios(
             "scenario": "worst_portfolio_quarter",
             "scenario_label": "Worst Portfolio Quarter",
             "description": f"Worst portfolio quarter on {worst['date']}",
-            "shocks": {
-                asset: float(worst[asset]) for asset in asset_names
-            },
+            "shocks": {asset: float(worst[asset]) for asset in asset_names},
         }
     )
 
@@ -235,6 +222,8 @@ def run_stress_tests(
         rows.append(row)
 
     return pl.DataFrame(rows)
+
+
 def save_report(df: pl.DataFrame, out: Path) -> Path:
     path = out / "stress_report.md"
 
@@ -254,15 +243,11 @@ def save_report(df: pl.DataFrame, out: Path) -> Path:
         "|---|---|",
     ]
 
-    lines.extend(
-        [
-            f"| {row['label']} | {row['portfolio_loss']:.2%} |"
-            for row in df.to_dicts()
-        ]
-    )
+    lines.extend([f"| {row['label']} | {row['portfolio_loss']:.2%} |" for row in df.to_dicts()])
 
     path.write_text("\n".join(lines))
     return path
+
 
 def save_chart(df: pl.DataFrame, out: Path) -> Path:
     path = out / "stress_chart.png"
