@@ -107,9 +107,15 @@ def _fit_hmm_best_of_n(
                 random_state=base_seed + restart,
                 tol=1e-4,
             )
-            candidate.fit(daily_arr)
-            score = candidate.score(daily_arr)
-            if score > best_score:
+            # Degenerate covariances can occur on small windows (early backtest steps).
+            # Skip the restart rather than propagating; try the remaining seeds.
+            score: float | None = None
+            try:
+                candidate.fit(daily_arr)
+                score = candidate.score(daily_arr)
+            except (ValueError, np.linalg.LinAlgError):
+                pass
+            if score is not None and score > best_score:
                 best_score = score
                 best_model = candidate
     finally:

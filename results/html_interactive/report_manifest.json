@@ -54,6 +54,26 @@
       {
         "calibration_gap": 0.0014084507042253364,
         "coverage_p_value": 0.9683781916390648,
+        "cvar": 0.26523449399116406,
+        "expected_violation_rate": 0.09999999999999998,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.01587470006951666,
+        "mean_tail_residual": 0.07076883606810043,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 1,
+        "status": "Watch",
+        "tail_excess_loss": 0.1341328959124657,
+        "tail_loss_p_value": 0.0017754646651067815,
+        "var": 0.13110159807869837,
+        "violation_rate": 0.09859154929577464
+      },
+      {
+        "calibration_gap": 0.0014084507042253364,
+        "coverage_p_value": 0.9683781916390648,
         "cvar": 0.2987838800707717,
         "expected_violation_rate": 0.09999999999999998,
         "family": "non_parametric",
@@ -64,7 +84,7 @@
         "model_id": "block_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 1,
+        "rank": 2,
         "status": "Watch",
         "tail_excess_loss": 0.11887555101572234,
         "tail_loss_p_value": 0.00025162580216870234,
@@ -84,7 +104,7 @@
         "model_id": "historical_quarterly_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 2,
+        "rank": 3,
         "status": "Watch",
         "tail_excess_loss": 0.1037158554967115,
         "tail_loss_p_value": 0.0002741881203585711,
@@ -104,7 +124,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 3,
+        "rank": 4,
         "status": "Watch",
         "tail_excess_loss": 0.08252087915115183,
         "tail_loss_p_value": 0.0003142964964319177,
@@ -124,7 +144,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Watch",
         "tail_excess_loss": 0.0788975993787007,
         "tail_loss_p_value": 0.00019189457998663336,
@@ -144,7 +164,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Watch",
         "tail_excess_loss": 0.08334079325761248,
         "tail_loss_p_value": 0.000172014877810442,
@@ -164,7 +184,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 6,
+        "rank": 7,
         "status": "Watch",
         "tail_excess_loss": 0.08043368796090414,
         "tail_loss_p_value": 0.0019465609042780155,
@@ -184,7 +204,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 7,
+        "rank": 8,
         "status": "Watch",
         "tail_excess_loss": 0.0855086644978238,
         "tail_loss_p_value": 0.001875468870245757,
@@ -204,7 +224,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 8,
+        "rank": 9,
         "status": "Watch",
         "tail_excess_loss": 0.10115073120559331,
         "tail_loss_p_value": 0.001441781619109261,
@@ -224,7 +244,7 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 9,
+        "rank": 10,
         "status": "Watch",
         "tail_excess_loss": 0.11695092599024204,
         "tail_loss_p_value": 0.0004839188632875243,
@@ -244,7 +264,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 9,
-        "rank": 10,
+        "rank": 11,
         "status": "Watch",
         "tail_excess_loss": 0.11040322808803821,
         "tail_loss_p_value": 0.007981242719377134,
@@ -264,35 +284,35 @@
         "model_id": "ewma_filtered_historical_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 10,
-        "rank": 11,
+        "rank": 12,
         "status": "Watch",
         "tail_excess_loss": 0.14541629298220282,
         "tail_loss_p_value": 0.15510253616901043,
         "var": 0.2613605400879524,
         "violation_rate": 0.14084507042253522
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.26523449399116406,
-        "expected_violation_rate": 0.09999999999999998,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.1341328959124657,
-        "tail_loss_p_value": null,
-        "var": 0.13110159807869837,
-        "violation_rate": null
       }
     ],
     "0.91": [
+      {
+        "calibration_gap": 0.008591549295774673,
+        "coverage_p_value": 0.802990377668526,
+        "cvar": 0.27920298194743354,
+        "expected_violation_rate": 0.08999999999999997,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.01519329284734303,
+        "mean_tail_residual": 0.06867445941237905,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 1,
+        "status": "Watch",
+        "tail_excess_loss": 0.1291943789900999,
+        "tail_loss_p_value": 0.00201161677250005,
+        "var": 0.15000860295733365,
+        "violation_rate": 0.09859154929577464
+      },
       {
         "calibration_gap": 0.008591549295774673,
         "coverage_p_value": 0.802990377668526,
@@ -306,7 +326,7 @@
         "model_id": "block_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 1,
+        "rank": 2,
         "status": "Watch",
         "tail_excess_loss": 0.11572559682392608,
         "tail_loss_p_value": 0.0003349990045928807,
@@ -326,7 +346,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 2,
+        "rank": 3,
         "status": "Watch",
         "tail_excess_loss": 0.07736521067828914,
         "tail_loss_p_value": 0.0002135648993234323,
@@ -346,7 +366,7 @@
         "model_id": "historical_quarterly_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 3,
+        "rank": 4,
         "status": "Watch",
         "tail_excess_loss": 0.10118878124268241,
         "tail_loss_p_value": 0.00035818571559798507,
@@ -366,7 +386,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Watch",
         "tail_excess_loss": 0.08077008853923073,
         "tail_loss_p_value": 0.00036728440448824965,
@@ -386,7 +406,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Watch",
         "tail_excess_loss": 0.0777860474306106,
         "tail_loss_p_value": 0.00022092601905878749,
@@ -406,7 +426,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Watch",
         "tail_excess_loss": 0.08305351755345461,
         "tail_loss_p_value": 0.00014039795872780396,
@@ -426,7 +446,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Watch",
         "tail_excess_loss": 0.08121859964494227,
         "tail_loss_p_value": 0.000200170090467638,
@@ -446,7 +466,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 8,
+        "rank": 9,
         "status": "Watch",
         "tail_excess_loss": 0.09879884851064358,
         "tail_loss_p_value": 0.001831789520350788,
@@ -466,7 +486,7 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 9,
+        "rank": 10,
         "status": "Watch",
         "tail_excess_loss": 0.1143314527658103,
         "tail_loss_p_value": 0.000599422498073734,
@@ -486,7 +506,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 9,
-        "rank": 10,
+        "rank": 11,
         "status": "Watch",
         "tail_excess_loss": 0.10919450301835282,
         "tail_loss_p_value": 0.011031351616091537,
@@ -506,35 +526,35 @@
         "model_id": "ewma_filtered_historical_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 10,
-        "rank": 11,
+        "rank": 12,
         "status": "Watch",
         "tail_excess_loss": 0.13889216272909488,
         "tail_loss_p_value": 0.24353359252306597,
         "var": 0.2829222522964334,
         "violation_rate": 0.14084507042253522
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.27920298194743354,
-        "expected_violation_rate": 0.08999999999999997,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.1291943789900999,
-        "tail_loss_p_value": null,
-        "var": 0.15000860295733365,
-        "violation_rate": null
       }
     ],
     "0.92": [
+      {
+        "calibration_gap": 0.01859154929577468,
+        "coverage_p_value": 0.5762837232627694,
+        "cvar": 0.2941226746011993,
+        "expected_violation_rate": 0.07999999999999996,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.014472797120939584,
+        "mean_tail_residual": 0.06639349264722803,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 1,
+        "status": "Watch",
+        "tail_excess_loss": 0.1245178377848471,
+        "tail_loss_p_value": 0.0023124419946574967,
+        "var": 0.1696048368163522,
+        "violation_rate": 0.09859154929577464
+      },
       {
         "calibration_gap": 0.01859154929577468,
         "coverage_p_value": 0.5762837232627694,
@@ -548,7 +568,7 @@
         "model_id": "block_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 1,
+        "rank": 2,
         "status": "Watch",
         "tail_excess_loss": 0.1119764495300799,
         "tail_loss_p_value": 0.0006578963980349788,
@@ -568,7 +588,7 @@
         "model_id": "historical_quarterly_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 2,
+        "rank": 3,
         "status": "Watch",
         "tail_excess_loss": 0.0978233487493271,
         "tail_loss_p_value": 0.0006112046991999281,
@@ -588,7 +608,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 3,
+        "rank": 4,
         "status": "Watch",
         "tail_excess_loss": 0.07421400355473287,
         "tail_loss_p_value": 0.0002515844162273572,
@@ -608,7 +628,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Watch",
         "tail_excess_loss": 0.07845652292486022,
         "tail_loss_p_value": 0.00044015622484517956,
@@ -628,7 +648,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Watch",
         "tail_excess_loss": 0.07531562843881573,
         "tail_loss_p_value": 0.00025971941330659484,
@@ -648,7 +668,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Watch",
         "tail_excess_loss": 0.0820760346485847,
         "tail_loss_p_value": 0.0001618756644700092,
@@ -668,7 +688,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Watch",
         "tail_excess_loss": 0.07871612391572838,
         "tail_loss_p_value": 0.00023749378222553242,
@@ -688,7 +708,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 8,
+        "rank": 9,
         "status": "Watch",
         "tail_excess_loss": 0.1091629009109959,
         "tail_loss_p_value": 0.0030371696449647515,
@@ -708,7 +728,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 9,
+        "rank": 10,
         "status": "Watch",
         "tail_excess_loss": 0.09648013912596032,
         "tail_loss_p_value": 0.002405215245104531,
@@ -728,7 +748,7 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 10,
+        "rank": 11,
         "status": "Watch",
         "tail_excess_loss": 0.11285285090994629,
         "tail_loss_p_value": 0.000764988732267498,
@@ -748,35 +768,35 @@
         "model_id": "ewma_filtered_historical_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 10,
-        "rank": 11,
+        "rank": 12,
         "status": "Watch",
         "tail_excess_loss": 0.1327633296301503,
         "tail_loss_p_value": 0.3419756226286247,
         "var": 0.30490357086271414,
         "violation_rate": 0.14084507042253522
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.2941226746011993,
-        "expected_violation_rate": 0.07999999999999996,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.1245178377848471,
-        "tail_loss_p_value": null,
-        "var": 0.1696048368163522,
-        "violation_rate": null
       }
     ],
     "0.93": [
+      {
+        "calibration_gap": 0.02859154929577469,
+        "coverage_p_value": 0.3717149598323415,
+        "cvar": 0.31033783442856877,
+        "expected_violation_rate": 0.06999999999999995,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.013677372483381259,
+        "mean_tail_residual": 0.06386178624027769,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 1,
+        "status": "Watch",
+        "tail_excess_loss": 0.12005192093866601,
+        "tail_loss_p_value": 0.0027173506173891397,
+        "var": 0.19028591348990276,
+        "violation_rate": 0.09859154929577464
+      },
       {
         "calibration_gap": 0.02859154929577469,
         "coverage_p_value": 0.3717149598323415,
@@ -790,7 +810,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 1,
+        "rank": 2,
         "status": "Watch",
         "tail_excess_loss": 0.07447439540951162,
         "tail_loss_p_value": 0.0005457857012902021,
@@ -810,7 +830,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 2,
+        "rank": 3,
         "status": "Watch",
         "tail_excess_loss": 0.07323709610340604,
         "tail_loss_p_value": 0.0003051512996824352,
@@ -830,7 +850,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 3,
+        "rank": 4,
         "status": "Watch",
         "tail_excess_loss": 0.07025056248346698,
         "tail_loss_p_value": 0.00031345887309519295,
@@ -850,7 +870,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Watch",
         "tail_excess_loss": 0.07457420418515429,
         "tail_loss_p_value": 0.00029010309534988803,
@@ -870,7 +890,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Watch",
         "tail_excess_loss": 0.08062864955439475,
         "tail_loss_p_value": 0.0001915687558406789,
@@ -890,7 +910,7 @@
         "model_id": "block_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Watch",
         "tail_excess_loss": 0.10873243430022961,
         "tail_loss_p_value": 0.0016130059506570423,
@@ -910,7 +930,7 @@
         "model_id": "historical_quarterly_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Watch",
         "tail_excess_loss": 0.09310708665267228,
         "tail_loss_p_value": 0.0015268407930986172,
@@ -930,7 +950,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 8,
+        "rank": 9,
         "status": "Watch",
         "tail_excess_loss": 0.10828640943789089,
         "tail_loss_p_value": 0.004447624993249781,
@@ -950,7 +970,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 9,
+        "rank": 10,
         "status": "Watch",
         "tail_excess_loss": 0.09180521999788788,
         "tail_loss_p_value": 0.0032946241997281332,
@@ -970,7 +990,7 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 10,
+        "rank": 11,
         "status": "Watch",
         "tail_excess_loss": 0.1080705589004784,
         "tail_loss_p_value": 0.0010161496128587063,
@@ -990,32 +1010,12 @@
         "model_id": "ewma_filtered_historical_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 9,
-        "rank": 11,
+        "rank": 12,
         "status": "Watch",
         "tail_excess_loss": 0.1288288815757631,
         "tail_loss_p_value": 0.43566464241549774,
         "var": 0.32638608809886627,
         "violation_rate": 0.1267605633802817
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.31033783442856877,
-        "expected_violation_rate": 0.06999999999999995,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.12005192093866601,
-        "tail_loss_p_value": null,
-        "var": 0.19028591348990276,
-        "violation_rate": null
       }
     ],
     "0.94": [
@@ -1042,6 +1042,26 @@
       {
         "calibration_gap": 0.03859154929577459,
         "coverage_p_value": 0.20775012875224436,
+        "cvar": 0.3281476584492011,
+        "expected_violation_rate": 0.06000000000000005,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.01279037809995077,
+        "mean_tail_residual": 0.06105540921666688,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 2,
+        "status": "Watch",
+        "tail_excess_loss": 0.11460988886733808,
+        "tail_loss_p_value": 0.003269271366107572,
+        "var": 0.213537769581863,
+        "violation_rate": 0.09859154929577464
+      },
+      {
+        "calibration_gap": 0.03859154929577459,
+        "coverage_p_value": 0.20775012875224436,
         "cvar": 0.3554370737328758,
         "expected_violation_rate": 0.06000000000000005,
         "family": "non_parametric",
@@ -1052,7 +1072,7 @@
         "model_id": "block_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 2,
+        "rank": 3,
         "status": "Watch",
         "tail_excess_loss": 0.10095043879775623,
         "tail_loss_p_value": 0.005216531277001318,
@@ -1072,7 +1092,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 3,
+        "rank": 4,
         "status": "Watch",
         "tail_excess_loss": 0.07289771405604006,
         "tail_loss_p_value": 0.0007121383849174788,
@@ -1092,7 +1112,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Watch",
         "tail_excess_loss": 0.06817642462384713,
         "tail_loss_p_value": 0.0003840865859697703,
@@ -1112,7 +1132,7 @@
         "model_id": "historical_quarterly_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Watch",
         "tail_excess_loss": 0.08756673260071057,
         "tail_loss_p_value": 0.004143070098123611,
@@ -1132,7 +1152,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Watch",
         "tail_excess_loss": 0.06709518364140793,
         "tail_loss_p_value": 0.00039257628046084157,
@@ -1152,7 +1172,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Watch",
         "tail_excess_loss": 0.07059725357264363,
         "tail_loss_p_value": 0.00036923832428918386,
@@ -1172,7 +1192,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 8,
+        "rank": 9,
         "status": "Watch",
         "tail_excess_loss": 0.07794736680266717,
         "tail_loss_p_value": 0.0002348658055801261,
@@ -1192,7 +1212,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 9,
+        "rank": 10,
         "status": "Watch",
         "tail_excess_loss": 0.08714413730091919,
         "tail_loss_p_value": 0.004723020658459217,
@@ -1212,7 +1232,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 10,
+        "rank": 11,
         "status": "Watch",
         "tail_excess_loss": 0.10866949580809862,
         "tail_loss_p_value": 0.007173334253764413,
@@ -1232,32 +1252,12 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 11,
+        "rank": 12,
         "status": "Watch",
         "tail_excess_loss": 0.10248134304258999,
         "tail_loss_p_value": 0.0014191652701576673,
         "var": 0.23427158270398418,
         "violation_rate": 0.11267605633802817
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.3281476584492011,
-        "expected_violation_rate": 0.06000000000000005,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.11460988886733808,
-        "tail_loss_p_value": null,
-        "var": 0.213537769581863,
-        "violation_rate": null
       }
     ],
     "0.95": [
@@ -1324,6 +1324,26 @@
       {
         "calibration_gap": 0.0485915492957746,
         "coverage_p_value": 0.09514904660337015,
+        "cvar": 0.3486221171647713,
+        "expected_violation_rate": 0.050000000000000044,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.011811143812718994,
+        "mean_tail_residual": 0.057810539663668385,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 4,
+        "status": "Watch",
+        "tail_excess_loss": 0.10790830569631482,
+        "tail_loss_p_value": 0.004071609735052698,
+        "var": 0.2407138114684565,
+        "violation_rate": 0.09859154929577464
+      },
+      {
+        "calibration_gap": 0.0485915492957746,
+        "coverage_p_value": 0.09514904660337015,
         "cvar": 0.299057100190493,
         "expected_violation_rate": 0.050000000000000044,
         "family": "parametric",
@@ -1334,7 +1354,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Watch",
         "tail_excess_loss": 0.08358556765812747,
         "tail_loss_p_value": 0.002512326463114744,
@@ -1354,7 +1374,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Watch",
         "tail_excess_loss": 0.0715163504483032,
         "tail_loss_p_value": 0.001011244744194178,
@@ -1374,7 +1394,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Watch",
         "tail_excess_loss": 0.06590394624210683,
         "tail_loss_p_value": 0.0005147466115135705,
@@ -1394,7 +1414,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Watch",
         "tail_excess_loss": 0.0629664203396337,
         "tail_loss_p_value": 0.0004950394941690247,
@@ -1414,7 +1434,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 8,
+        "rank": 9,
         "status": "Watch",
         "tail_excess_loss": 0.06380529165432058,
         "tail_loss_p_value": 0.0005175825481916654,
@@ -1434,7 +1454,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 9,
+        "rank": 10,
         "status": "Watch",
         "tail_excess_loss": 0.07635297353121165,
         "tail_loss_p_value": 0.0003030822457444869,
@@ -1454,7 +1474,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 10,
+        "rank": 11,
         "status": "Watch",
         "tail_excess_loss": 0.11003761941524642,
         "tail_loss_p_value": 0.0005088725370606234,
@@ -1474,32 +1494,12 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 11,
+        "rank": 12,
         "status": "Fail",
         "tail_excess_loss": 0.10066301700302577,
         "tail_loss_p_value": 0.002156749103035121,
         "var": 0.25461846475642547,
         "violation_rate": 0.11267605633802817
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.3486221171647713,
-        "expected_violation_rate": 0.050000000000000044,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.10790830569631482,
-        "tail_loss_p_value": null,
-        "var": 0.2407138114684565,
-        "violation_rate": null
       }
     ],
     "0.96": [
@@ -1566,6 +1566,26 @@
       {
         "calibration_gap": 0.058591549295774606,
         "coverage_p_value": 0.032561055546423356,
+        "cvar": 0.37239376231470284,
+        "expected_violation_rate": 0.040000000000000036,
+        "family": "monte_carlo",
+        "independence_p_value": 0.013098922360074093,
+        "mean_quantile_loss": 0.010713296827107317,
+        "mean_tail_residual": 0.053978892814677555,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 7,
+        "rank": 4,
+        "status": "Fail",
+        "tail_excess_loss": 0.10364263352432507,
+        "tail_loss_p_value": 0.005365865763114297,
+        "var": 0.26875112879037777,
+        "violation_rate": 0.09859154929577464
+      },
+      {
+        "calibration_gap": 0.058591549295774606,
+        "coverage_p_value": 0.032561055546423356,
         "cvar": 0.31721781066401245,
         "expected_violation_rate": 0.040000000000000036,
         "family": "parametric",
@@ -1576,7 +1596,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Fail",
         "tail_excess_loss": 0.07800441160291494,
         "tail_loss_p_value": 0.004526164891832349,
@@ -1596,7 +1616,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Fail",
         "tail_excess_loss": 0.0687548746738921,
         "tail_loss_p_value": 0.0016345074138979637,
@@ -1616,7 +1636,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Fail",
         "tail_excess_loss": 0.06031188147355315,
         "tail_loss_p_value": 0.000723385453583261,
@@ -1636,7 +1656,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Fail",
         "tail_excess_loss": 0.0636907292424633,
         "tail_loss_p_value": 0.0007518444189200308,
@@ -1656,7 +1676,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 8,
+        "rank": 9,
         "status": "Fail",
         "tail_excess_loss": 0.060635086279390044,
         "tail_loss_p_value": 0.0007291261591666465,
@@ -1676,7 +1696,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 9,
+        "rank": 10,
         "status": "Fail",
         "tail_excess_loss": 0.07115364540328159,
         "tail_loss_p_value": 0.0004270198458048938,
@@ -1696,7 +1716,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 10,
+        "rank": 11,
         "status": "Fail",
         "tail_excess_loss": 0.11286025725257809,
         "tail_loss_p_value": 0.0010677570209708376,
@@ -1716,32 +1736,12 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 11,
+        "rank": 12,
         "status": "Fail",
         "tail_excess_loss": 0.09355113608745097,
         "tail_loss_p_value": 0.003621236426213036,
         "var": 0.2831921381244674,
         "violation_rate": 0.11267605633802817
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.37239376231470284,
-        "expected_violation_rate": 0.040000000000000036,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.10364263352432507,
-        "tail_loss_p_value": null,
-        "var": 0.26875112879037777,
-        "violation_rate": null
       }
     ],
     "0.97": [
@@ -1766,6 +1766,26 @@
         "violation_rate": 0.08450704225352113
       },
       {
+        "calibration_gap": 0.0545070422535211,
+        "coverage_p_value": 0.026712342126146916,
+        "cvar": 0.4015040096509065,
+        "expected_violation_rate": 0.030000000000000027,
+        "family": "monte_carlo",
+        "independence_p_value": 0.003722053664923035,
+        "mean_quantile_loss": 0.009488385817226736,
+        "mean_tail_residual": 0.0608867945284998,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 6,
+        "rank": 2,
+        "status": "Fail",
+        "tail_excess_loss": 0.09856357647024672,
+        "tail_loss_p_value": 0.0011747978738231156,
+        "var": 0.3029404331806598,
+        "violation_rate": 0.08450704225352113
+      },
+      {
         "calibration_gap": 0.06859154929577461,
         "coverage_p_value": 0.007012270019220149,
         "cvar": 0.41577671885818834,
@@ -1778,7 +1798,7 @@
         "model_id": "block_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 2,
+        "rank": 3,
         "status": "Fail",
         "tail_excess_loss": 0.08013627787305178,
         "tail_loss_p_value": 0.11811895198679902,
@@ -1798,7 +1818,7 @@
         "model_id": "historical_quarterly_bootstrap",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 3,
+        "rank": 4,
         "status": "Fail",
         "tail_excess_loss": 0.07262723661783271,
         "tail_loss_p_value": 0.09548504520891753,
@@ -1818,7 +1838,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Fail",
         "tail_excess_loss": 0.0706855821047549,
         "tail_loss_p_value": 0.0096196835594576,
@@ -1838,7 +1858,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Fail",
         "tail_excess_loss": 0.06599673125620392,
         "tail_loss_p_value": 0.003252458730517319,
@@ -1858,7 +1878,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Fail",
         "tail_excess_loss": 0.053506079518306215,
         "tail_loss_p_value": 0.0012171384658714987,
@@ -1878,7 +1898,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Fail",
         "tail_excess_loss": 0.05681894511708971,
         "tail_loss_p_value": 0.0011488745561748681,
@@ -1898,7 +1918,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 8,
+        "rank": 9,
         "status": "Fail",
         "tail_excess_loss": 0.05622128761408804,
         "tail_loss_p_value": 0.0012366583377393784,
@@ -1918,7 +1938,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 9,
+        "rank": 10,
         "status": "Fail",
         "tail_excess_loss": 0.0666551800048471,
         "tail_loss_p_value": 0.0007106373253971131,
@@ -1938,7 +1958,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 10,
+        "rank": 11,
         "status": "Fail",
         "tail_excess_loss": 0.11672552350872567,
         "tail_loss_p_value": 0.004485852365038387,
@@ -1958,32 +1978,12 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 8,
-        "rank": 11,
+        "rank": 12,
         "status": "Fail",
         "tail_excess_loss": 0.08364137861468096,
         "tail_loss_p_value": 0.007190745900579348,
         "var": 0.31888533462637647,
         "violation_rate": 0.11267605633802817
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.4015040096509065,
-        "expected_violation_rate": 0.030000000000000027,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.09856357647024672,
-        "tail_loss_p_value": null,
-        "var": 0.3029404331806598,
-        "violation_rate": null
       }
     ],
     "0.98": [
@@ -2048,6 +2048,26 @@
         "violation_rate": 0.08450704225352113
       },
       {
+        "calibration_gap": 0.06450704225352111,
+        "coverage_p_value": 0.003667446966281415,
+        "cvar": 0.43989615891969414,
+        "expected_violation_rate": 0.020000000000000018,
+        "family": "monte_carlo",
+        "independence_p_value": 0.003722053664923035,
+        "mean_quantile_loss": 0.008039931024788484,
+        "mean_tail_residual": 0.05466214668522549,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 6,
+        "rank": 4,
+        "status": "Fail",
+        "tail_excess_loss": 0.09021028373172812,
+        "tail_loss_p_value": 0.0017305111698491529,
+        "var": 0.349685875187966,
+        "violation_rate": 0.08450704225352113
+      },
+      {
         "calibration_gap": 0.07859154929577462,
         "coverage_p_value": 0.0006477445808001217,
         "cvar": 0.2612242203474578,
@@ -2060,7 +2080,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 4,
+        "rank": 5,
         "status": "Fail",
         "tail_excess_loss": 0.060462297742131466,
         "tail_loss_p_value": 0.009381658896378894,
@@ -2080,7 +2100,7 @@
         "model_id": "parametric_garch",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 5,
+        "rank": 6,
         "status": "Fail",
         "tail_excess_loss": 0.06319513825965961,
         "tail_loss_p_value": 0.026946026834434048,
@@ -2100,7 +2120,7 @@
         "model_id": "parametric_gjr_garch",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Fail",
         "tail_excess_loss": 0.07778725092998434,
         "tail_loss_p_value": 0.01012826396648279,
@@ -2120,7 +2140,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Fail",
         "tail_excess_loss": 0.04715235119930483,
         "tail_loss_p_value": 0.0026386586105437283,
@@ -2140,7 +2160,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 8,
+        "rank": 9,
         "status": "Fail",
         "tail_excess_loss": 0.11965612296808908,
         "tail_loss_p_value": 0.08478462487052726,
@@ -2160,7 +2180,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 9,
+        "rank": 10,
         "status": "Fail",
         "tail_excess_loss": 0.06395255619945445,
         "tail_loss_p_value": 0.00157135238026317,
@@ -2180,7 +2200,7 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 10,
+        "rank": 11,
         "status": "Fail",
         "tail_excess_loss": 0.04938977216879628,
         "tail_loss_p_value": 0.0026252138215739312,
@@ -2200,32 +2220,12 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 11,
+        "rank": 12,
         "status": "Fail",
         "tail_excess_loss": 0.053251243982943425,
         "tail_loss_p_value": 0.0022941148714305452,
         "var": 0.1947463431029609,
         "violation_rate": 0.09859154929577464
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.43989615891969414,
-        "expected_violation_rate": 0.020000000000000018,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.09021028373172812,
-        "tail_loss_p_value": null,
-        "var": 0.349685875187966,
-        "violation_rate": null
       }
     ],
     "0.99": [
@@ -2330,6 +2330,26 @@
         "violation_rate": 0.08450704225352113
       },
       {
+        "calibration_gap": 0.07450704225352112,
+        "coverage_p_value": 8.518883093514332e-05,
+        "cvar": 0.4933110074406215,
+        "expected_violation_rate": 0.010000000000000009,
+        "family": "monte_carlo",
+        "independence_p_value": 0.003722053664923035,
+        "mean_quantile_loss": 0.006174049718310279,
+        "mean_tail_residual": 0.04507580232347635,
+        "method": "hmm_regime",
+        "model_id": "mc_hmm_regime",
+        "n_backtest": 71,
+        "n_exceedances": 6,
+        "rank": 6,
+        "status": "Fail",
+        "tail_excess_loss": 0.06931044860322633,
+        "tail_loss_p_value": 0.003326825903861024,
+        "var": 0.4240005588373952,
+        "violation_rate": 0.08450704225352113
+      },
+      {
         "calibration_gap": 0.08859154929577463,
         "coverage_p_value": 7.591605615125963e-06,
         "cvar": 0.43357499644656555,
@@ -2342,7 +2362,7 @@
         "model_id": "student_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 6,
+        "rank": 7,
         "status": "Fail",
         "tail_excess_loss": 0.12114033923122297,
         "tail_loss_p_value": 0.8991102142183629,
@@ -2362,7 +2382,7 @@
         "model_id": "gaussian_copula",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 7,
+        "rank": 8,
         "status": "Fail",
         "tail_excess_loss": 0.04679684206885032,
         "tail_loss_p_value": 0.05808632542889343,
@@ -2382,7 +2402,7 @@
         "model_id": "gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 8,
+        "rank": 9,
         "status": "Fail",
         "tail_excess_loss": 0.04627939009270049,
         "tail_loss_p_value": 0.010559931445931937,
@@ -2402,7 +2422,7 @@
         "model_id": "copula_clayton",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 9,
+        "rank": 10,
         "status": "Fail",
         "tail_excess_loss": 0.06181968425508816,
         "tail_loss_p_value": 0.00674796900333786,
@@ -2422,7 +2442,7 @@
         "model_id": "copula_gaussian",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 10,
+        "rank": 11,
         "status": "Fail",
         "tail_excess_loss": 0.03882410352586574,
         "tail_loss_p_value": 0.008473803109585445,
@@ -2442,32 +2462,12 @@
         "model_id": "copula_t",
         "n_backtest": 71,
         "n_exceedances": 7,
-        "rank": 11,
+        "rank": 12,
         "status": "Fail",
         "tail_excess_loss": 0.045655806488303974,
         "tail_loss_p_value": 0.010163276357295527,
         "var": 0.23350803707211798,
         "violation_rate": 0.09859154929577464
-      },
-      {
-        "calibration_gap": null,
-        "coverage_p_value": null,
-        "cvar": 0.4933110074406215,
-        "expected_violation_rate": 0.010000000000000009,
-        "family": "monte_carlo",
-        "independence_p_value": null,
-        "mean_quantile_loss": null,
-        "mean_tail_residual": null,
-        "method": "hmm_regime",
-        "model_id": "mc_hmm_regime",
-        "n_backtest": 0,
-        "n_exceedances": 0,
-        "rank": null,
-        "status": "Missing",
-        "tail_excess_loss": 0.06931044860322633,
-        "tail_loss_p_value": null,
-        "var": 0.4240005588373952,
-        "violation_rate": null
       }
     ]
   },
@@ -2688,7 +2688,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.17973341807794366,
-          "rank": 1,
+          "rank": 2,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -2784,7 +2784,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.19529978366031348,
-          "rank": 1,
+          "rank": 2,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -2880,7 +2880,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.21255187714283796,
-          "rank": 1,
+          "rank": 2,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -2976,7 +2976,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.23054453169397573,
-          "rank": 6,
+          "rank": 7,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -3072,7 +3072,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.25449847169302336,
-          "rank": 2,
+          "rank": 3,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -3360,7 +3360,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.3356437302391119,
-          "rank": 2,
+          "rank": 3,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -3828,7 +3828,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.06677876061918879,
-          "rank": 7,
+          "rank": 8,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -3924,7 +3924,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.0782938231670972,
-          "rank": 6,
+          "rank": 7,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -4020,7 +4020,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.08878239029061262,
-          "rank": 6,
+          "rank": 7,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -4116,7 +4116,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.10104519827205613,
-          "rank": 5,
+          "rank": 6,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -4212,7 +4212,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.11604986041538193,
-          "rank": 8,
+          "rank": 9,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -4308,7 +4308,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.13165925908800286,
-          "rank": 9,
+          "rank": 10,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -4405,7 +4405,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.15320704984405417,
-          "rank": 9,
+          "rank": 10,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -4500,7 +4500,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.17736342142284145,
-          "rank": 9,
+          "rank": 10,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -4595,7 +4595,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.20659099563067276,
-          "rank": 9,
+          "rank": 10,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -4690,7 +4690,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.25161074955279616,
-          "rank": 9,
+          "rank": 10,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -4968,7 +4968,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.06743410735950303,
-          "rank": 4,
+          "rank": 5,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -5064,7 +5064,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.0766257097256981,
-          "rank": 5,
+          "rank": 6,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -5160,7 +5160,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.08836869937728019,
-          "rank": 5,
+          "rank": 6,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -5256,7 +5256,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.10308931204827056,
-          "rank": 3,
+          "rank": 4,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -5352,7 +5352,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.11682121558270166,
-          "rank": 6,
+          "rank": 7,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -5448,7 +5448,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.13210802169688382,
-          "rank": 8,
+          "rank": 9,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -5545,7 +5545,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.14895743656616348,
-          "rank": 8,
+          "rank": 9,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -5640,7 +5640,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.16950935401815814,
-          "rank": 7,
+          "rank": 8,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -5735,7 +5735,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.19475313412025821,
-          "rank": 11,
+          "rank": 12,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -5830,7 +5830,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2418743836076235,
-          "rank": 10,
+          "rank": 11,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -6108,7 +6108,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.06259375434680435,
-          "rank": 6,
+          "rank": 7,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -6204,7 +6204,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.07390205262378796,
-          "rank": 2,
+          "rank": 3,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -6300,7 +6300,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.08616883572322692,
-          "rank": 3,
+          "rank": 4,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -6396,7 +6396,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.09696281200140457,
-          "rank": 2,
+          "rank": 3,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -6492,7 +6492,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.11283843511351747,
-          "rank": 4,
+          "rank": 5,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -6588,7 +6588,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.12726235003470976,
-          "rank": 6,
+          "rank": 7,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -6685,7 +6685,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1439028195867521,
-          "rank": 7,
+          "rank": 8,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -6780,7 +6780,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.16860993298324578,
-          "rank": 8,
+          "rank": 9,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -6875,7 +6875,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1967236633043501,
-          "rank": 10,
+          "rank": 11,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -6970,7 +6970,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.23351021731954077,
-          "rank": 11,
+          "rank": 12,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -7248,7 +7248,7 @@
             "violation_rate": 0.14084507042253522
           },
           "empirical_quantile": 0.26131754883872876,
-          "rank": 11,
+          "rank": 12,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)"
@@ -7343,7 +7343,7 @@
             "violation_rate": 0.14084507042253522
           },
           "empirical_quantile": 0.2824093771836461,
-          "rank": 11,
+          "rank": 12,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)"
@@ -7438,7 +7438,7 @@
             "violation_rate": 0.14084507042253522
           },
           "empirical_quantile": 0.30446683549244596,
-          "rank": 11,
+          "rank": 12,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -7534,7 +7534,7 @@
             "violation_rate": 0.1267605633802817
           },
           "empirical_quantile": 0.3259923665770105,
-          "rank": 11,
+          "rank": 12,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -8387,7 +8387,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.08964237443741062,
-          "rank": 5,
+          "rank": 6,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -8483,7 +8483,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.10041420527852177,
-          "rank": 7,
+          "rank": 8,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -8579,7 +8579,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.11235279346072903,
-          "rank": 7,
+          "rank": 8,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -8675,7 +8675,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.12673416650981018,
-          "rank": 4,
+          "rank": 5,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -8771,7 +8771,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.14171317675965361,
-          "rank": 7,
+          "rank": 8,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -8867,7 +8867,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.16170060384915594,
-          "rank": 7,
+          "rank": 8,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -8964,7 +8964,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.17810923926794053,
-          "rank": 6,
+          "rank": 7,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -9059,7 +9059,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.20170521486958823,
-          "rank": 6,
+          "rank": 7,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -9154,7 +9154,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.22818039623510472,
-          "rank": 7,
+          "rank": 8,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -9249,7 +9249,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2613825508340429,
-          "rank": 8,
+          "rank": 9,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -9527,7 +9527,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.06544723224547097,
-          "rank": 3,
+          "rank": 4,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -9623,7 +9623,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.07581687333312118,
-          "rank": 4,
+          "rank": 5,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -9719,7 +9719,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.08734787468561261,
-          "rank": 4,
+          "rank": 5,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -9815,7 +9815,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.10142226329070733,
-          "rank": 1,
+          "rank": 2,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -9911,7 +9911,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.11455421694789257,
-          "rank": 3,
+          "rank": 4,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -10007,7 +10007,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.12899880855298523,
-          "rank": 5,
+          "rank": 6,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -10104,7 +10104,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.14750308499681727,
-          "rank": 5,
+          "rank": 6,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -10199,7 +10199,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.16986598358642802,
-          "rank": 5,
+          "rank": 6,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -10294,7 +10294,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2007683541685207,
-          "rank": 4,
+          "rank": 5,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -10389,7 +10389,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2496070390764841,
-          "rank": 7,
+          "rank": 8,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -10667,7 +10667,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.11080061701147938,
-          "rank": 2,
+          "rank": 3,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -10763,7 +10763,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1242201928331377,
-          "rank": 3,
+          "rank": 4,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -10859,7 +10859,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.13905654977536272,
-          "rank": 2,
+          "rank": 3,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -10955,7 +10955,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1566684804548175,
-          "rank": 7,
+          "rank": 8,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -11051,7 +11051,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1758988774312313,
-          "rank": 5,
+          "rank": 6,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -11339,7 +11339,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2458490147240132,
-          "rank": 3,
+          "rank": 4,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -11795,23 +11795,23 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.0014084507042253364,
+            "coverage_p_value": 0.9683781916390648,
             "expected_violation_rate": 0.09999999999999998,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.01587470006951666,
+            "mean_tail_residual": 0.07076883606810043,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.0017754646651067815,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.13101132840887433,
-          "rank": null,
-          "status": "Missing",
+          "rank": 1,
+          "status": "Watch",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
+            "tail_loss_p_value rejects at 5% (violation clustering or CVaR bias)"
           ],
           "tail_count": 1000,
           "tail_efficiency_threshold": 0.1558322887277797,
@@ -11891,23 +11891,23 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.008591549295774673,
+            "coverage_p_value": 0.802990377668526,
             "expected_violation_rate": 0.08999999999999997,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.01519329284734303,
+            "mean_tail_residual": 0.06867445941237905,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.00201161677250005,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.14967336461328398,
-          "rank": null,
-          "status": "Missing",
+          "rank": 1,
+          "status": "Watch",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
+            "tail_loss_p_value rejects at 5% (violation clustering or CVaR bias)"
           ],
           "tail_count": 900,
           "tail_efficiency_threshold": 0.1529456337906009,
@@ -11987,23 +11987,23 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.01859154929577468,
+            "coverage_p_value": 0.5762837232627694,
             "expected_violation_rate": 0.07999999999999996,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.014472797120939584,
+            "mean_tail_residual": 0.06639349264722803,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.0023124419946574967,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.16940854823923351,
-          "rank": null,
-          "status": "Missing",
+          "rank": 1,
+          "status": "Watch",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
+            "tail_loss_p_value rejects at 5% (violation clustering or CVaR bias)"
           ],
           "tail_count": 800,
           "tail_efficiency_threshold": 0.1477628553792712,
@@ -12083,23 +12083,23 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.02859154929577469,
+            "coverage_p_value": 0.3717149598323415,
             "expected_violation_rate": 0.06999999999999995,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.013677372483381259,
+            "mean_tail_residual": 0.06386178624027769,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.0027173506173891397,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1899875857613399,
-          "rank": null,
-          "status": "Missing",
+          "rank": 1,
+          "status": "Watch",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
+            "tail_loss_p_value rejects at 5% (violation clustering or CVaR bias)"
           ],
           "tail_count": 700,
           "tail_efficiency_threshold": 0.14309914529389076,
@@ -12179,23 +12179,23 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.03859154929577459,
+            "coverage_p_value": 0.20775012875224436,
             "expected_violation_rate": 0.06000000000000005,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.01279037809995077,
+            "mean_tail_residual": 0.06105540921666688,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.003269271366107572,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2135540031409089,
-          "rank": null,
-          "status": "Missing",
+          "rank": 2,
+          "status": "Watch",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
+            "tail_loss_p_value rejects at 5% (violation clustering or CVaR bias)"
           ],
           "tail_count": 601,
           "tail_efficiency_threshold": 0.13462678599895736,
@@ -12275,23 +12275,24 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.0485915492957746,
+            "coverage_p_value": 0.09514904660337015,
             "expected_violation_rate": 0.050000000000000044,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.011811143812718994,
+            "mean_tail_residual": 0.057810539663668385,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.004071609735052698,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.24073232831018043,
-          "rank": null,
-          "status": "Missing",
+          "rank": 4,
+          "status": "Watch",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "coverage_p_value between 5% and 10%",
+            "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
+            "tail_loss_p_value rejects at 5% (violation clustering or CVaR bias)"
           ],
           "tail_count": 501,
           "tail_efficiency_threshold": 0.13446827339933465,
@@ -12371,23 +12372,22 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.058591549295774606,
+            "coverage_p_value": 0.032561055546423356,
             "expected_violation_rate": 0.040000000000000036,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.013098922360074093,
+            "mean_quantile_loss": 0.010713296827107317,
+            "mean_tail_residual": 0.053978892814677555,
+            "n_backtest": 71,
+            "n_exceedances": 7,
+            "tail_loss_p_value": 0.005365865763114297,
+            "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2687557543347452,
-          "rank": null,
-          "status": "Missing",
+          "rank": 4,
+          "status": "Fail",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "coverage_p_value rejects at 5%: violation rate inconsistent with model"
           ],
           "tail_count": 401,
           "tail_efficiency_threshold": 0.12147790482230825,
@@ -12467,23 +12467,22 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.0545070422535211,
+            "coverage_p_value": 0.026712342126146916,
             "expected_violation_rate": 0.030000000000000027,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.003722053664923035,
+            "mean_quantile_loss": 0.009488385817226736,
+            "mean_tail_residual": 0.0608867945284998,
+            "n_backtest": 71,
+            "n_exceedances": 6,
+            "tail_loss_p_value": 0.0011747978738231156,
+            "violation_rate": 0.08450704225352113
           },
           "empirical_quantile": 0.302941302956264,
-          "rank": null,
-          "status": "Missing",
+          "rank": 2,
+          "status": "Fail",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "coverage_p_value rejects at 5%: violation rate inconsistent with model"
           ],
           "tail_count": 301,
           "tail_efficiency_threshold": 0.11142334926482259,
@@ -12563,23 +12562,22 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.06450704225352111,
+            "coverage_p_value": 0.003667446966281415,
             "expected_violation_rate": 0.020000000000000018,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.003722053664923035,
+            "mean_quantile_loss": 0.008039931024788484,
+            "mean_tail_residual": 0.05466214668522549,
+            "n_backtest": 71,
+            "n_exceedances": 6,
+            "tail_loss_p_value": 0.0017305111698491529,
+            "violation_rate": 0.08450704225352113
           },
           "empirical_quantile": 0.3496884413480995,
-          "rank": null,
-          "status": "Missing",
+          "rank": 4,
+          "status": "Fail",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "coverage_p_value rejects at 5%: violation rate inconsistent with model"
           ],
           "tail_count": 201,
           "tail_efficiency_threshold": 0.10138266285467407,
@@ -12659,23 +12657,22 @@
             }
           ],
           "diagnostics": {
-            "calibration_gap": null,
-            "coverage_p_value": null,
+            "calibration_gap": 0.07450704225352112,
+            "coverage_p_value": 8.518883093514332e-05,
             "expected_violation_rate": 0.010000000000000009,
-            "independence_p_value": null,
-            "mean_quantile_loss": null,
-            "mean_tail_residual": null,
-            "missing_reason": "Backtest failed: 'covars' must be symmetric, positive-definite",
-            "n_backtest": 0,
-            "n_exceedances": 0,
-            "tail_loss_p_value": null,
-            "violation_rate": null
+            "independence_p_value": 0.003722053664923035,
+            "mean_quantile_loss": 0.006174049718310279,
+            "mean_tail_residual": 0.04507580232347635,
+            "n_backtest": 71,
+            "n_exceedances": 6,
+            "tail_loss_p_value": 0.003326825903861024,
+            "violation_rate": 0.08450704225352113
           },
           "empirical_quantile": 0.42402939904304293,
-          "rank": null,
-          "status": "Missing",
+          "rank": 6,
+          "status": "Fail",
           "status_reasons": [
-            "Backtest failed: 'covars' must be symmetric, positive-definite"
+            "coverage_p_value rejects at 5%: violation rate inconsistent with model"
           ],
           "tail_count": 101,
           "tail_efficiency_threshold": 0.0964734880252059,
@@ -12950,7 +12947,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.13429383455185007,
-          "rank": 8,
+          "rank": 9,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -13046,7 +13043,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.1471296707939648,
-          "rank": 8,
+          "rank": 9,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -13142,7 +13139,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.16089049957554727,
-          "rank": 9,
+          "rank": 10,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -13238,7 +13235,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.17825820729322508,
-          "rank": 9,
+          "rank": 10,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -13334,7 +13331,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.1965261390110196,
-          "rank": 9,
+          "rank": 10,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -13431,7 +13428,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.21549315675244168,
-          "rank": 4,
+          "rank": 5,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -13528,7 +13525,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2392143323523471,
-          "rank": 4,
+          "rank": 5,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -13623,7 +13620,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2683898705882962,
-          "rank": 4,
+          "rank": 5,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -13718,7 +13715,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.30288156775419484,
-          "rank": 5,
+          "rank": 6,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -14091,7 +14088,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.16322391905813025,
-          "rank": 9,
+          "rank": 10,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -14187,7 +14184,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.1781680551361558,
-          "rank": 9,
+          "rank": 10,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -14283,7 +14280,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.19287386928121708,
-          "rank": 10,
+          "rank": 11,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -14379,7 +14376,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.2124216515275745,
-          "rank": 10,
+          "rank": 11,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -14475,7 +14472,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.23427894079508563,
-          "rank": 11,
+          "rank": 12,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -14572,7 +14569,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.25462827182691256,
-          "rank": 11,
+          "rank": 12,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -14667,7 +14664,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.2832206027377317,
-          "rank": 11,
+          "rank": 12,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -14762,7 +14759,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.3188978059296393,
-          "rank": 11,
+          "rank": 12,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -14857,7 +14854,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.3568311439976405,
-          "rank": 6,
+          "rank": 7,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -15230,7 +15227,7 @@
             "violation_rate": 0.1267605633802817
           },
           "empirical_quantile": 0.058185017917699956,
-          "rank": 10,
+          "rank": 11,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -15326,7 +15323,7 @@
             "violation_rate": 0.1267605633802817
           },
           "empirical_quantile": 0.07089137799900008,
-          "rank": 10,
+          "rank": 11,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -15422,7 +15419,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.0838307925374384,
-          "rank": 8,
+          "rank": 9,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -15518,7 +15515,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.09929250600525454,
-          "rank": 8,
+          "rank": 9,
           "status": "Watch",
           "status_reasons": [
             "independence_p_value rejects at 5% (violation clustering or CVaR bias)",
@@ -15614,7 +15611,7 @@
             "violation_rate": 0.11267605633802817
           },
           "empirical_quantile": 0.11556446886049279,
-          "rank": 10,
+          "rank": 11,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -15711,7 +15708,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.1340571281001041,
-          "rank": 10,
+          "rank": 11,
           "status": "Watch",
           "status_reasons": [
             "coverage_p_value between 5% and 10%",
@@ -15808,7 +15805,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.15613018682502566,
-          "rank": 10,
+          "rank": 11,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -15903,7 +15900,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.18552883920002858,
-          "rank": 10,
+          "rank": 11,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -15998,7 +15995,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.2300794800207886,
-          "rank": 8,
+          "rank": 9,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -16093,7 +16090,7 @@
             "violation_rate": 0.09859154929577464
           },
           "empirical_quantile": 0.31244468545063564,
-          "rank": 6,
+          "rank": 7,
           "status": "Fail",
           "status_reasons": [
             "coverage_p_value rejects at 5%: violation rate inconsistent with model"
@@ -16223,7 +16220,7 @@
       "start": "2000-06-30"
     },
     "default_confidence": 0.95,
-    "git_commit": "c78f2e5af311",
+    "git_commit": "418e779640d9",
     "model_list": [
       "block_bootstrap",
       "copula_clayton",
@@ -16238,24 +16235,24 @@
       "parametric_gjr_garch",
       "student_t"
     ],
-    "timestamp": "2026-04-27T06:06:32+00:00"
+    "timestamp": "2026-04-27T06:13:54+00:00"
   },
   "recommendations_by_confidence": {
     "0.90": {
-      "model_id": "block_bootstrap",
-      "text": "Use with monitoring block_bootstrap at 90%: Watch tier, violation rate 9.9% vs 10.0% expected, calibration gap 0.14pp, min p-value 0.000."
+      "model_id": "mc_hmm_regime",
+      "text": "Use with monitoring mc_hmm_regime at 90%: Watch tier, violation rate 9.9% vs 10.0% expected, calibration gap 0.14pp, min p-value 0.002."
     },
     "0.91": {
-      "model_id": "block_bootstrap",
-      "text": "Use with monitoring block_bootstrap at 91%: Watch tier, violation rate 9.9% vs 9.0% expected, calibration gap 0.86pp, min p-value 0.000."
+      "model_id": "mc_hmm_regime",
+      "text": "Use with monitoring mc_hmm_regime at 91%: Watch tier, violation rate 9.9% vs 9.0% expected, calibration gap 0.86pp, min p-value 0.002."
     },
     "0.92": {
-      "model_id": "block_bootstrap",
-      "text": "Use with monitoring block_bootstrap at 92%: Watch tier, violation rate 9.9% vs 8.0% expected, calibration gap 1.86pp, min p-value 0.001."
+      "model_id": "mc_hmm_regime",
+      "text": "Use with monitoring mc_hmm_regime at 92%: Watch tier, violation rate 9.9% vs 8.0% expected, calibration gap 1.86pp, min p-value 0.002."
     },
     "0.93": {
-      "model_id": "gaussian_copula",
-      "text": "Use with monitoring gaussian_copula at 93%: Watch tier, violation rate 9.9% vs 7.0% expected, calibration gap 2.86pp, min p-value 0.001."
+      "model_id": "mc_hmm_regime",
+      "text": "Use with monitoring mc_hmm_regime at 93%: Watch tier, violation rate 9.9% vs 7.0% expected, calibration gap 2.86pp, min p-value 0.003."
     },
     "0.94": {
       "model_id": "ewma_filtered_historical_bootstrap",

@@ -253,7 +253,7 @@ def run_rolling_backtests(
                 )
             except (RuntimeError, ValueError, np.linalg.LinAlgError) as exc:
                 model_failed_reason = f"Backtest failed: {exc}"
-                break
+                continue  # skip this window; accumulate data from windows that succeed
 
             actual_loss = _realized_horizon_loss(
                 returns[start : start + backtest_horizon],
@@ -270,8 +270,9 @@ def run_rolling_backtests(
                 if hit:
                     residuals_by_confidence[key].append(float(actual_loss - tail.cvar))
 
-        if model_failed_reason is not None:
-            diagnostics[model_name] = missing_diagnostics(confidence_grid, model_failed_reason)
+        if not actual_losses_series:
+            reason = model_failed_reason or "No backtest windows completed."
+            diagnostics[model_name] = missing_diagnostics(confidence_grid, reason)
             continue
 
         al = np.array(actual_losses_series, dtype=np.float64)
