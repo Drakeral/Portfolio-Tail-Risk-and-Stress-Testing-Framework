@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-parametric_multivariate_normal,parametric,SPY,US Equities,0.4,0.06,0.10039844734391683,0.40520824473480377
-parametric_multivariate_normal,parametric,AGG,US Bonds,0.2,0.045,-0.02011002230316392,-0.08116407230013346
-parametric_multivariate_normal,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1237894637044803,0.49961441268637713
-parametric_multivariate_normal,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.04369211260215927,0.17634141487895305
+parametric_multivariate_normal,parametric,SPY,US Equities,0.4,0.06,0.11249924053384856,0.3954631511491974
+parametric_multivariate_normal,parametric,AGG,US Bonds,0.2,0.045,-0.018713551366619553,-0.0657828440220366
+parametric_multivariate_normal,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.13867931885899906,0.4874927170615268
+parametric_multivariate_normal,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.05200963950270353,0.18282697581131208

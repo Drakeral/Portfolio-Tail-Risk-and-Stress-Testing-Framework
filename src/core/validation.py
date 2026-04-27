@@ -32,6 +32,29 @@ def _validate_supported_config_switches(config: AppConfig) -> None:
         )
 
 
+def _validate_reporting_config(config: AppConfig) -> None:
+    if not config.reporting.confidence_grid:
+        raise ValueError("reporting.confidence_grid must be non-empty.")
+    if tuple(sorted(config.reporting.confidence_grid)) != config.reporting.confidence_grid:
+        raise ValueError("reporting.confidence_grid must be sorted ascending.")
+    if len(set(config.reporting.confidence_grid)) != len(config.reporting.confidence_grid):
+        raise ValueError("reporting.confidence_grid must not contain duplicates.")
+    if any(not 0.0 < confidence < 1.0 for confidence in config.reporting.confidence_grid):
+        raise ValueError("reporting.confidence_grid values must be between 0 and 1.")
+    if config.reporting.default_confidence not in config.reporting.confidence_grid:
+        raise ValueError("reporting.default_confidence must be in reporting.confidence_grid.")
+    if config.reporting.backtest_min_calibration_rows is not None and (
+        config.reporting.backtest_min_calibration_rows < 1
+    ):
+        raise ValueError("reporting.backtest_min_calibration_rows must be positive.")
+    if not config.reporting.work_dir:
+        raise ValueError("reporting.work_dir must be non-empty.")
+    if not config.reporting.final_report_filename:
+        raise ValueError("reporting.final_report_filename must be non-empty.")
+    if not config.reporting.manifest_filename:
+        raise ValueError("reporting.manifest_filename must be non-empty.")
+
+
 def validate_config(config: AppConfig) -> None:
     """Validate high-level configuration values."""
     if config.portfolio.rebalance_frequency != "quarterly":
@@ -48,6 +71,7 @@ def validate_config(config: AppConfig) -> None:
         raise ValueError("project.private_asset_variant must be 'reported' or 'unsmoothed'.")
     if config.expected_returns.frequency not in {"annual", "cumulative_3y", "quarterly"}:
         raise ValueError("expected_returns.frequency is invalid.")
+    _validate_reporting_config(config)
     _validate_supported_config_switches(config)
     weights = np.array([asset.weight for asset in config.portfolio.assets], dtype=np.float64)
     validate_weights(weights)

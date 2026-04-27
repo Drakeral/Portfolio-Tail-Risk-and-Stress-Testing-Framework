@@ -74,20 +74,39 @@
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
     },
+    "reporting": {
+      "backtest_min_calibration_rows": null,
+      "confidence_grid": [
+        0.9,
+        0.91,
+        0.92,
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.99
+      ],
+      "default_confidence": 0.95,
+      "final_report_filename": "interactive_var_cvar_report.html",
+      "manifest_filename": "report_manifest.json",
+      "work_dir": "html_interactive"
+    },
     "simulation": {
       "batch_size": 25000,
       "n_scenarios": 10000,
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T09:36:25+00:00",
+  "created_timestamp": "2026-04-26T14:15:48+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG.parquet",
+    "AGG": "data/final/AGG_div_Index.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY.parquet"
+    "SPY": "data/final/SPY_div_Index.parquet"
   },
-  "empirical_quantile_95": 0.5627450161900304,
+  "empirical_quantile_95": 0.38116830335208157,
   "family": "hybrid",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -97,10 +116,10 @@
     "key_assumption": "Whole-vector standardized residual bootstrap with latest EWMA vol rescaling.",
     "lambda_vol": 0.9,
     "latest_sigma": [
-      0.08620105740465997,
-      0.031303463343324525,
-      0.17160752583796446,
-      0.12810497068482188
+      0.08633449637637025,
+      0.030989038994380668,
+      0.1717219358990693,
+      0.1271792065184116
     ],
     "min_periods": 12,
     "n_scenarios": 10000,
@@ -141,7 +160,7 @@
       "rebalance_frequency": "quarterly"
     },
     "seed": 12345,
-    "valid_standardized_residual_rows": 69
+    "valid_standardized_residual_rows": 51
   },
   "model_name": "ewma_filtered_historical_bootstrap",
   "package_versions": {
@@ -152,8 +171,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.5627300836157746,
-  "terminal_loss_cvar_95": 0.6513778437253969,
+  "tail_cutoff_var_95": 0.3811291740005244,
+  "terminal_loss_cvar_95": 0.49444192625745237,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }
