@@ -58,6 +58,9 @@ ewma_filtered_historical_bootstrap:
   min_periods: 12
   use_residual_bootstrap: true
 
+monte_carlo:
+  block_size: 4
+
 outputs:
   save_loss_distribution_plot: true
   save_contribution_plot: true

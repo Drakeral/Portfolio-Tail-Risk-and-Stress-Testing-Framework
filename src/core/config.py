@@ -14,6 +14,7 @@ from src.core.types import (
     EWMABootstrapConfig,
     ExpectedReturnsConfig,
     HistoricalBootstrapConfig,
+    MonteCarloEngineConfig,
     OutputsConfig,
     ParametricConfig,
     PortfolioConfig,
@@ -47,6 +48,7 @@ DEFAULT_CONFIG = AppConfig(
     historical_quarterly_bootstrap=HistoricalBootstrapConfig(),
     ewma_filtered_historical_bootstrap=EWMABootstrapConfig(),
     outputs=OutputsConfig(),
+    monte_carlo=MonteCarloEngineConfig(),
 )
 
 
@@ -112,6 +114,9 @@ def load_config(path: str | Path) -> AppConfig:
             }
         ),
         outputs=OutputsConfig(**{**asdict(DEFAULT_CONFIG.outputs), **raw.get("outputs", {})}),
+        monte_carlo=MonteCarloEngineConfig(
+            **{**asdict(DEFAULT_CONFIG.monte_carlo), **raw.get("monte_carlo", {})}
+        ),
     )
     validate_config(config)
     return config

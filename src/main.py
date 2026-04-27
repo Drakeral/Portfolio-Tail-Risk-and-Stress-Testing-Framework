@@ -6,7 +6,14 @@ import argparse
 from pathlib import Path
 
 from src.approaches.hybrid import ewma_filtered_bootstrap, gaussian_copula  # noqa: F401
-from src.approaches.monte_carlo import engines as _mc_engines  # noqa: F401
+from src.approaches.monte_carlo import (  # noqa: F401
+    block_bootstrap,
+    copula_clayton,
+    copula_gaussian,
+    copula_t,
+    gaussian,
+    student_t,
+)
 from src.approaches.non_parametric import historical_bootstrap  # noqa: F401
 from src.approaches.parametric import (
     garch,  # noqa: F401

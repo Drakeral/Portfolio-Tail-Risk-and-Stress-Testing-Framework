@@ -94,6 +94,13 @@ class EWMABootstrapConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class MonteCarloEngineConfig:
+    """Monte Carlo engine options."""
+
+    block_size: int = 4  # mean block length (quarters) for the block bootstrap engine
+
+
+@dataclass(frozen=True, slots=True)
 class OutputsConfig:
     """Output and plotting options."""
 
@@ -117,6 +124,7 @@ class AppConfig:
     historical_quarterly_bootstrap: HistoricalBootstrapConfig
     ewma_filtered_historical_bootstrap: EWMABootstrapConfig
     outputs: OutputsConfig
+    monte_carlo: MonteCarloEngineConfig = field(default_factory=MonteCarloEngineConfig)
 
 
 @dataclass(frozen=True, slots=True)

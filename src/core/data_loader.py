@@ -124,16 +124,41 @@ def _private_quarterly_returns(
     )
 
 
+def _splice_vbmfx_proxy(agg_frame: pl.DataFrame, data_dir: Path, asset_name: str) -> pl.DataFrame:
+    """Extend AGG back to ~2000 using VBMFX (Vanguard Total Bond Market) as a pre-2003 proxy.
+
+    AGG (iShares Core US Aggregate Bond ETF) began trading Sep 2003. VBMFX tracks
+    the same Bloomberg Barclays US Aggregate Index and has history back to 1987,
+    adding ~14 extra calibration quarters. Falls back to AGG-only when the proxy
+    file is absent or contains no pre-AGG quarters.
+    """
+    vbmfx_path = data_dir / "VBMFX.parquet"
+    if not vbmfx_path.exists():
+        return agg_frame
+    proxy = _public_quarterly_returns(vbmfx_path, asset_name, configured_column=None)
+    agg_start = agg_frame.get_column("date").min()
+    pre = proxy.filter(pl.col("date") < agg_start)
+    if pre.is_empty():
+        return agg_frame
+    return pl.concat([pre, agg_frame]).sort("date")
+
+
 def load_returns_data(config: AppConfig) -> DataBundle:
     """Load and align quarterly returns from `data/final` into a NumPy matrix."""
     files = discover_data_files(config)
+    data_dir = Path(config.project.data_dir)
     frames: dict[str, pl.DataFrame] = {}
     return_columns: dict[str, str] = {}
     for asset in config.portfolio.assets:
         asset_name = _canonical_asset_name(asset)
         path = files[asset_name]
         if asset_name in {"SPY", "AGG"}:
-            frames[asset_name] = _public_quarterly_returns(path, asset_name, asset.return_column)
+            raw_frame = _public_quarterly_returns(path, asset_name, asset.return_column)
+            frames[asset_name] = (
+                _splice_vbmfx_proxy(raw_frame, data_dir, asset_name)
+                if asset_name == "AGG"
+                else raw_frame
+            )
             schema = pl.scan_parquet(path).collect_schema()
             return_columns[asset_name] = asset.return_column or (
                 "adj_close" if "adj_close" in schema.names() else "close"
