@@ -1,0 +1,5 @@
+model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
+mc_block_bootstrap,monte_carlo,SPY,US Equities,0.4,0.06,0.1339156424567805,0.3590588111111326
+mc_block_bootstrap,monte_carlo,AGG,US Bonds,0.2,0.045,-0.02149715650791592,-0.057638848728917974
+mc_block_bootstrap,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.16787703645840552,0.45011716344540686
+mc_block_bootstrap,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.09266745277322812,0.24846287417237872
