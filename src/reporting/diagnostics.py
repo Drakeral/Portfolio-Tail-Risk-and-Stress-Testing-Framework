@@ -196,15 +196,22 @@ def run_rolling_backtests(
     data: DataBundle,
     config: AppConfig,
 ) -> dict[str, dict[str, dict[str, Any]]]:
-    """Run expanding-window backtests for each model and confidence level."""
-    horizon = config.portfolio.horizon_quarters
-    min_calibration = config.reporting.backtest_min_calibration_rows or max(24, 2 * horizon)
+    """Run 1-quarter-ahead expanding-window backtests for each model and confidence level.
+
+    Always uses a 1-period-ahead design regardless of portfolio horizon: fit on
+    returns[:t], simulate one quarter, compare predicted VaR against the actual
+    next-quarter portfolio loss. This ensures non-overlapping, independent
+    observations and valid coverage/independence statistics.
+    """
+    backtest_horizon = 1
+    portfolio_horizon = config.portfolio.horizon_quarters
+    min_calibration = config.reporting.backtest_min_calibration_rows or max(24, 2 * portfolio_horizon)
     returns = np.asarray(data.returns, dtype=np.float64)
     weights = _weights(config)
     expected_returns = _configured_expected_returns(config)
     confidence_grid = config.reporting.confidence_grid
 
-    if returns.shape[0] < min_calibration + horizon:
+    if returns.shape[0] < min_calibration + backtest_horizon:
         reason = "Insufficient return history for rolling backtest."
         return {name: missing_diagnostics(confidence_grid, reason) for name in model_names}
 
@@ -222,7 +229,7 @@ def run_rolling_backtests(
         actual_losses_series: list[float] = []
         model_failed_reason: str | None = None
 
-        for start in range(min_calibration, returns.shape[0] - horizon + 1):
+        for start in range(min_calibration, returns.shape[0] - backtest_horizon + 1):
             try:
                 model = get_model(model_name)
                 model.fit(returns[:start], expected_returns, config)
@@ -231,7 +238,7 @@ def run_rolling_backtests(
                 )
                 paths = model.simulate(
                     config.simulation.n_scenarios,
-                    horizon,
+                    backtest_horizon,
                     rng,
                 )
                 simulated_losses, _, _ = compute_path_losses(
@@ -244,7 +251,7 @@ def run_rolling_backtests(
                 break
 
             actual_loss = _realized_horizon_loss(
-                returns[start : start + horizon],
+                returns[start : start + backtest_horizon],
                 weights,
                 config.portfolio.initial_value,
             )

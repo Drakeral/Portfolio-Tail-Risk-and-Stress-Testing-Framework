@@ -471,7 +471,7 @@ HTML_TEMPLATE = r"""<!doctype html>
             <span>No missing, fail, or watch rule fires: all applicable required p-values are at least 10%, and tail efficiency is not flagged.</span>
           </div>
         </div>
-        <p class="decision-footnote">Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances. Tail efficiency uses <code>CVaR - VaR</code> and flags Watch above the peer threshold, computed as median plus 2 x scaled MAD, or above median when peer dispersion is zero.</p>
+        <p class="decision-footnote">Backtests use a 1-quarter-ahead design: at each step the model is fit on all prior quarters, then one quarter is simulated and predicted VaR is compared against the actual next-quarter portfolio loss. This produces independent observations suitable for coverage and independence testing, regardless of the portfolio horizon. Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances. Tail efficiency uses <code>CVaR - VaR</code> and flags Watch above the peer threshold, computed as median plus 2 x scaled MAD, or above median when peer dispersion is zero.</p>
       </div>
       <div class="recommendation" id="recommendation"></div>
       <div class="table-scroll" id="decision-matrix"></div>
