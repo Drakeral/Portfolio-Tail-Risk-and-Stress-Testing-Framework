@@ -14789,7 +14789,7 @@
       "start": "2008-06-30"
     },
     "default_confidence": 0.95,
-    "git_commit": "86b738717ce6",
+    "git_commit": "ece64e01541a",
     "model_list": [
       "ewma_filtered_historical_bootstrap",
       "gaussian_copula",
@@ -14803,7 +14803,7 @@
       "parametric_garch",
       "parametric_gjr_garch"
     ],
-    "timestamp": "2026-04-27T00:51:09+00:00"
+    "timestamp": "2026-04-27T00:53:18+00:00"
   },
   "recommendations_by_confidence": {
     "0.90": {

@@ -149,12 +149,12 @@ HTML_TEMPLATE = r"""<!doctype html>
       align-items: start;
     }
     .recommendation {
-      min-height: 84px;
       border-left: 4px solid var(--accent);
       background: #1a3033;
       padding: 12px;
       border-radius: 6px;
       font-size: 15px;
+      margin-bottom: 14px;
     }
     .decision-note {
       color: var(--muted);
@@ -473,10 +473,8 @@ HTML_TEMPLATE = r"""<!doctype html>
         </div>
         <p class="decision-footnote">Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances. Tail efficiency uses <code>CVaR - VaR</code> and flags Watch above the peer threshold, computed as median plus 2 x scaled MAD, or above median when peer dispersion is zero.</p>
       </div>
-      <div class="summary-grid">
-        <div class="recommendation" id="recommendation"></div>
-        <div class="table-scroll" id="decision-matrix"></div>
-      </div>
+      <div class="recommendation" id="recommendation"></div>
+      <div class="table-scroll" id="decision-matrix"></div>
     </section>
     <section>
       <h2>Risk Leaderboard</h2>
