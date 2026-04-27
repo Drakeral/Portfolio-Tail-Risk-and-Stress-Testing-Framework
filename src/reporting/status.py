@@ -138,11 +138,21 @@ def derive_status(
     return {"status": "Pass", "reasons": ["Available diagnostics pass thresholds", *unavailable]}
 
 
+def _min_p_value(diagnostics: dict[str, Any]) -> float | None:
+    vals = [
+        float(diagnostics[k])
+        for k in REQUIRED_P_VALUE_KEYS
+        if diagnostics.get(k) is not None and math.isfinite(float(diagnostics[k]))
+    ]
+    return min(vals) if vals else None
+
+
 def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> list[dict[str, Any]]:
-    """Sort models by status tier, CVaR, and excess tail loss."""
+    """Sort models by defensibility: status tier, then calibration gap, then min p-value."""
     rows = []
     for model in models:
         metric = model["metrics_by_confidence"][confidence_key]
+        diag = metric.get("diagnostics", {})
         rows.append(
             {
                 "model_id": model["model_id"],
@@ -153,17 +163,30 @@ def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> li
                 "cvar": metric["cvar"],
                 "tail_excess_loss": metric["tail_excess_loss"],
                 "rank": None,
+                "violation_rate": diag.get("violation_rate"),
+                "expected_violation_rate": diag.get("expected_violation_rate"),
+                "calibration_gap": diag.get("calibration_gap"),
+                "coverage_p_value": diag.get("coverage_p_value"),
+                "independence_p_value": diag.get("independence_p_value"),
+                "tail_loss_p_value": diag.get("tail_loss_p_value"),
+                "mean_tail_residual": diag.get("mean_tail_residual"),
+                "mean_quantile_loss": diag.get("mean_quantile_loss"),
             }
         )
 
-    rows.sort(
-        key=lambda row: (
-            STATUS_ORDER[row["status"]],
-            float("inf") if row["status"] == "Missing" else row["cvar"],
-            float("inf") if row["status"] == "Missing" else row["tail_excess_loss"],
-            row["model_id"],
+    def _sort_key(row: dict[str, Any]) -> tuple:
+        if row["status"] == "Missing":
+            return (STATUS_ORDER["Missing"], float("inf"), float("inf"), float("inf"), row["model_id"])
+        cal_gap = row["calibration_gap"] if row["calibration_gap"] is not None else float("inf")
+        min_p = _min_p_value(
+            {k: row.get(k) for k in REQUIRED_P_VALUE_KEYS}
         )
-    )
+        neg_min_p = -min_p if min_p is not None else float("inf")
+        residual = row["mean_tail_residual"]
+        pos_residual = max(0.0, residual) if residual is not None else 0.0
+        return (STATUS_ORDER[row["status"]], cal_gap, neg_min_p, pos_residual, row["model_id"])
+
+    rows.sort(key=_sort_key)
     for rank, row in enumerate((row for row in rows if row["status"] != "Missing"), start=1):
         row["rank"] = rank
     return rows

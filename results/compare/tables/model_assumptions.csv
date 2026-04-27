@@ -2,6 +2,11 @@ model_name,family,private_asset_variant,seed,expected_return_frequency,key_assum
 ewma_filtered_historical_bootstrap,hybrid,unsmoothed,12345,annual,Whole-vector standardized residual bootstrap with latest EWMA vol rescaling.
 gaussian_copula,hybrid,unsmoothed,12345,annual,Gaussian rank correlation with empirical marginals; preserves per-asset skewness and kurtosis from history.
 historical_quarterly_bootstrap,non_parametric,unsmoothed,12345,annual,Whole-vector quarterly residual bootstrap preserves empirical co-movement.
+mc_block_bootstrap,monte_carlo,unsmoothed,12345,annual,Stationary block bootstrap (Politis-Romano) with recentered assignment drift; preserves empirical joint distribution and serial dependence.
+mc_copula_clayton,monte_carlo,unsmoothed,12345,annual,Clayton copula (lower-tail dependence only) with Normal marginals.
+mc_copula_gaussian,monte_carlo,unsmoothed,12345,annual,Gaussian copula with LW correlation; Normal marginals.
+mc_copula_t,monte_carlo,unsmoothed,12345,annual,t-copula with LW correlation and MLE df; Normal marginals.
+mc_gaussian,monte_carlo,unsmoothed,12345,annual,IID multivariate normal with Ledoit-Wolf shrinkage covariance.
+mc_student_t,monte_carlo,unsmoothed,12345,annual,Multivariate Student-t with LW covariance and MLE df.
 parametric_garch,parametric,unsmoothed,12345,annual,"Univariate GARCH(1,1)-style volatility per asset with correlated standardized normal shocks."
 parametric_gjr_garch,parametric,unsmoothed,12345,annual,"GJR-GARCH(1,1)-style volatility where negative shocks increase future variance more than positive shocks."
-parametric_multivariate_normal,parametric,unsmoothed,12345,annual,IID multivariate normal quarterly returns with sample covariance.

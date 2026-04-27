@@ -20,6 +20,9 @@
       "sample_whole_vectors": true,
       "use_residual_bootstrap": true
     },
+    "monte_carlo": {
+      "block_size": 4
+    },
     "outputs": {
       "max_heatmap_scenarios": 25,
       "max_tail_scenarios_to_save": 100,
@@ -27,10 +30,6 @@
       "save_heatmap": true,
       "save_loss_distribution_plot": true,
       "save_tail_scenario_table": true
-    },
-    "parametric_multivariate_normal": {
-      "covariance_estimator": "sample",
-      "covariance_jitter": 1e-10
     },
     "portfolio": {
       "assets": [
@@ -99,7 +98,7 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T14:15:50+00:00",
+  "created_timestamp": "2026-04-27T00:50:59+00:00",
   "data_file_used": {
     "AGG": "data/final/AGG_div_Index.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",

@@ -258,12 +258,24 @@ def _recommendation(leaderboard: list[dict[str, Any]], confidence_key: str) -> d
         prefix = "Use with monitoring"
     else:
         prefix = "No valid model; least-bad failed model is"
+    cal_gap = top.get("calibration_gap")
+    min_p = min(
+        (v for k in ("coverage_p_value", "independence_p_value", "tail_loss_p_value")
+         if (v := top.get(k)) is not None),
+        default=None,
+    )
+    cal_str = f", calibration gap {cal_gap * 100:.2f}pp" if cal_gap is not None else ""
+    p_str = f", min p-value {min_p:.3f}" if min_p is not None else ""
+    viol_str = (
+        f", violation rate {top['violation_rate'] * 100:.1f}% vs {top['expected_violation_rate'] * 100:.1f}% expected"
+        if top.get("violation_rate") is not None and top.get("expected_violation_rate") is not None
+        else ""
+    )
     return {
         "model_id": top["model_id"],
         "text": (
             f"{prefix} {top['model_id']} at {int(float(confidence_key) * 100)}%: "
-            f"{top['status']} tier, VaR {top['var']:.4f}, CVaR {top['cvar']:.4f}, "
-            f"CVaR-VaR excess {top['tail_excess_loss']:.4f}."
+            f"{top['status']} tier{viol_str}{cal_str}{p_str}."
         ),
     }
 

@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-mc_copula_gaussian,monte_carlo,SPY,US Equities,0.4,0.06,0.10146736495781317,0.517949358991957
-mc_copula_gaussian,monte_carlo,AGG,US Bonds,0.2,0.045,-0.0223064901973378,-0.11386550053679932
-mc_copula_gaussian,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.09546601275771821,0.4873149128681563
-mc_copula_gaussian,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.02127520830694831,0.10860122867668615
+mc_copula_gaussian,monte_carlo,SPY,US Equities,0.4,0.06,0.09729635135393515,0.4318540228033795
+mc_copula_gaussian,monte_carlo,AGG,US Bonds,0.2,0.045,-0.019278778220619235,-0.08556968286531605
+mc_copula_gaussian,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.11569025794949846,0.5134961650607762
+mc_copula_gaussian,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.031591335339987696,0.14021949500116038

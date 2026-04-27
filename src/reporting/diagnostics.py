@@ -116,26 +116,55 @@ def cvar_exceedance_residual_p_value(residuals: np.ndarray) -> float | None:
     return float(stats.t.sf(statistic, df=values.size - 1))
 
 
+def _mean_quantile_loss(
+    actual: np.ndarray,
+    predicted: np.ndarray,
+    confidence: float,
+) -> float | None:
+    """Pinball (quantile) loss — proper scoring rule. Lower is better."""
+    if actual.size == 0:
+        return None
+    u = actual - predicted
+    return float((u * (confidence - (u < 0).astype(float))).mean())
+
+
 def summarize_backtest_series(
     hits: np.ndarray,
     tail_residuals: np.ndarray,
     *,
     expected_probability: float,
+    actual_losses: np.ndarray | None = None,
+    predicted_vars: np.ndarray | None = None,
+    confidence: float | None = None,
 ) -> dict[str, Any]:
     """Summarize p-values and counts for one confidence level."""
     observations = int(hits.size)
     exceedances = int(hits.sum())
+    violation_rate = float(exceedances / observations) if observations else None
+    calibration_gap = (
+        float(abs(violation_rate - expected_probability)) if violation_rate is not None else None
+    )
+    mean_ql: float | None = None
+    if (
+        actual_losses is not None
+        and predicted_vars is not None
+        and confidence is not None
+        and actual_losses.size > 0
+    ):
+        mean_ql = _mean_quantile_loss(actual_losses, predicted_vars, confidence)
     return {
         "n_backtest": observations,
         "n_exceedances": exceedances,
-        "violation_rate": float(exceedances / observations) if observations else None,
+        "violation_rate": violation_rate,
         "expected_violation_rate": float(expected_probability),
+        "calibration_gap": calibration_gap,
         "coverage_p_value": kupiec_p_value(hits, expected_probability),
         "independence_p_value": christoffersen_independence_p_value(hits),
         "tail_loss_p_value": cvar_exceedance_residual_p_value(tail_residuals),
         "mean_tail_residual": (
             float(tail_residuals.mean()) if tail_residuals.size > 0 else None
         ),
+        "mean_quantile_loss": mean_ql,
     }
 
 
@@ -150,10 +179,12 @@ def missing_diagnostics(
             "n_exceedances": 0,
             "violation_rate": None,
             "expected_violation_rate": float(1.0 - confidence),
+            "calibration_gap": None,
             "coverage_p_value": None,
             "independence_p_value": None,
             "tail_loss_p_value": None,
             "mean_tail_residual": None,
+            "mean_quantile_loss": None,
             "missing_reason": reason,
         }
         for confidence in confidence_grid
@@ -185,6 +216,10 @@ def run_rolling_backtests(
         residuals_by_confidence: dict[str, list[float]] = {
             _confidence_key(confidence): [] for confidence in confidence_grid
         }
+        predicted_vars_by_confidence: dict[str, list[float]] = {
+            _confidence_key(confidence): [] for confidence in confidence_grid
+        }
+        actual_losses_series: list[float] = []
         model_failed_reason: str | None = None
 
         for start in range(min_calibration, returns.shape[0] - horizon + 1):
@@ -213,11 +248,13 @@ def run_rolling_backtests(
                 weights,
                 config.portfolio.initial_value,
             )
+            actual_losses_series.append(actual_loss)
             for confidence in confidence_grid:
                 key = _confidence_key(confidence)
                 tail = compute_var_cvar(simulated_losses, confidence)
                 hit = actual_loss > tail.var
                 hits_by_confidence[key].append(bool(hit))
+                predicted_vars_by_confidence[key].append(float(tail.var))
                 if hit:
                     residuals_by_confidence[key].append(float(actual_loss - tail.cvar))
 
@@ -225,11 +262,17 @@ def run_rolling_backtests(
             diagnostics[model_name] = missing_diagnostics(confidence_grid, model_failed_reason)
             continue
 
+        al = np.array(actual_losses_series, dtype=np.float64)
         diagnostics[model_name] = {
             _confidence_key(confidence): summarize_backtest_series(
                 np.array(hits_by_confidence[_confidence_key(confidence)], dtype=bool),
                 np.array(residuals_by_confidence[_confidence_key(confidence)], dtype=np.float64),
                 expected_probability=1.0 - confidence,
+                actual_losses=al,
+                predicted_vars=np.array(
+                    predicted_vars_by_confidence[_confidence_key(confidence)], dtype=np.float64
+                ),
+                confidence=confidence,
             )
             for confidence in confidence_grid
         }
