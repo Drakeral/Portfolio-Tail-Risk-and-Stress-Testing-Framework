@@ -205,7 +205,9 @@ def run_rolling_backtests(
     """
     backtest_horizon = 1
     portfolio_horizon = config.portfolio.horizon_quarters
-    min_calibration = config.reporting.backtest_min_calibration_rows or max(24, 2 * portfolio_horizon)
+    min_calibration = (
+        config.reporting.backtest_min_calibration_rows or max(24, 2 * portfolio_horizon)
+    )
     returns = np.asarray(data.returns, dtype=np.float64)
     weights = _weights(config)
     expected_returns = _configured_expected_returns(config)

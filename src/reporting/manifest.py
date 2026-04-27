@@ -267,7 +267,8 @@ def _recommendation(leaderboard: list[dict[str, Any]], confidence_key: str) -> d
     cal_str = f", calibration gap {cal_gap * 100:.2f}pp" if cal_gap is not None else ""
     p_str = f", min p-value {min_p:.3f}" if min_p is not None else ""
     viol_str = (
-        f", violation rate {top['violation_rate'] * 100:.1f}% vs {top['expected_violation_rate'] * 100:.1f}% expected"
+        f", violation rate {top['violation_rate'] * 100:.1f}%"
+        f" vs {top['expected_violation_rate'] * 100:.1f}% expected"
         if top.get("violation_rate") is not None and top.get("expected_violation_rate") is not None
         else ""
     )

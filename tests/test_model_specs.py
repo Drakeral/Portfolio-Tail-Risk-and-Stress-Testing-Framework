@@ -6,8 +6,8 @@ import pytest
 
 from src.approaches.hybrid.ewma_filtered_bootstrap import EWMAFilteredBootstrapModel
 from src.approaches.hybrid.gaussian_copula import GaussianCopulaModel
-from src.approaches.non_parametric.historical_bootstrap import HistoricalBootstrapModel
 from src.approaches.monte_carlo.hmm_regime import HMMRegimeMCModel
+from src.approaches.non_parametric.historical_bootstrap import HistoricalBootstrapModel
 from src.approaches.parametric.garch import GarchModel
 from src.approaches.parametric.gjr_garch import GJRGarchModel
 from src.compare.comparison_tables import load_model_risk_summaries

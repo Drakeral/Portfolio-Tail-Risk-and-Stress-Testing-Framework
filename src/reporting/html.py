@@ -452,7 +452,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     <section>
       <h2>Decision Matrix</h2>
       <div class="decision-note">
-        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. Within each tier, models are ranked by calibration accuracy (smallest |violation rate − expected rate|), then by highest minimum p-value across all three tests.</p>
+        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. Within each tier, models are ranked by calibration accuracy (smallest |violation rate - expected rate|), then by highest minimum p-value across all three tests.</p>
         <div class="decision-criteria" aria-label="Status decision criteria">
           <div class="decision-rule">
             <strong class="decision-status status-missing">Missing</strong>
@@ -464,7 +464,7 @@ HTML_TEMPLATE = r"""<!doctype html>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-watch">Watch</strong>
-            <span>Coverage p-value is between 5–10%, or independence/tail-loss p-values are below 5% (violation clustering or CVaR bias detected), or peer tail efficiency is weak.</span>
+            <span>Coverage p-value is between 5-10%, or independence/tail-loss p-values are below 5% (violation clustering or CVaR bias detected), or peer tail efficiency is weak.</span>
           </div>
           <div class="decision-rule">
             <strong class="decision-status status-pass">Pass</strong>
@@ -919,7 +919,7 @@ HTML_TEMPLATE = r"""<!doctype html>
               <tr><td>Backtest windows</td><td>${esc(diagnostics.n_backtest ?? 0)}</td><td></td></tr>
               <tr><td>VaR exceedances</td><td>${esc(diagnostics.n_exceedances ?? 0)}</td><td></td></tr>
               <tr><td>Violation rate</td><td>${vr != null ? pct(vr) : "n/a"}</td><td>Target: ${evr != null ? pct(evr) : "n/a"}</td></tr>
-              <tr><td>Calibration gap</td><td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td><td>|actual − expected|; lower = more accurate</td></tr>
+              <tr><td>Calibration gap</td><td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td><td>|actual - expected|; lower = more accurate</td></tr>
               <tr><td>Kupiec p-value</td><td>${pval(diagnostics.coverage_p_value)}</td><td>H₀: correct coverage; p ≥ 0.10 = pass</td></tr>
               <tr><td>Christoffersen p-value</td><td>${pval(diagnostics.independence_p_value)}</td><td>H₀: violations independent; p ≥ 0.10 = pass</td></tr>
               <tr><td>McNeil-Frey p-value</td><td>${pval(diagnostics.tail_loss_p_value)}</td><td>H₀: CVaR unbiased; p ≥ 0.10 = pass</td></tr>

@@ -78,6 +78,19 @@ def _is_missing_p_value(value: object) -> bool:
         return True
 
 
+def _collect_p_value_reasons(p_values: dict[str, float]) -> list[str]:
+    reasons = []
+    for key, value in p_values.items():
+        if key == "coverage_p_value":
+            if value < WATCH_P_VALUE_THRESHOLD:
+                reasons.append(f"{key} between 5% and 10%")
+        elif value < FAIL_P_VALUE_THRESHOLD:
+            reasons.append(f"{key} rejects at 5% (violation clustering or CVaR bias)")
+        elif value < WATCH_P_VALUE_THRESHOLD:
+            reasons.append(f"{key} between 5% and 10%")
+    return reasons
+
+
 def derive_status(
     diagnostics: dict[str, Any],
     *,
@@ -121,21 +134,13 @@ def derive_status(
     ):
         return {
             "status": "Fail",
-            "reasons": ["coverage_p_value rejects at 5%: violation rate inconsistent with model"]
-            + unavailable,
+            "reasons": [
+                "coverage_p_value rejects at 5%: violation rate inconsistent with model",
+                *unavailable,
+            ],
         }
 
-    reasons = []
-    for key, value in p_values.items():
-        if key == "coverage_p_value":
-            if value < WATCH_P_VALUE_THRESHOLD:
-                reasons.append(f"{key} between 5% and 10%")
-        else:
-            # Independence and tail-loss: any rejection below 5% is a Watch concern
-            if value < FAIL_P_VALUE_THRESHOLD:
-                reasons.append(f"{key} rejects at 5% (violation clustering or CVaR bias)")
-            elif value < WATCH_P_VALUE_THRESHOLD:
-                reasons.append(f"{key} between 5% and 10%")
+    reasons = _collect_p_value_reasons(p_values)
     if conservative_coverage_reject:
         reasons.append("coverage_p_value rejects at 5% on conservative side")
     if tail_efficiency_watch:
@@ -186,7 +191,8 @@ def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> li
 
     def _sort_key(row: dict[str, Any]) -> tuple:
         if row["status"] == "Missing":
-            return (STATUS_ORDER["Missing"], float("inf"), float("inf"), float("inf"), row["model_id"])
+            return (STATUS_ORDER["Missing"], float("inf"), float("inf"), float("inf"),
+                    row["model_id"])
         cal_gap = row["calibration_gap"] if row["calibration_gap"] is not None else float("inf")
         min_p = _min_p_value(
             {k: row.get(k) for k in REQUIRED_P_VALUE_KEYS}
