@@ -22,4 +22,3 @@ import src.approaches.monte_carlo.student_t  # noqa: E402
 import src.approaches.non_parametric.historical_bootstrap  # noqa: E402
 import src.approaches.parametric.garch  # noqa: E402
 import src.approaches.parametric.gjr_garch  # noqa: E402
-import src.approaches.parametric.multivariate_normal  # noqa: E402, F401

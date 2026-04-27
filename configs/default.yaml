@@ -45,10 +45,6 @@ simulation:
   seed: 12345
   batch_size: 25000
 
-parametric_multivariate_normal:
-  covariance_estimator: "sample"
-  covariance_jitter: 1.0e-10
-
 historical_quarterly_bootstrap:
   sample_whole_vectors: true
   use_residual_bootstrap: true

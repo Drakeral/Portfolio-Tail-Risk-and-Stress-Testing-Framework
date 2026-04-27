@@ -16,7 +16,6 @@ from src.core.types import (
     HistoricalBootstrapConfig,
     MonteCarloEngineConfig,
     OutputsConfig,
-    ParametricConfig,
     PortfolioConfig,
     ProjectConfig,
     ReportingConfig,
@@ -45,7 +44,6 @@ DEFAULT_CONFIG = AppConfig(
     ),
     expected_returns=ExpectedReturnsConfig(),
     simulation=SimulationConfig(),
-    parametric_multivariate_normal=ParametricConfig(),
     historical_quarterly_bootstrap=HistoricalBootstrapConfig(),
     ewma_filtered_historical_bootstrap=EWMABootstrapConfig(),
     outputs=OutputsConfig(),
@@ -109,12 +107,6 @@ def load_config(path: str | Path) -> AppConfig:
         ),
         simulation=SimulationConfig(
             **{**asdict(DEFAULT_CONFIG.simulation), **raw.get("simulation", {})}
-        ),
-        parametric_multivariate_normal=ParametricConfig(
-            **{
-                **asdict(DEFAULT_CONFIG.parametric_multivariate_normal),
-                **raw.get("parametric_multivariate_normal", {}),
-            }
         ),
         historical_quarterly_bootstrap=HistoricalBootstrapConfig(
             **{

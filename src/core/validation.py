@@ -20,8 +20,6 @@ def _validate_supported_config_switches(config: AppConfig) -> None:
         raise ValueError("expected_returns.use_forward_mean=false is not supported.")
     if not config.expected_returns.demean_historical_returns:
         raise ValueError("expected_returns.demean_historical_returns=false is not supported.")
-    if config.parametric_multivariate_normal.covariance_estimator != "sample":
-        raise ValueError("parametric_multivariate_normal.covariance_estimator must be 'sample'.")
     if not config.historical_quarterly_bootstrap.sample_whole_vectors:
         raise ValueError(
             "historical_quarterly_bootstrap.sample_whole_vectors=false is not supported."

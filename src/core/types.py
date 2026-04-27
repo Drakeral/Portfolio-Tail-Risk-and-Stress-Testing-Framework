@@ -69,14 +69,6 @@ class SimulationConfig:
 
 
 @dataclass(frozen=True, slots=True)
-class ParametricConfig:
-    """Parametric multivariate normal model options."""
-
-    covariance_estimator: str = "sample"
-    covariance_jitter: float = 1.0e-10
-
-
-@dataclass(frozen=True, slots=True)
 class HistoricalBootstrapConfig:
     """Historical bootstrap model options."""
 
@@ -143,7 +135,6 @@ class AppConfig:
     portfolio: PortfolioConfig
     expected_returns: ExpectedReturnsConfig
     simulation: SimulationConfig
-    parametric_multivariate_normal: ParametricConfig
     historical_quarterly_bootstrap: HistoricalBootstrapConfig
     ewma_filtered_historical_bootstrap: EWMABootstrapConfig
     outputs: OutputsConfig
