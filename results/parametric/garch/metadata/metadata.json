@@ -74,20 +74,39 @@
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
     },
+    "reporting": {
+      "backtest_min_calibration_rows": null,
+      "confidence_grid": [
+        0.9,
+        0.91,
+        0.92,
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.99
+      ],
+      "default_confidence": 0.95,
+      "final_report_filename": "interactive_var_cvar_report.html",
+      "manifest_filename": "report_manifest.json",
+      "work_dir": "html_interactive"
+    },
     "simulation": {
       "batch_size": 25000,
       "n_scenarios": 10000,
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T09:36:27+00:00",
+  "created_timestamp": "2026-04-26T14:15:50+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG.parquet",
+    "AGG": "data/final/AGG_div_Index.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY.parquet"
+    "SPY": "data/final/SPY_div_Index.parquet"
   },
-  "empirical_quantile_95": 0.22338997713978956,
+  "empirical_quantile_95": 0.2338439933951119,
   "family": "parametric",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -98,17 +117,17 @@
     "horizon_quarters": 12,
     "key_assumption": "Univariate GARCH(1,1)-style volatility per asset with correlated standardized normal shocks.",
     "last_variance": [
-      0.00699719390178119,
-      0.0008722042403680803,
-      0.024896247466560915,
-      0.015105601790738887
+      0.007387046648596528,
+      0.0008775532426226962,
+      0.026002060694701026,
+      0.015706196184652972
     ],
     "n_scenarios": 10000,
     "omega": [
-      0.0002522092075147319,
-      2.1025920675470215e-05,
-      0.000659481965217675,
-      0.0004490369710521909
+      0.0002980361218774167,
+      2.3448419567754664e-05,
+      0.0007924625690204807,
+      0.0005488035571793135
     ],
     "portfolio": {
       "assets": [
@@ -157,8 +176,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.22338286315842037,
-  "terminal_loss_cvar_95": 0.30738572644133044,
+  "tail_cutoff_var_95": 0.2338230833190934,
+  "terminal_loss_cvar_95": 0.31864292125458227,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

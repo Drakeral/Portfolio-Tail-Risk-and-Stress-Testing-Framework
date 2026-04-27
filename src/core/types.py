@@ -113,6 +113,29 @@ class OutputsConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class ReportingConfig:
+    """Interactive report defaults."""
+
+    confidence_grid: tuple[float, ...] = (
+        0.90,
+        0.91,
+        0.92,
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.99,
+    )
+    default_confidence: float = 0.95
+    work_dir: str = "html_interactive"
+    manifest_filename: str = "report_manifest.json"
+    final_report_filename: str = "interactive_var_cvar_report.html"
+    backtest_min_calibration_rows: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class AppConfig:
     """Top-level application configuration."""
 
@@ -125,6 +148,7 @@ class AppConfig:
     ewma_filtered_historical_bootstrap: EWMABootstrapConfig
     outputs: OutputsConfig
     monte_carlo: MonteCarloEngineConfig = field(default_factory=MonteCarloEngineConfig)
+    reporting: ReportingConfig = field(default_factory=ReportingConfig)
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +203,7 @@ class ModelResult:
     var_contributions: pl.DataFrame
     tail_scenarios: pl.DataFrame
     tail_contribution_matrix: np.ndarray
+    scenario_asset_contributions: np.ndarray
     metadata: dict[str, Any]
     output_paths: dict[str, Path] = field(default_factory=dict)
 

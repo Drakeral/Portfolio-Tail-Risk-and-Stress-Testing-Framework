@@ -17,7 +17,12 @@ The default portfolio is:
 
 ## Data and Risk Measure
 
-The aligned estimation sample is built from cleaned data under `data/final/`, which is treated as read-only. SPY and AGG daily adjusted prices are converted to calendar quarter-end returns, then joined to quarterly Cambridge and NCREIF return series.
+The aligned estimation sample is built from cleaned data under `data/final/`, which is treated as read-only. SPY and AGG are loaded from the dividend-adjusted public index files:
+
+- `SPY_div_Index.parquet`
+- `AGG_div_Index.parquet`
+
+SPY and AGG daily dividend-adjusted index levels are converted to calendar quarter-end returns, then joined to the configured quarterly Cambridge and NCREIF return series.
 
 The framework measures terminal 3-year portfolio loss after 12 quarterly rebalances:
 

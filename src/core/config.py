@@ -19,6 +19,7 @@ from src.core.types import (
     ParametricConfig,
     PortfolioConfig,
     ProjectConfig,
+    ReportingConfig,
     SimulationConfig,
 )
 from src.core.validation import validate_config
@@ -49,6 +50,7 @@ DEFAULT_CONFIG = AppConfig(
     ewma_filtered_historical_bootstrap=EWMABootstrapConfig(),
     outputs=OutputsConfig(),
     monte_carlo=MonteCarloEngineConfig(),
+    reporting=ReportingConfig(),
 )
 
 
@@ -86,6 +88,19 @@ def load_config(path: str | Path) -> AppConfig:
         assets=assets,
     )
 
+    raw_reporting = raw.get("reporting", {})
+    reporting_grid = raw_reporting.get(
+        "confidence_grid",
+        DEFAULT_CONFIG.reporting.confidence_grid,
+    )
+    reporting = ReportingConfig(
+        **{
+            **asdict(DEFAULT_CONFIG.reporting),
+            **raw_reporting,
+            "confidence_grid": tuple(float(value) for value in reporting_grid),
+        }
+    )
+
     config = AppConfig(
         project=project,
         portfolio=portfolio,
@@ -117,6 +132,7 @@ def load_config(path: str | Path) -> AppConfig:
         monte_carlo=MonteCarloEngineConfig(
             **{**asdict(DEFAULT_CONFIG.monte_carlo), **raw.get("monte_carlo", {})}
         ),
+        reporting=reporting,
     )
     validate_config(config)
     return config

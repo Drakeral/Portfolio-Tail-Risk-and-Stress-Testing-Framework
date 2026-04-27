@@ -9,6 +9,7 @@ import numpy as np
 import polars as pl
 
 from src.core.decomposition import (
+    compute_scenario_asset_contributions,
     compute_tail_scenario_contributions,
     compute_var_scenario_contributions,
 )
@@ -66,6 +67,11 @@ def build_model_result(
     """Create a complete `ModelResult` from simulated path returns."""
     weights = _weights(config)
     losses, terminal_values, portfolio_quarterly_returns = compute_path_losses(
+        path_returns,
+        weights,
+        config.portfolio.initial_value,
+    )
+    scenario_asset_contributions = compute_scenario_asset_contributions(
         path_returns,
         weights,
         config.portfolio.initial_value,
@@ -134,6 +140,7 @@ def build_model_result(
         var_contributions=var_contributions,
         tail_scenarios=tail_scenarios,
         tail_contribution_matrix=tail_matrix,
+        scenario_asset_contributions=scenario_asset_contributions,
         metadata=metadata,
     )
 
