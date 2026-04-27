@@ -695,11 +695,13 @@ HTML_TEMPLATE = r"""<!doctype html>
               <th>Model</th>
               <th style="width: 96px;">Family</th>
               <th style="width: 88px;">Status</th>
+              <th style="width: 88px;">VaR</th>
+              <th style="width: 88px;">CVaR</th>
               <th style="width: 148px;">Violations / Expected</th>
               <th style="width: 96px;">Calib. Gap</th>
               <th style="width: 88px;">Kupiec p</th>
-              <th style="width: 88px;">Indep. p</th>
-              <th style="width: 96px;">Tail-Loss p</th>
+              <th style="width: 110px;">Indep. p</th>
+              <th style="width: 110px;">Tail-Loss p</th>
               <th style="width: 88px;">Pinball</th>
             </tr>
           </thead>
@@ -709,17 +711,21 @@ HTML_TEMPLATE = r"""<!doctype html>
               const evr = row.expected_violation_rate;
               const cg = row.calibration_gap;
               const mql = row.mean_quantile_loss;
+              const exc = row.n_exceedances;
+              const naWithCount = exc != null ? `n/a (${exc} exc.)` : "n/a";
               return `
               <tr>
                 <td>${row.rank ?? ""}</td>
                 <td>${esc(row.model_id)}</td>
                 <td>${esc(row.family)}</td>
                 <td><span class="pill ${statusClass[row.status]}">${esc(row.status)}</span></td>
+                <td>${pct(row.var)}</td>
+                <td>${pct(row.cvar)}</td>
                 <td>${vr != null && evr != null ? pct(vr) + " / " + pct(evr) : "n/a"}</td>
                 <td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td>
                 <td>${pval(row.coverage_p_value)}</td>
-                <td>${pval(row.independence_p_value)}</td>
-                <td>${pval(row.tail_loss_p_value)}</td>
+                <td>${row.independence_p_value != null ? pval(row.independence_p_value) : naWithCount}</td>
+                <td>${row.tail_loss_p_value != null ? pval(row.tail_loss_p_value) : naWithCount}</td>
                 <td>${mql != null ? Number(mql).toFixed(4) : "n/a"}</td>
               </tr>
             `}).join("")}

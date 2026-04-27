@@ -166,6 +166,8 @@ def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> li
                 "violation_rate": diag.get("violation_rate"),
                 "expected_violation_rate": diag.get("expected_violation_rate"),
                 "calibration_gap": diag.get("calibration_gap"),
+                "n_exceedances": diag.get("n_exceedances"),
+                "n_backtest": diag.get("n_backtest"),
                 "coverage_p_value": diag.get("coverage_p_value"),
                 "independence_p_value": diag.get("independence_p_value"),
                 "tail_loss_p_value": diag.get("tail_loss_p_value"),
