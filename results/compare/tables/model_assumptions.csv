@@ -1,13 +1,13 @@
 model_name,family,private_asset_variant,seed,expected_return_frequency,key_assumption
+block_bootstrap,non_parametric,unsmoothed,12345,annual,Stationary block bootstrap (Politis-Romano) with recentered assignment drift; preserves empirical joint distribution and serial dependence.
+copula_clayton,parametric,unsmoothed,12345,annual,Clayton copula (lower-tail dependence only) with Normal marginals.
+copula_gaussian,parametric,unsmoothed,12345,annual,Gaussian copula with LW correlation; Normal marginals.
+copula_t,parametric,unsmoothed,12345,annual,t-copula with LW correlation and MLE df; Normal marginals.
 ewma_filtered_historical_bootstrap,hybrid,unsmoothed,12345,annual,Whole-vector standardized residual bootstrap with latest EWMA vol rescaling.
+gaussian,parametric,unsmoothed,12345,annual,IID multivariate normal with Ledoit-Wolf shrinkage covariance.
 gaussian_copula,hybrid,unsmoothed,12345,annual,Gaussian rank correlation with empirical marginals; preserves per-asset skewness and kurtosis from history.
 historical_quarterly_bootstrap,non_parametric,unsmoothed,12345,annual,Whole-vector quarterly residual bootstrap preserves empirical co-movement.
-mc_block_bootstrap,monte_carlo,unsmoothed,12345,annual,Stationary block bootstrap (Politis-Romano) with recentered assignment drift; preserves empirical joint distribution and serial dependence.
-mc_copula_clayton,monte_carlo,unsmoothed,12345,annual,Clayton copula (lower-tail dependence only) with Normal marginals.
-mc_copula_gaussian,monte_carlo,unsmoothed,12345,annual,Gaussian copula with LW correlation; Normal marginals.
-mc_copula_t,monte_carlo,unsmoothed,12345,annual,t-copula with LW correlation and MLE df; Normal marginals.
-mc_gaussian,monte_carlo,unsmoothed,12345,annual,IID multivariate normal with Ledoit-Wolf shrinkage covariance.
 mc_hmm_regime,monte_carlo,unsmoothed,12345,annual,2-state Gaussian HMM (calm/crisis) fitted on daily SPY + AGG (VBMFX proxy pre-2003) returns; a quarter is crisis when >=25% of its trading days are in the high-variance daily state; per-regime quarterly covariances via Ledoit-Wolf shrinkage on all 4 assets. Simulation propagates regime via empirical quarterly Markov chain; current-state probabilities from last daily HMM posterior.
-mc_student_t,monte_carlo,unsmoothed,12345,annual,Multivariate Student-t with LW covariance and MLE df.
 parametric_garch,parametric,unsmoothed,12345,annual,"Univariate GARCH(1,1)-style volatility per asset with correlated standardized normal shocks."
 parametric_gjr_garch,parametric,unsmoothed,12345,annual,"GJR-GARCH(1,1)-style volatility where negative shocks increase future variance more than positive shocks."
+student_t,parametric,unsmoothed,12345,annual,Multivariate Student-t with LW covariance and MLE df.

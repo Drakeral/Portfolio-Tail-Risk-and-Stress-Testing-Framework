@@ -1,5 +1,0 @@
-model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-mc_copula_t,monte_carlo,SPY,US Equities,0.4,0.06,0.1011464426228865,0.5236442154568707
-mc_copula_t,monte_carlo,AGG,US Bonds,0.2,0.045,-0.02162130316055705,-0.1119354278516489
-mc_copula_t,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.08986107061452771,0.46521883124945007
-mc_copula_t,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.02377250272327947,0.12307238114532862
