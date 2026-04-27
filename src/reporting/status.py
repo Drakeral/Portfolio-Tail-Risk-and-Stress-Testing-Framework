@@ -194,13 +194,11 @@ def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> li
             return (STATUS_ORDER["Missing"], float("inf"), float("inf"), float("inf"),
                     row["model_id"])
         cal_gap = row["calibration_gap"] if row["calibration_gap"] is not None else float("inf")
-        min_p = _min_p_value(
-            {k: row.get(k) for k in REQUIRED_P_VALUE_KEYS}
-        )
-        neg_min_p = -min_p if min_p is not None else float("inf")
+        mql = row["mean_quantile_loss"]
+        pinball = mql if mql is not None else float("inf")
         residual = row["mean_tail_residual"]
         pos_residual = max(0.0, residual) if residual is not None else 0.0
-        return (STATUS_ORDER[row["status"]], cal_gap, neg_min_p, pos_residual, row["model_id"])
+        return (STATUS_ORDER[row["status"]], cal_gap, pinball, pos_residual, row["model_id"])
 
     rows.sort(key=_sort_key)
     for rank, row in enumerate((row for row in rows if row["status"] != "Missing"), start=1):
