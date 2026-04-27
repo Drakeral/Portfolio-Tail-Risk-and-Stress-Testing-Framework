@@ -98,14 +98,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-27T00:55:11+00:00",
+  "created_timestamp": "2026-04-27T00:57:53+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG_div_Index.parquet",
+    "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY_div_Index.parquet"
+    "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.2827657259816244,
+  "empirical_quantile_95": 0.28115032413975816,
   "family": "monte_carlo",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -113,10 +113,10 @@
     "confidence": 0.95,
     "expected_return_frequency": "annual",
     "historical_mean": [
-      0.029285711880742468,
-      0.006804398422221605,
-      0.03162238199987109,
-      0.009512729025212182
+      0.020398738561310262,
+      0.00952783255271689,
+      0.026284508744715326,
+      0.01624671436445783
     ],
     "horizon_quarters": 12,
     "key_assumption": "Stationary block bootstrap (Politis-Romano) with recentered assignment drift; preserves empirical joint distribution and serial dependence.",
@@ -168,8 +168,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.2827536231967501,
-  "terminal_loss_cvar_95": 0.3887732716833735,
+  "tail_cutoff_var_95": 0.28115032413975816,
+  "terminal_loss_cvar_95": 0.37296297518049815,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

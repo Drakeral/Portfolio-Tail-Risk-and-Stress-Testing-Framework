@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-mc_student_t,monte_carlo,SPY,US Equities,0.4,0.06,-0.034179658910044396,-0.2147984715815324
-mc_student_t,monte_carlo,AGG,US Bonds,0.2,0.045,-0.07655648709968298,-0.48111119136507047
-mc_student_t,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.17105557957512824,1.074980799104265
-mc_student_t,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.09880487797361552,0.6209288638423356
+mc_student_t,monte_carlo,SPY,US Equities,0.4,0.06,0.12611415377134597,0.9408236489433819
+mc_student_t,monte_carlo,AGG,US Bonds,0.2,0.045,0.02895082795450746,0.21597594545553978
+mc_student_t,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,-0.0862023350343698,-0.6430776639196107
+mc_student_t,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.06518389211840027,0.48627806952068625

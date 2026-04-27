@@ -19,8 +19,8 @@ def _canonical_asset_name(asset: AssetConfig) -> str:
 
 def _infer_file_for_asset(asset_name: str, data_dir: Path, private_asset_variant: str) -> Path:
     mapping = {
-        "SPY": "SPY_div_Index.parquet",
-        "AGG": "AGG_div_Index.parquet",
+        "SPY": "SPY.parquet",
+        "AGG": "AGG.parquet",
         "PRIVATE_EQUITY": (
             "Cambridge_Associates_unsmoothed.parquet"
             if private_asset_variant == "unsmoothed"

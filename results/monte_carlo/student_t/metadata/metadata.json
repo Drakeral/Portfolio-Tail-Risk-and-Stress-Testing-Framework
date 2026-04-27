@@ -98,21 +98,21 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-27T00:55:13+00:00",
+  "created_timestamp": "2026-04-27T00:57:55+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG_div_Index.parquet",
+    "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY_div_Index.parquet"
+    "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.1591363969272481,
+  "empirical_quantile_95": 0.1340571281001041,
   "family": "monte_carlo",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
     "confidence": 0.95,
     "covariance_estimator": "ledoit_wolf",
     "expected_return_frequency": "annual",
-    "fitted_df": 2.674922222629593,
+    "fitted_df": 2.8856222334376485,
     "horizon_quarters": 12,
     "key_assumption": "Multivariate Student-t with LW covariance and MLE df.",
     "n_scenarios": 10000,
@@ -163,8 +163,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.15912431153901674,
-  "terminal_loss_cvar_95": 0.2894478762802205,
+  "tail_cutoff_var_95": 0.13404653880988426,
+  "terminal_loss_cvar_95": 0.2440841582251307,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }
