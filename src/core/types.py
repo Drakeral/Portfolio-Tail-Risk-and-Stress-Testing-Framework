@@ -69,14 +69,6 @@ class SimulationConfig:
 
 
 @dataclass(frozen=True, slots=True)
-class ParametricConfig:
-    """Parametric multivariate normal model options."""
-
-    covariance_estimator: str = "sample"
-    covariance_jitter: float = 1.0e-10
-
-
-@dataclass(frozen=True, slots=True)
 class HistoricalBootstrapConfig:
     """Historical bootstrap model options."""
 
@@ -91,6 +83,13 @@ class EWMABootstrapConfig:
     lambda_vol: float = 0.90
     min_periods: int = 12
     use_residual_bootstrap: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class MonteCarloEngineConfig:
+    """Monte Carlo engine options."""
+
+    block_size: int = 4  # mean block length (quarters) for the block bootstrap engine
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,11 +135,11 @@ class AppConfig:
     portfolio: PortfolioConfig
     expected_returns: ExpectedReturnsConfig
     simulation: SimulationConfig
-    parametric_multivariate_normal: ParametricConfig
     historical_quarterly_bootstrap: HistoricalBootstrapConfig
     ewma_filtered_historical_bootstrap: EWMABootstrapConfig
     outputs: OutputsConfig
-    reporting: ReportingConfig
+    monte_carlo: MonteCarloEngineConfig = field(default_factory=MonteCarloEngineConfig)
+    reporting: ReportingConfig = field(default_factory=ReportingConfig)
 
 
 @dataclass(frozen=True, slots=True)
@@ -227,6 +226,8 @@ class BaseRiskModel(ABC):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> BaseRiskModel:
         """Fit model parameters to historical quarterly returns."""
 

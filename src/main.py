@@ -7,11 +7,19 @@ from pathlib import Path
 import sys
 
 from src.approaches.hybrid import ewma_filtered_bootstrap, gaussian_copula  # noqa: F401
+from src.approaches.monte_carlo import (  # noqa: F401
+    block_bootstrap,
+    copula_clayton,
+    copula_gaussian,
+    copula_t,
+    gaussian,
+    hmm_regime,
+    student_t,
+)
 from src.approaches.non_parametric import historical_bootstrap  # noqa: F401
 from src.approaches.parametric import (
     garch,  # noqa: F401
     gjr_garch,  # noqa: F401
-    multivariate_normal,  # noqa: F401
 )
 from src.compare.compare_models import run_comparisons
 from src.core.config import load_config, with_cli_overrides
@@ -80,8 +88,7 @@ def main() -> int:
     report_enabled = "all" in args.models and not args.no_report
     model_results = []
     print(
-        f"Loaded {data.returns.shape[0]} quarterly observations for "
-        f"{', '.join(data.asset_names)}."
+        f"Loaded {data.returns.shape[0]} quarterly observations for {', '.join(data.asset_names)}."
     )
     for model_name in model_names:
         model = get_model(model_name)

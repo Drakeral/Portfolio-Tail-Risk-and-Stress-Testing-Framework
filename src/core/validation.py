@@ -20,8 +20,6 @@ def _validate_supported_config_switches(config: AppConfig) -> None:
         raise ValueError("expected_returns.use_forward_mean=false is not supported.")
     if not config.expected_returns.demean_historical_returns:
         raise ValueError("expected_returns.demean_historical_returns=false is not supported.")
-    if config.parametric_multivariate_normal.covariance_estimator != "sample":
-        raise ValueError("parametric_multivariate_normal.covariance_estimator must be 'sample'.")
     if not config.historical_quarterly_bootstrap.sample_whole_vectors:
         raise ValueError(
             "historical_quarterly_bootstrap.sample_whole_vectors=false is not supported."
@@ -71,6 +69,8 @@ def validate_config(config: AppConfig) -> None:
         raise ValueError("project.private_asset_variant must be 'reported' or 'unsmoothed'.")
     if config.expected_returns.frequency not in {"annual", "cumulative_3y", "quarterly"}:
         raise ValueError("expected_returns.frequency is invalid.")
+    if config.monte_carlo.block_size < 1:
+        raise ValueError("monte_carlo.block_size must be at least 1.")
     _validate_reporting_config(config)
     _validate_supported_config_switches(config)
     weights = np.array([asset.weight for asset in config.portfolio.assets], dtype=np.float64)

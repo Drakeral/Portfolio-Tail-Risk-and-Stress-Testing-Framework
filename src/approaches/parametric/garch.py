@@ -8,7 +8,7 @@ import numpy as np
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 OMEGA_FLOOR = 1.0e-10
 MIN_VARIANCE = 1.0e-12
@@ -35,11 +35,13 @@ class GarchModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> Self:
         """Estimate simple GARCH-style parameters from quarterly returns."""
-        data = np.asarray(returns, dtype=np.float64)
-        historical_mean = data.mean(axis=0)
-        residuals = data - historical_mean
+        ret_arr = np.asarray(returns, dtype=np.float64)
+        historical_mean = ret_arr.mean(axis=0)
+        residuals = ret_arr - historical_mean
 
         unconditional_variance = residuals.var(axis=0, ddof=1)
         unconditional_variance = np.maximum(unconditional_variance, MIN_VARIANCE)
@@ -121,11 +123,7 @@ class GarchModel(BaseRiskModel):
             innovation = np.sqrt(np.maximum(variance, MIN_VARIANCE)) * shocks[:, step, :]
             paths[:, step, :] = self.mean_ + innovation
 
-            variance = (
-                self.omega_
-                + self.alpha_ * innovation**2
-                + self.beta_ * variance
-            )
+            variance = self.omega_ + self.alpha_ * innovation**2 + self.beta_ * variance
             variance = np.maximum(variance, MIN_VARIANCE)
 
         return np.maximum(paths, MAX_NEGATIVE_RETURN).astype(np.float64, copy=False)

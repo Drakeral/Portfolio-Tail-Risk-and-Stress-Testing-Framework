@@ -5,7 +5,6 @@ from src.approaches.hybrid.gaussian_copula import GaussianCopulaModel
 from src.approaches.non_parametric.historical_bootstrap import HistoricalBootstrapModel
 from src.approaches.parametric.garch import GarchModel
 from src.approaches.parametric.gjr_garch import GJRGarchModel
-from src.approaches.parametric.multivariate_normal import MultivariateNormalModel
 from src.core.config import DEFAULT_CONFIG
 
 
@@ -35,32 +34,11 @@ def test_models_reject_simulation_before_fit():
     with pytest.raises(RuntimeError, match="fit"):
         HistoricalBootstrapModel().simulate(1, 1, rng)
     with pytest.raises(RuntimeError, match="fit"):
-        MultivariateNormalModel().simulate(1, 1, rng)
-    with pytest.raises(RuntimeError, match="fit"):
         GaussianCopulaModel().simulate(1, 1, rng)
     with pytest.raises(RuntimeError, match="fit"):
         GarchModel().simulate(1, 1, rng)
     with pytest.raises(RuntimeError, match="fit"):
         GJRGarchModel().simulate(1, 1, rng)
-
-
-def test_multivariate_normal_fit_loads_singular_covariance_with_jitter():
-    returns = np.array(
-        [
-            [0.01, 0.01],
-            [0.02, 0.02],
-            [0.03, 0.03],
-            [0.04, 0.04],
-        ],
-    )
-    expected = np.array([0.005, 0.006])
-    model = MultivariateNormalModel().fit(returns, expected, DEFAULT_CONFIG)
-
-    assert model.covariance_ is not None
-    assert model.metadata_["diagonal_loading"] > 0.0
-    assert np.linalg.eigvalsh(model.covariance_).min() >= 0.0
-    paths = model.simulate(4, 2, np.random.default_rng(123))
-    assert paths.shape == (4, 2, 2)
 
 
 def test_gaussian_copula_simulates_finite_reproducible_paths_after_fit():

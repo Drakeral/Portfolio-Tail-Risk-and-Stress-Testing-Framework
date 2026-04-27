@@ -20,6 +20,9 @@
       "sample_whole_vectors": true,
       "use_residual_bootstrap": true
     },
+    "monte_carlo": {
+      "block_size": 4
+    },
     "outputs": {
       "max_heatmap_scenarios": 25,
       "max_tail_scenarios_to_save": 100,
@@ -27,10 +30,6 @@
       "save_heatmap": true,
       "save_loss_distribution_plot": true,
       "save_tail_scenario_table": true
-    },
-    "parametric_multivariate_normal": {
-      "covariance_estimator": "sample",
-      "covariance_jitter": 1e-10
     },
     "portfolio": {
       "assets": [
@@ -99,14 +98,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-26T14:15:48+00:00",
+  "created_timestamp": "2026-04-27T06:13:19+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG_div_Index.parquet",
+    "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY_div_Index.parquet"
+    "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.38116830335208157,
+  "empirical_quantile_95": 0.3841668999295396,
   "family": "hybrid",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -116,10 +115,10 @@
     "key_assumption": "Whole-vector standardized residual bootstrap with latest EWMA vol rescaling.",
     "lambda_vol": 0.9,
     "latest_sigma": [
-      0.08633449637637025,
-      0.030989038994380668,
-      0.1717219358990693,
-      0.1271792065184116
+      0.08641820870517651,
+      0.03217760851571958,
+      0.17149665904110828,
+      0.12796819709147936
     ],
     "min_periods": 12,
     "n_scenarios": 10000,
@@ -160,7 +159,7 @@
       "rebalance_frequency": "quarterly"
     },
     "seed": 12345,
-    "valid_standardized_residual_rows": 51
+    "valid_standardized_residual_rows": 83
   },
   "model_name": "ewma_filtered_historical_bootstrap",
   "package_versions": {
@@ -171,8 +170,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.3811291740005244,
-  "terminal_loss_cvar_95": 0.49444192625745237,
+  "tail_cutoff_var_95": 0.38415943587556534,
+  "terminal_loss_cvar_95": 0.49540940120267896,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

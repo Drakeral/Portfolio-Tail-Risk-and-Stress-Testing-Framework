@@ -8,7 +8,7 @@ import numpy as np
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 
 class EWMAFilteredBootstrapModel(BaseRiskModel):
@@ -28,6 +28,8 @@ class EWMAFilteredBootstrapModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> EWMAFilteredBootstrapModel:
         """Fit per-asset EWMA volatility filters and standardized residuals."""
         lam = config.ewma_filtered_historical_bootstrap.lambda_vol
