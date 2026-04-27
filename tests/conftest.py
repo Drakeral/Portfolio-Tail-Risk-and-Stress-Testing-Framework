@@ -18,6 +18,7 @@ import src.approaches.monte_carlo.copula_clayton  # noqa: E402
 import src.approaches.monte_carlo.copula_gaussian  # noqa: E402
 import src.approaches.monte_carlo.copula_t  # noqa: E402
 import src.approaches.monte_carlo.gaussian  # noqa: E402
+import src.approaches.monte_carlo.hmm_regime  # noqa: E402
 import src.approaches.monte_carlo.student_t  # noqa: E402
 import src.approaches.non_parametric.historical_bootstrap  # noqa: E402
 import src.approaches.parametric.garch  # noqa: E402

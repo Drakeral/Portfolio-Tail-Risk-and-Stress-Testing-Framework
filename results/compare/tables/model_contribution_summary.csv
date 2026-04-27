@@ -31,6 +31,10 @@ mc_gaussian,monte_carlo,SPY,US Equities,0.4,0.06,0.10961368909559263,0.487907723
 mc_gaussian,monte_carlo,AGG,US Bonds,0.2,0.045,-0.01780372723515475,-0.0792471824839391,unsmoothed
 mc_gaussian,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.10174173825165234,0.4528684354106135,unsmoothed
 mc_gaussian,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.031108996673729336,0.1384710237206605,unsmoothed
+mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.10543888885152326,0.39764212883954264,unsmoothed
+mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,-0.017374962591009815,-0.06552627013099205,unsmoothed
+mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.128385566205154,0.48418103049224187,unsmoothed
+mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.048710763966995786,0.1837031107992074,unsmoothed
 mc_student_t,monte_carlo,SPY,US Equities,0.4,0.06,0.12102603078058204,0.49583730325076586,unsmoothed
 mc_student_t,monte_carlo,AGG,US Bonds,0.2,0.045,-0.015413238295339988,-0.06314722924837919,unsmoothed
 mc_student_t,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.10300435374041447,0.42200343721368655,unsmoothed

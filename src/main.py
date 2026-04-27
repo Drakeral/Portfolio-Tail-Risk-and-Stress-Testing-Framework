@@ -13,6 +13,7 @@ from src.approaches.monte_carlo import (  # noqa: F401
     copula_gaussian,
     copula_t,
     gaussian,
+    hmm_regime,
     student_t,
 )
 from src.approaches.non_parametric import historical_bootstrap  # noqa: F401
