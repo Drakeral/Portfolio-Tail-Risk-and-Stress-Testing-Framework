@@ -10,7 +10,7 @@ from sklearn.covariance import LedoitWolf
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 
 class GaussianCopulaModel(BaseRiskModel):
@@ -40,6 +40,8 @@ class GaussianCopulaModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> GaussianCopulaModel:
         """Fit Ledoit-Wolf correlation matrix and store empirical marginal grids."""
         n_obs, _n_assets = returns.shape

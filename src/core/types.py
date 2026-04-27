@@ -226,6 +226,8 @@ class BaseRiskModel(ABC):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> BaseRiskModel:
         """Fit model parameters to historical quarterly returns."""
 

@@ -98,26 +98,28 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-27T05:13:56+00:00",
+  "created_timestamp": "2026-04-27T05:58:10+00:00",
   "data_file_used": {
     "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
     "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.11669068591811664,
+  "empirical_quantile_95": 0.24073232831018043,
   "family": "monte_carlo",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
-    "calm_to_crisis_prob": 0.03353132604906143,
+    "calm_to_crisis_prob": 0.07407407407407407,
     "confidence": 0.95,
-    "crisis_persistence_prob": 0.875260371423708,
-    "current_crisis_prob": 0.030109749009839266,
+    "crisis_day_fraction_threshold": 0.25,
+    "crisis_persistence_prob": 0.5384615384615384,
+    "current_crisis_prob": 0.003603899586122913,
     "expected_return_frequency": "annual",
     "horizon_quarters": 12,
-    "key_assumption": "2-state Gaussian HMM (calm/crisis) with LW per-regime covariance. Simulation propagates regime via learned Markov chain; once a crisis is detected, subsequent quarters draw from crisis-calibrated parameters.",
-    "n_calm_obs": 70,
-    "n_crisis_obs": 25,
+    "key_assumption": "2-state Gaussian HMM (calm/crisis) fitted on daily SPY + AGG (VBMFX proxy pre-2003) returns; a quarter is crisis when >=25% of its trading days are in the high-variance daily state; per-regime quarterly covariances via Ledoit-Wolf shrinkage on all 4 assets. Simulation propagates regime via empirical quarterly Markov chain; current-state probabilities from last daily HMM posterior.",
+    "n_calm_obs": 82,
+    "n_crisis_obs": 13,
+    "n_daily_obs": 6288,
     "n_scenarios": 10000,
     "portfolio": {
       "assets": [
@@ -166,8 +168,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.11666561443266077,
-  "terminal_loss_cvar_95": 0.2651602564326633,
+  "tail_cutoff_var_95": 0.2407138114684565,
+  "terminal_loss_cvar_95": 0.3486221171647713,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

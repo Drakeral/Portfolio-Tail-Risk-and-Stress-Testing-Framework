@@ -18,12 +18,12 @@ if TYPE_CHECKING:
     from src.core.types import AppConfig, DataBundle
 
 _MC_ENGINE_NAMES = (
-    "mc_gaussian",
-    "mc_student_t",
-    "mc_block_bootstrap",
-    "mc_copula_gaussian",
-    "mc_copula_t",
-    "mc_copula_clayton",
+    "gaussian",
+    "student_t",
+    "block_bootstrap",
+    "copula_gaussian",
+    "copula_t",
+    "copula_clayton",
 )
 
 
@@ -34,7 +34,7 @@ class BacktestResult:
     Attributes
     ----------
     model_name:
-        Registered model name (e.g. 'mc_gaussian').
+        Registered model name (e.g. 'gaussian').
     confidence:
         VaR confidence level used (e.g. 0.95).
     n_test:
@@ -92,6 +92,7 @@ class BacktestResult:
 
 # ── statistical test helpers ──────────────────────────────────────────────────
 
+
 def _kupiec_lr(n_violations: int, n_test: int, expected_rate: float) -> tuple[float, float]:
     n, p = n_violations, expected_rate
     p_hat = n / n_test
@@ -124,8 +125,10 @@ def _christoffersen_ind(violations: np.ndarray) -> tuple[float, float]:
 
     null_ll = _xlogx(n_00 + n_10, 1.0 - pi) + _xlogx(n_01 + n_11, pi)
     alt_ll = (
-        _xlogx(n_00, 1.0 - pi_01) + _xlogx(n_01, pi_01)
-        + _xlogx(n_10, 1.0 - pi_11) + _xlogx(n_11, pi_11)
+        _xlogx(n_00, 1.0 - pi_01)
+        + _xlogx(n_01, pi_01)
+        + _xlogx(n_10, 1.0 - pi_11)
+        + _xlogx(n_11, pi_11)
     )
     lr = float(-2.0 * (null_ll - alt_ll))
     return lr, float(1.0 - chi2.cdf(max(lr, 0.0), df=1))
@@ -154,6 +157,7 @@ def _mean_quantile_loss(actual: np.ndarray, predicted: np.ndarray, confidence: f
 
 # ── main backtest function ────────────────────────────────────────────────────
 
+
 def rolling_window_backtest(
     data: DataBundle,
     model_name: str,
@@ -175,10 +179,7 @@ def rolling_window_backtest(
     returns = data.returns
     n = returns.shape[0]
     if min_calibration_rows >= n:
-        msg = (
-            f"min_calibration_rows ({min_calibration_rows}) must be "
-            f"less than data length ({n})."
-        )
+        msg = f"min_calibration_rows ({min_calibration_rows}) must be less than data length ({n})."
         raise ValueError(msg)
 
     weights = np.array([a.weight for a in config.portfolio.assets], dtype=np.float64)

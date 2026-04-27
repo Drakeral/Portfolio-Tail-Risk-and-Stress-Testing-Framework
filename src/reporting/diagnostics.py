@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -93,9 +94,7 @@ def christoffersen_independence_p_value(hits: np.ndarray) -> float | None:
     pi11 = n11 / (n10 + n11)
     pi = (n01 + n11) / (n00 + n01 + n10 + n11)
 
-    independent_log_like = (
-        _binomial_log_likelihood(n01 + n11, n00 + n01 + n10 + n11, pi)
-    )
+    independent_log_like = _binomial_log_likelihood(n01 + n11, n00 + n01 + n10 + n11, pi)
     markov_log_like = _binomial_log_likelihood(n01, n00 + n01, pi01)
     markov_log_like += _binomial_log_likelihood(n11, n10 + n11, pi11)
     likelihood_ratio = max(0.0, -2.0 * (independent_log_like - markov_log_like))
@@ -161,9 +160,7 @@ def summarize_backtest_series(
         "coverage_p_value": kupiec_p_value(hits, expected_probability),
         "independence_p_value": christoffersen_independence_p_value(hits),
         "tail_loss_p_value": cvar_exceedance_residual_p_value(tail_residuals),
-        "mean_tail_residual": (
-            float(tail_residuals.mean()) if tail_residuals.size > 0 else None
-        ),
+        "mean_tail_residual": (float(tail_residuals.mean()) if tail_residuals.size > 0 else None),
         "mean_quantile_loss": mean_ql,
     }
 
@@ -205,8 +202,8 @@ def run_rolling_backtests(
     """
     backtest_horizon = 1
     portfolio_horizon = config.portfolio.horizon_quarters
-    min_calibration = (
-        config.reporting.backtest_min_calibration_rows or max(24, 2 * portfolio_horizon)
+    min_calibration = config.reporting.backtest_min_calibration_rows or max(
+        24, 2 * portfolio_horizon
     )
     returns = np.asarray(data.returns, dtype=np.float64)
     weights = _weights(config)
@@ -234,7 +231,13 @@ def run_rolling_backtests(
         for start in range(min_calibration, returns.shape[0] - backtest_horizon + 1):
             try:
                 model = get_model(model_name)
-                model.fit(returns[:start], expected_returns, config)
+                data_slice = dataclasses.replace(
+                    data,
+                    dates=data.dates[:start],
+                    returns=data.returns[:start],
+                    frame=data.frame.slice(0, start),
+                )
+                model.fit(returns[:start], expected_returns, config, _data=data_slice)
                 rng = np.random.default_rng(
                     config.simulation.seed + model_index * 1_000_003 + start
                 )

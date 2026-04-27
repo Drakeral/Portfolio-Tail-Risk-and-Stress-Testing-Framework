@@ -88,8 +88,7 @@ def main() -> int:
     report_enabled = "all" in args.models and not args.no_report
     model_results = []
     print(
-        f"Loaded {data.returns.shape[0]} quarterly observations for "
-        f"{', '.join(data.asset_names)}."
+        f"Loaded {data.returns.shape[0]} quarterly observations for {', '.join(data.asset_names)}."
     )
     for model_name in model_names:
         model = get_model(model_name)

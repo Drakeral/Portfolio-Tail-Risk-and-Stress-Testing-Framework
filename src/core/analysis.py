@@ -59,7 +59,7 @@ def block_size_sensitivity(
     *,
     block_sizes: list[int] | None = None,
 ) -> dict[int, float]:
-    """CVaR under mc_block_bootstrap for each candidate block size.
+    """CVaR under block_bootstrap for each candidate block size.
 
     Returns {block_size: cvar} ordered by block_size. Use this to validate the
     default block_size=4 choice and assess sensitivity to the autocorrelation
@@ -74,12 +74,10 @@ def block_size_sensitivity(
 
     for bs in block_sizes:
         cfg = replace(config, monte_carlo=replace(config.monte_carlo, block_size=bs))
-        model = get_model("mc_block_bootstrap")
+        model = get_model("block_bootstrap")
         model.fit(data.returns, q_expected, cfg)
         rng = np.random.default_rng(cfg.simulation.seed)
-        paths = model.simulate(
-            cfg.simulation.n_scenarios, cfg.portfolio.horizon_quarters, rng
-        )
+        paths = model.simulate(cfg.simulation.n_scenarios, cfg.portfolio.horizon_quarters, rng)
         losses, _, _ = compute_path_losses(paths, weights, cfg.portfolio.initial_value)
         results[bs] = compute_var_cvar(losses, cfg.portfolio.confidence).cvar
 

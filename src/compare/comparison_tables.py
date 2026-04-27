@@ -94,8 +94,7 @@ class ComparisonSet:
         }
         if len(variants) > 1:
             message = (
-                "Comparison outputs cannot mix Private Asset Return Variants: "
-                f"{sorted(variants)}."
+                f"Comparison outputs cannot mix Private Asset Return Variants: {sorted(variants)}."
             )
             raise ValueError(message)
 
@@ -179,9 +178,7 @@ def _load_model_contribution_table(results_dir: Path, filename: str) -> pl.DataF
     frames = []
     for spec in list_model_specs():
         model_name = spec.name
-        frame = _read_csv_if_exists(
-            _model_dir(results_dir, model_name) / "tables" / filename
-        )
+        frame = _read_csv_if_exists(_model_dir(results_dir, model_name) / "tables" / filename)
         if frame is not None:
             frames.append(_with_private_asset_variant(frame, results_dir, model_name))
     if not frames:

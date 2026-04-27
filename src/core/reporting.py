@@ -171,23 +171,25 @@ def build_tail_scenarios_table(
 def risk_summary_frame(result: ModelResult, config: AppConfig) -> pl.DataFrame:
     """Build the one-row model risk summary table."""
     stats = summarize_losses(result.losses)
-    return pl.DataFrame([
-        {
-            "model_name": result.model_name,
-            "family": result.family,
-            "confidence": config.portfolio.confidence,
-            "horizon_quarters": config.portfolio.horizon_quarters,
-            "n_scenarios": result.losses.size,
-            "n_tail": result.n_tail,
-            "VaR_95": result.var_95,
-            "CVaR_95": result.cvar_95,
-            "tail_cutoff_var_95": result.tail_cutoff_var_95,
-            "terminal_loss_cvar_95": result.terminal_loss_cvar_95,
-            **stats,
-            "seed": config.simulation.seed,
-            "empirical_quantile_95": result.empirical_quantile_95,
-        }
-    ])
+    return pl.DataFrame(
+        [
+            {
+                "model_name": result.model_name,
+                "family": result.family,
+                "confidence": config.portfolio.confidence,
+                "horizon_quarters": config.portfolio.horizon_quarters,
+                "n_scenarios": result.losses.size,
+                "n_tail": result.n_tail,
+                "VaR_95": result.var_95,
+                "CVaR_95": result.cvar_95,
+                "tail_cutoff_var_95": result.tail_cutoff_var_95,
+                "terminal_loss_cvar_95": result.terminal_loss_cvar_95,
+                **stats,
+                "seed": config.simulation.seed,
+                "empirical_quantile_95": result.empirical_quantile_95,
+            }
+        ]
+    )
 
 
 def save_model_outputs(result: ModelResult, config: AppConfig, output_dir: Path) -> ModelResult:

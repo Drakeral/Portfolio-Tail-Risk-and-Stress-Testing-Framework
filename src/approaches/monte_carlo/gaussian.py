@@ -9,7 +9,7 @@ from sklearn.covariance import LedoitWolf
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 
 class MultivariateNormalMCModel(BaseRiskModel):
@@ -20,8 +20,8 @@ class MultivariateNormalMCModel(BaseRiskModel):
     MC engine comparisons and backtests.
     """
 
-    model_name = "mc_gaussian"
-    family = "monte_carlo"
+    model_name = "gaussian"
+    family = "parametric"
 
     def __init__(self) -> None:
         self.mean_: np.ndarray | None = None
@@ -33,6 +33,8 @@ class MultivariateNormalMCModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> MultivariateNormalMCModel:
         cov = LedoitWolf().fit(returns).covariance_
         self.mean_ = expected_quarterly_returns.astype(np.float64, copy=True)
@@ -61,4 +63,4 @@ class MultivariateNormalMCModel(BaseRiskModel):
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
 
-register_model("mc_gaussian", MultivariateNormalMCModel, family="monte_carlo", method="gaussian")
+register_model("gaussian", MultivariateNormalMCModel, family="parametric", method="gaussian")

@@ -77,9 +77,7 @@ def load_config(path: str | Path) -> AppConfig:
         else DEFAULT_CONFIG.portfolio.assets
     )
     portfolio_defaults = {
-        key: value
-        for key, value in asdict(DEFAULT_CONFIG.portfolio).items()
-        if key != "assets"
+        key: value for key, value in asdict(DEFAULT_CONFIG.portfolio).items() if key != "assets"
     }
     portfolio = PortfolioConfig(
         **{**portfolio_defaults, **{k: v for k, v in raw_portfolio.items() if k != "assets"}},

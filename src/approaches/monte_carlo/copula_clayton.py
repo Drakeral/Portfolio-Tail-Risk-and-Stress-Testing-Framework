@@ -9,7 +9,7 @@ from scipy.stats import kendalltau
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 from ._copula_utils import back_transform, fit_normal_marginals, probability_integral_transform
 
@@ -41,8 +41,8 @@ class ClaytonCopulaMCModel(BaseRiskModel):
       V ~ Gamma(1/theta, 1); E_i ~ Exp(1); U_i = (1 + E_i/V)^{-1/theta}.
     """
 
-    model_name = "mc_copula_clayton"
-    family = "monte_carlo"
+    model_name = "copula_clayton"
+    family = "parametric"
 
     def __init__(self) -> None:
         self.mu_: np.ndarray | None = None
@@ -55,6 +55,8 @@ class ClaytonCopulaMCModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> ClaytonCopulaMCModel:
         mu, sigma = fit_normal_marginals(returns, expected_quarterly_returns)
         u_hist = probability_integral_transform(returns, mu, sigma)
@@ -98,8 +100,8 @@ class ClaytonCopulaMCModel(BaseRiskModel):
 
 
 register_model(
-    "mc_copula_clayton",
+    "copula_clayton",
     ClaytonCopulaMCModel,
-    family="monte_carlo",
+    family="parametric",
     method="copula_clayton",
 )

@@ -9,7 +9,7 @@ from sklearn.covariance import LedoitWolf
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 from ._copula_utils import back_transform, fit_normal_marginals, probability_integral_transform
 
@@ -25,8 +25,8 @@ class GaussianCopulaMCModel(BaseRiskModel):
     Distinct from ``gaussian_copula`` (hybrid family) which uses empirical marginals.
     """
 
-    model_name = "mc_copula_gaussian"
-    family = "monte_carlo"
+    model_name = "copula_gaussian"
+    family = "parametric"
 
     def __init__(self) -> None:
         self.mu_: np.ndarray | None = None
@@ -39,6 +39,8 @@ class GaussianCopulaMCModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> GaussianCopulaMCModel:
         mu, sigma = fit_normal_marginals(returns, expected_quarterly_returns)
         u_scores = probability_integral_transform(returns, mu, sigma)
@@ -85,8 +87,8 @@ class GaussianCopulaMCModel(BaseRiskModel):
 
 
 register_model(
-    "mc_copula_gaussian",
+    "copula_gaussian",
     GaussianCopulaMCModel,
-    family="monte_carlo",
+    family="parametric",
     method="copula_gaussian",
 )

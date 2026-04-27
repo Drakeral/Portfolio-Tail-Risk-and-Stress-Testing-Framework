@@ -12,7 +12,7 @@ from sklearn.covariance import LedoitWolf
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 from ._copula_utils import back_transform, fit_normal_marginals, probability_integral_transform
 
@@ -37,8 +37,8 @@ class TCopulaMCModel(BaseRiskModel):
     Fitted df is estimated by profile MLE on the copula log-likelihood.
     """
 
-    model_name = "mc_copula_t"
-    family = "monte_carlo"
+    model_name = "copula_t"
+    family = "parametric"
 
     def __init__(self) -> None:
         self.mu_: np.ndarray | None = None
@@ -52,6 +52,8 @@ class TCopulaMCModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> TCopulaMCModel:
         mu, sigma = fit_normal_marginals(returns, expected_quarterly_returns)
         u_scores = probability_integral_transform(returns, mu, sigma)
@@ -105,4 +107,4 @@ class TCopulaMCModel(BaseRiskModel):
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
 
-register_model("mc_copula_t", TCopulaMCModel, family="monte_carlo", method="copula_t")
+register_model("copula_t", TCopulaMCModel, family="parametric", method="copula_t")

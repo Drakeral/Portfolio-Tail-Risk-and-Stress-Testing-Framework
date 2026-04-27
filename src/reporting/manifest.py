@@ -260,8 +260,11 @@ def _recommendation(leaderboard: list[dict[str, Any]], confidence_key: str) -> d
         prefix = "No valid model; least-bad failed model is"
     cal_gap = top.get("calibration_gap")
     min_p = min(
-        (v for k in ("coverage_p_value", "independence_p_value", "tail_loss_p_value")
-         if (v := top.get(k)) is not None),
+        (
+            v
+            for k in ("coverage_p_value", "independence_p_value", "tail_loss_p_value")
+            if (v := top.get(k)) is not None
+        ),
         default=None,
     )
     cal_str = f", calibration gap {cal_gap * 100:.2f}pp" if cal_gap is not None else ""

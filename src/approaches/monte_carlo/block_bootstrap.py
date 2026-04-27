@@ -8,7 +8,7 @@ import numpy as np
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 
 class BlockBootstrapMCModel(BaseRiskModel):
@@ -20,8 +20,8 @@ class BlockBootstrapMCModel(BaseRiskModel):
     roughly block_size lags — relevant for appraisal-smoothed private assets.
     """
 
-    model_name = "mc_block_bootstrap"
-    family = "monte_carlo"
+    model_name = "block_bootstrap"
+    family = "non_parametric"
 
     def __init__(self) -> None:
         self.demeaned_: np.ndarray | None = None
@@ -34,6 +34,8 @@ class BlockBootstrapMCModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> BlockBootstrapMCModel:
         hist_mu = returns.mean(axis=0)
         self.demeaned_ = (returns - hist_mu).astype(np.float64, copy=False)
@@ -69,9 +71,7 @@ class BlockBootstrapMCModel(BaseRiskModel):
         current = new_starts[:, 0].copy()
         indices[:, 0] = current
         for t in range(1, horizon_quarters):
-            current = np.where(
-                start_new[:, t], new_starts[:, t], (current + 1) % n_rows
-            )
+            current = np.where(start_new[:, t], new_starts[:, t], (current + 1) % n_rows)
             indices[:, t] = current
 
         scenarios = self.demeaned_[indices] + self.assignment_mu_
@@ -79,8 +79,8 @@ class BlockBootstrapMCModel(BaseRiskModel):
 
 
 register_model(
-    "mc_block_bootstrap",
+    "block_bootstrap",
     BlockBootstrapMCModel,
-    family="monte_carlo",
+    family="non_parametric",
     method="block_bootstrap",
 )

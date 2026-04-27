@@ -122,10 +122,9 @@ def derive_status(
 
     # Only the coverage test (Kupiec) determines Fail — aligned with Basel traffic light.
     # Independence and tail-loss tests below threshold raise to Watch, not Fail.
-    conservative_coverage_reject = (
-        p_values.get("coverage_p_value", WATCH_P_VALUE_THRESHOLD) < FAIL_P_VALUE_THRESHOLD
-        and _coverage_rejects_on_conservative_side(diagnostics)
-    )
+    conservative_coverage_reject = p_values.get(
+        "coverage_p_value", WATCH_P_VALUE_THRESHOLD
+    ) < FAIL_P_VALUE_THRESHOLD and _coverage_rejects_on_conservative_side(diagnostics)
     coverage_p = p_values.get("coverage_p_value")
     if (
         coverage_p is not None
@@ -191,8 +190,13 @@ def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> li
 
     def _sort_key(row: dict[str, Any]) -> tuple:
         if row["status"] == "Missing":
-            return (STATUS_ORDER["Missing"], float("inf"), float("inf"), float("inf"),
-                    row["model_id"])
+            return (
+                STATUS_ORDER["Missing"],
+                float("inf"),
+                float("inf"),
+                float("inf"),
+                row["model_id"],
+            )
         cal_gap = row["calibration_gap"] if row["calibration_gap"] is not None else float("inf")
         mql = row["mean_quantile_loss"]
         pinball = mql if mql is not None else float("inf")

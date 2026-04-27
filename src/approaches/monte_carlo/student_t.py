@@ -11,7 +11,7 @@ from sklearn.covariance import LedoitWolf
 
 from src.core.registry import register_model
 from src.core.reporting import metadata_for_model
-from src.core.types import AppConfig, BaseRiskModel
+from src.core.types import AppConfig, BaseRiskModel, DataBundle
 
 
 class StudentTMCModel(BaseRiskModel):
@@ -21,8 +21,8 @@ class StudentTMCModel(BaseRiskModel):
     df values near 2.5 imply very fat tails; df near 30 is essentially normal.
     """
 
-    model_name = "mc_student_t"
-    family = "monte_carlo"
+    model_name = "student_t"
+    family = "parametric"
 
     def __init__(self) -> None:
         self.mean_: np.ndarray | None = None
@@ -35,6 +35,8 @@ class StudentTMCModel(BaseRiskModel):
         returns: np.ndarray,
         expected_quarterly_returns: np.ndarray,
         config: AppConfig,
+        *,
+        _data: DataBundle | None = None,
     ) -> StudentTMCModel:
         cov = LedoitWolf().fit(returns).covariance_
         mu = expected_quarterly_returns.astype(np.float64, copy=True)
@@ -74,4 +76,4 @@ class StudentTMCModel(BaseRiskModel):
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
 
-register_model("mc_student_t", StudentTMCModel, family="monte_carlo", method="student_t")
+register_model("student_t", StudentTMCModel, family="parametric", method="student_t")

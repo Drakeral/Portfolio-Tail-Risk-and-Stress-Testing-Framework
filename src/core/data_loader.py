@@ -124,6 +124,32 @@ def _private_quarterly_returns(
     )
 
 
+def _public_daily_returns(path: Path, asset_name: str) -> pl.DataFrame:
+    schema = pl.scan_parquet(path).collect_schema()
+    price_column = "adj_close" if "adj_close" in schema.names() else "close"
+    return (
+        pl.scan_parquet(path)
+        .select("date", pl.col(price_column).cast(pl.Float64).alias("_price"))
+        .sort("date")
+        .with_columns((pl.col("_price") / pl.col("_price").shift(1) - 1.0).alias(asset_name))
+        .drop_nulls(asset_name)
+        .select("date", asset_name)
+        .collect()
+    )
+
+
+def _splice_vbmfx_daily(agg_daily: pl.DataFrame, data_dir: Path, asset_name: str) -> pl.DataFrame:
+    vbmfx_path = data_dir / "VBMFX.parquet"
+    if not vbmfx_path.exists():
+        return agg_daily
+    proxy = _public_daily_returns(vbmfx_path, asset_name)
+    agg_start = agg_daily.get_column("date").min()
+    pre = proxy.filter(pl.col("date") < agg_start)
+    if pre.is_empty():
+        return agg_daily
+    return pl.concat([pre, agg_daily]).sort("date")
+
+
 def _splice_vbmfx_proxy(agg_frame: pl.DataFrame, data_dir: Path, asset_name: str) -> pl.DataFrame:
     """Extend AGG back to ~2000 using VBMFX (Vanguard Total Bond Market) as a pre-2003 proxy.
 
@@ -141,6 +167,22 @@ def _splice_vbmfx_proxy(agg_frame: pl.DataFrame, data_dir: Path, asset_name: str
     if pre.is_empty():
         return agg_frame
     return pl.concat([pre, agg_frame]).sort("date")
+
+
+def load_daily_public_returns(config: AppConfig) -> pl.DataFrame:
+    """Load aligned daily returns for SPY and AGG (VBMFX proxy pre-2003).
+
+    Returns a Polars DataFrame with columns ``['date', 'SPY', 'AGG']`` sorted by
+    date, inner-joined so both assets share the same trading days.
+    """
+    data_dir = Path(config.project.data_dir)
+    spy = _public_daily_returns(data_dir / "SPY.parquet", "SPY")
+    agg = _splice_vbmfx_daily(
+        _public_daily_returns(data_dir / "AGG.parquet", "AGG"),
+        data_dir,
+        "AGG",
+    )
+    return spy.join(agg, on="date", how="inner").sort("date")
 
 
 def load_returns_data(config: AppConfig) -> DataBundle:
