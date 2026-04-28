@@ -98,33 +98,35 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-27T11:29:24+00:00",
+  "created_timestamp": "2026-04-28T08:33:42+00:00",
   "data_file_used": {
     "AGG": "data/final/AGG.parquet",
     "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
     "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
     "SPY": "data/final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.38345701293853945,
+  "empirical_quantile_95": 0.2432301376495759,
   "family": "monte_carlo",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
-    "calm_to_crisis_prob": 0.07407407407407407,
     "confidence": 0.95,
-    "crisis_day_fraction_threshold": 0.25,
-    "crisis_floor_fraction": 1.0,
-    "crisis_persistence_prob": 0.5384615384615384,
-    "current_crisis_prob": 0.19047619047619047,
+    "current_deflationary_prob": 0.023283962495302374,
+    "current_growth_prob": 0.3488386639584465,
+    "current_inflationary_prob": 0.6278773735462512,
+    "dirichlet_alpha_diag": 10.0,
+    "dirichlet_alpha_off": 1.0,
     "expected_return_frequency": "annual",
     "horizon_quarters": 12,
-    "key_assumption": "2-state Gaussian HMM (calm/crisis) fitted on daily SPY + AGG (VBMFX proxy pre-2003) returns; a quarter is crisis when >=25% of its trading days are in the high-variance daily state; calm regime: Ledoit-Wolf covariance + Student-t (df=5); crisis regime: raw sample covariance (no shrinkage, preserves observed severity) + Student-t (df=3, literature-standard for extreme regimes); when crisis data is sparse, a conservative 2\u00d7 amplification of the global covariance serves as a prior. Starting crisis probability = last-quarter crisis-day fraction (full-quarter average), floored at 100% of stationary.",
-    "last_quarter_crisis_frac": 0.19047619047619047,
-    "n_calm_obs": 82,
-    "n_crisis_obs": 13,
-    "n_daily_obs": 6288,
+    "key_assumption": "3-state Gaussian HMM (Growth / Deflationary Crisis / Inflationary Crisis) fitted on daily SPY, AGG, PSP, VNQ log returns + 21-day SPY-AGG rolling correlation; PSP extended pre-2006 via IWM\u00d71.35 (TLS Liquidity Beta \u03b2=0.953), VNQ extended pre-2004 via IYR (\u03b2=1.030); quarterly regime assigned by plurality daily state; Growth = min quarterly portfolio variance; Deflationary = high vol + negative SPY-AGG correlation; Inflationary = high vol + positive SPY-AGG correlation; quarterly transition matrix regularised with Dirichlet prior (\u03b1_diag=10.0, \u03b1_off=1.0); Growth: Ledoit-Wolf cov + Student-t (df=8); Deflationary: raw sample cov + Student-t (df=3); Inflationary: raw sample cov + Student-t (df=4); starting-state probability = one-step-ahead predictive P(s_{T+1}|data_T) = predict_proba[-1] @ quarterly_T, where predict_proba runs on the most recent 21 trading days; propagating through the transition matrix adds regime-switch uncertainty and prevents over-confidence in calm calibration windows.",
+    "n_daily_obs": 5900,
+    "n_deflationary_obs": 4,
+    "n_growth_obs": 59,
+    "n_inflationary_obs": 32,
     "n_scenarios": 10000,
-    "nu_calm": 5,
-    "nu_crisis": 3,
+    "nu_deflationary": 3,
+    "nu_growth": 8,
+    "nu_inflationary": 4,
+    "pe_splice_tls_beta": 0.953441966443794,
     "portfolio": {
       "assets": [
         {
@@ -161,8 +163,18 @@
       "initial_value": 1.0,
       "rebalance_frequency": "quarterly"
     },
+    "raw_state_deflationary": 0,
+    "raw_state_growth": 1,
+    "raw_state_inflationary": 2,
+    "re_splice_tls_beta": 1.0300509390739956,
     "seed": 12345,
-    "stationary_crisis_prob": 0.1382978723404255
+    "stationary_deflationary_prob": 0.09512044910803716,
+    "stationary_growth_prob": 0.5567902853706989,
+    "stationary_inflationary_prob": 0.34808926552126396,
+    "terminal_deflationary_prob": 3.856675906572554e-05,
+    "terminal_growth_prob": 2.4500098737873593e-05,
+    "terminal_inflationary_prob": 0.9999369331421964,
+    "terminal_window_days": 21
   },
   "model_name": "mc_hmm_regime",
   "package_versions": {
@@ -173,8 +185,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.38342923320318245,
-  "terminal_loss_cvar_95": 0.5246866980613538,
+  "tail_cutoff_var_95": 0.24322878057948105,
+  "terminal_loss_cvar_95": 0.3728955913293617,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }
