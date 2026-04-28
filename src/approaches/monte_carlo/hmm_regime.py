@@ -72,8 +72,9 @@ _NU_GROWTH = 8        # Growth: near-Gaussian
 _NU_DEFLATIONARY = 3  # Deflationary Crisis: very heavy tails (GFC-style)
 _NU_INFLATIONARY = 4  # Inflationary Crisis: heavy tails (1970s/2022-style)
 
-# Floor on crisis starting probability relative to stationary distribution.
-_CRISIS_FLOOR_FRACTION = 1.0
+# Number of most-recent trading days fed to predict_proba() to derive the
+# terminal state posterior used as the simulation starting distribution.
+_TERMINAL_WINDOW = 21
 
 _REGIME_LABELS = ("Growth", "Deflationary Crisis", "Inflationary Crisis")
 
@@ -375,9 +376,6 @@ class HMMRegimeMCModel(BaseRiskModel):
         daily_years = daily_dates.dt.year().to_numpy()
         daily_quarters_arr = daily_dates.dt.quarter().to_numpy()
 
-        state_fractions = _state_fractions_per_quarter(
-            daily_years, daily_quarters_arr, daily_state_seq, _N_REGIMES
-        )
         plurality_states = _plurality_state_per_quarter(
             daily_years, daily_quarters_arr, daily_state_seq, _N_REGIMES
         )
@@ -407,20 +405,21 @@ class HMMRegimeMCModel(BaseRiskModel):
         # ── Quarterly Markov transition matrix (Dirichlet MAP) ────────────────
         t = _dirichlet_transition(canonical_seq, _N_REGIMES, _DIRICHLET_ALPHA_DIAG, _DIRICHLET_ALPHA_OFF)
 
-        # ── Starting-state probability from last quarter's daily distribution ──
-        last_q_key = (int(q_years[-1]), int(q_quarters[-1]))
-        raw_fractions = state_fractions.get(last_q_key, np.ones(_N_REGIMES) / _N_REGIMES)
+        # ── Terminal state posterior via predict_proba on the last 21 days ──────
+        # Running the forward-backward algorithm on the most recent _TERMINAL_WINDOW
+        # trading days gives the smoothed posterior P(s_T | x_{T-20:T}) at the
+        # final observation — the most data-informed starting distribution for
+        # all forward-looking simulations.
+        terminal_posteriors = best_hmm.predict_proba(daily_arr[-_TERMINAL_WINDOW:])
+        raw_terminal = terminal_posteriors[-1]          # shape (_N_REGIMES,)
+
         current_state_prob = np.zeros(_N_REGIMES)
         for raw_state, canonical_state in state_map.items():
-            current_state_prob[canonical_state] = raw_fractions[raw_state]
-
-        # Apply floor: each crisis regime ≥ floor × its stationary probability
-        stationary = _stationary_distribution(t)
-        for crisis_idx in (1, 2):
-            floor = stationary[crisis_idx] * _CRISIS_FLOOR_FRACTION
-            if current_state_prob[crisis_idx] < floor:
-                current_state_prob[crisis_idx] = floor
+            current_state_prob[canonical_state] = raw_terminal[raw_state]
+        current_state_prob = np.clip(current_state_prob, 0.0, 1.0)
         current_state_prob /= current_state_prob.sum()
+
+        stationary = _stationary_distribution(t)       # retained for metadata only
 
         # ── Store fitted state ─────────────────────────────────────────────────
         self.means_ = means_sim
@@ -435,10 +434,11 @@ class HMMRegimeMCModel(BaseRiskModel):
             "n_growth_obs": state_counts[0],
             "n_deflationary_obs": state_counts[1],
             "n_inflationary_obs": state_counts[2],
+            "terminal_window_days": _TERMINAL_WINDOW,
             "current_growth_prob": float(current_state_prob[0]),
             "current_deflationary_prob": float(current_state_prob[1]),
             "current_inflationary_prob": float(current_state_prob[2]),
-            "stationary_growth_prob": float(stationary[0]),
+            "stationary_growth_prob": float(stationary[0]),      # long-run reference
             "stationary_deflationary_prob": float(stationary[1]),
             "stationary_inflationary_prob": float(stationary[2]),
             "raw_state_growth": inv_map[0],
@@ -464,7 +464,9 @@ class HMMRegimeMCModel(BaseRiskModel):
                 f"prior (α_diag={_DIRICHLET_ALPHA_DIAG}, α_off={_DIRICHLET_ALPHA_OFF}); "
                 f"Growth: Ledoit-Wolf cov + Student-t (df={_NU_GROWTH}); "
                 f"Deflationary: raw sample cov + Student-t (df={_NU_DEFLATIONARY}); "
-                f"Inflationary: raw sample cov + Student-t (df={_NU_INFLATIONARY})."
+                f"Inflationary: raw sample cov + Student-t (df={_NU_INFLATIONARY}); "
+                f"starting-state probability = HMM terminal posterior from "
+                f"predict_proba() on the most recent {_TERMINAL_WINDOW} trading days."
             ),
         }
         return self
