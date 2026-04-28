@@ -4,15 +4,15 @@ State Space Model
 -----------------
 State s_t = [pe_t, re_t, cp_t, cr_t]  (4-dimensional)
 
-  pe_t – latent daily PE log-return
-  re_t – latent daily RE log-return
-  cp_t – cumulative PE log-return inside the current quarter (resets each quarter)
-  cr_t – cumulative RE log-return inside the current quarter
+  pe_t - latent daily PE log-return
+  re_t - latent daily RE log-return
+  cp_t - cumulative PE log-return inside the current quarter (resets each quarter)
+  cr_t - cumulative RE log-return inside the current quarter
 
 Transition (every trading day)
 -------------------------------
-  pe_t = b_pe · psp_t + w_pe_t          (proxy-driven; no AR persistence)
-  re_t = b_re · vnq_t + w_re_t
+  pe_t = b_pe . psp_t + w_pe_t          (proxy-driven; no AR persistence)
+  re_t = b_re . vnq_t + w_re_t
   cp_t = cp_{t-1} + pe_t                (within-quarter running sum)
   cr_t = cr_{t-1} + re_t
 
@@ -35,15 +35,15 @@ Measurement (quarter-end dates only)
 Quarter reset
 -------------
 At the first trading day of each new quarter, cp and cr are set to zero and
-their rows/columns in P are zeroed — reflecting perfect knowledge that the
+their rows/columns in P are zeroed - reflecting perfect knowledge that the
 within-quarter accumulator starts from zero.
 
 HMM-linked process noise
 ------------------------
 Q_base_t is scaled by the canonical HMM regime on day t:
   Growth (0):              Q_base
-  Deflationary crisis (1): q_crisis_scale × Q_base
-  Inflationary crisis (2): q_crisis_scale × Q_base
+  Deflationary crisis (1): q_crisis_scale x Q_base
+  Inflationary crisis (2): q_crisis_scale x Q_base
 
 Entry point: :func:`build_kalman_filter`
 """
@@ -51,11 +51,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
 
-from src.approaches.monte_carlo._proxy_data import ProxyPanel, load_proxy_panel
+if TYPE_CHECKING:
+    from src.approaches.monte_carlo._proxy_data import ProxyPanel
 
 # ── State indices ─────────────────────────────────────────────────────────────
 _IPE = 0   # latent daily PE log-return
@@ -84,7 +86,7 @@ class KalmanParams:
         Base process-noise covariance in the Growth regime (daily scale).
     q_crisis : ndarray, shape (2, 2)
         Process-noise covariance in Crisis regimes (daily scale).
-        Typically q_crisis = q_crisis_scale × q_growth.
+        Typically q_crisis = q_crisis_scale x q_growth.
     r_matrix : ndarray, shape (2, 2)
         Quarterly measurement-noise covariance.
     """
@@ -132,51 +134,51 @@ class KalmanResult:
 def _build_system_matrices(
     params: KalmanParams,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Construct the fixed system matrices (F, B, H, G).
+    """Construct the fixed system matrices (f_matrix, b_matrix, h_matrix, g_matrix).
 
     Returns
     -------
-    F : (4, 4) state-transition matrix
-    B : (4, 2) control-input matrix  [psp_log_ret, vnq_log_ret] → state
-    H : (2, 4) measurement matrix    selects [cp, cr]
-    G : (4, 2) noise-loading matrix  maps 2-D base noise into 4-D state
+    f_matrix : (4, 4) state-transition matrix
+    b_matrix : (4, 2) control-input matrix  [psp_log_ret, vnq_log_ret] → state
+    h_matrix : (2, 4) measurement matrix    selects [cp, cr]
+    g_matrix : (4, 2) noise-loading matrix  maps 2-D base noise into 4-D state
     """
     b = params.b_pe
     r = params.b_re
 
-    F = np.array([
+    f_matrix = np.array([
         [0.0, 0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0, 0.0],
         [1.0, 0.0, 1.0, 0.0],
         [0.0, 1.0, 0.0, 1.0],
     ])
 
-    B = np.array([
+    b_matrix = np.array([
         [b,   0.0],
         [0.0, r  ],
         [b,   0.0],
         [0.0, r  ],
     ])
 
-    H = np.array([
+    h_matrix = np.array([
         [0.0, 0.0, 1.0, 0.0],
         [0.0, 0.0, 0.0, 1.0],
     ])
 
     # pe and cp share the same noise draw; re and cr share theirs.
-    G = np.array([
+    g_matrix = np.array([
         [1.0, 0.0],
         [0.0, 1.0],
         [1.0, 0.0],
         [0.0, 1.0],
     ])
 
-    return F, B, H, G
+    return f_matrix, b_matrix, h_matrix, g_matrix
 
 
-def _expand_q(q_base: np.ndarray, G: np.ndarray) -> np.ndarray:
-    """Expand a 2×2 base noise matrix to the full 4×4 via G: Q_full = G @ Q_base @ G'."""
-    return G @ q_base @ G.T
+def _expand_q(q_base: np.ndarray, g_matrix: np.ndarray) -> np.ndarray:
+    """Expand a 2x2 base noise matrix to the full 4x4 via g_matrix: Q_full = G @ Q_base @ G'."""
+    return g_matrix @ q_base @ g_matrix.T
 
 
 # ── Parameter estimation ──────────────────────────────────────────────────────
@@ -195,11 +197,11 @@ def estimate_params(
     ~~~~~~~~~~~~~~~
     Approximated as the unexplained daily variance of the private series:
       q_pe_daily = Var(quarterly_pe) / 65    (÷ avg trading days per quarter)
-    Q_crisis = q_crisis_scale × Q_growth to encode elevated regime uncertainty.
+    Q_crisis = q_crisis_scale x Q_growth to encode elevated regime uncertainty.
 
     Measurement noise R
     ~~~~~~~~~~~~~~~~~~~
-    R = r_fraction × Var(quarterly) per asset, reflecting residual appraisal
+    R = r_fraction x Var(quarterly) per asset, reflecting residual appraisal
     noise beyond what the FGW de-smoothing step removed.
 
     Proxy loadings
@@ -221,6 +223,54 @@ def estimate_params(
         q_crisis=q_crisis,
         r_matrix=np.diag([r_pe, r_re]),
     )
+
+
+# ── Core filter helpers ───────────────────────────────────────────────────────
+
+def _build_quarterly_lookups(
+    quarterly_pe: pl.DataFrame,
+    quarterly_re: pl.DataFrame,
+) -> tuple[dict[tuple[int, int], float], dict[tuple[int, int], float]]:
+    """Build (year, quarter) -> log-return lookup dicts for PE and RE."""
+    pe_yrs = quarterly_pe.get_column("date").dt.year().to_list()
+    pe_qts = quarterly_pe.get_column("date").dt.quarter().to_list()
+    pe_ret = np.log1p(quarterly_pe.get_column("unsmoothed_return_decimal").to_numpy())
+    re_yrs = quarterly_re.get_column("date").dt.year().to_list()
+    re_qts = quarterly_re.get_column("date").dt.quarter().to_list()
+    re_ret = np.log1p(quarterly_re.get_column("unsmoothed_return_decimal").to_numpy())
+    pe_lookup: dict[tuple[int, int], float] = {
+        (int(y), int(q)): float(r)
+        for y, q, r in zip(pe_yrs, pe_qts, pe_ret.tolist(), strict=False)
+    }
+    re_lookup: dict[tuple[int, int], float] = {
+        (int(y), int(q)): float(r)
+        for y, q, r in zip(re_yrs, re_qts, re_ret.tolist(), strict=False)
+    }
+    return pe_lookup, re_lookup
+
+
+def _kalman_update(
+    x_pred: np.ndarray,
+    p_pred: np.ndarray,
+    h_mat: np.ndarray,
+    r_mat: np.ndarray,
+    identity: np.ndarray,
+    pe_obs: float,
+    re_obs: float,
+) -> tuple[np.ndarray, np.ndarray, float]:
+    """Apply one Kalman measurement update; return updated (x, P, log_lik_contrib)."""
+    y = np.array([pe_obs, re_obs])
+    inn = y - h_mat @ x_pred
+    s_cov = h_mat @ p_pred @ h_mat.T + r_mat
+    k_gain = p_pred @ h_mat.T @ np.linalg.solve(s_cov, np.eye(_N_OBS))
+    ikh = identity - k_gain @ h_mat
+    x_upd = x_pred + k_gain @ inn
+    p_upd = ikh @ p_pred @ ikh.T + k_gain @ r_mat @ k_gain.T
+    sign, logdet = np.linalg.slogdet(s_cov)
+    dll = 0.0
+    if sign > 0:
+        dll = -0.5 * (logdet + float(inn @ np.linalg.solve(s_cov, inn)) + _N_OBS * _LOG2PI)
+    return x_upd, p_upd, dll
 
 
 # ── Core filter ───────────────────────────────────────────────────────────────
@@ -254,115 +304,81 @@ def run_mixed_frequency_kalman(
     -------
     KalmanResult
     """
-    daily  = proxy_panel.daily
-    T      = daily.height
+    daily = proxy_panel.daily
+    n_days = daily.height
 
-    if len(daily_hmm_states) != T:
-        raise ValueError(
+    if len(daily_hmm_states) != n_days:
+        msg = (
             f"daily_hmm_states length {len(daily_hmm_states)} "
-            f"does not match proxy panel length {T}."
+            f"does not match proxy panel length {n_days}."
         )
+        raise ValueError(msg)
 
     # ── Daily arrays ─────────────────────────────────────────────────────────
-    psp         = daily.get_column("psp_log_ret").to_numpy()
-    vnq         = daily.get_column("vnq_log_ret").to_numpy()
+    psp = daily.get_column("psp_log_ret").to_numpy()
+    vnq = daily.get_column("vnq_log_ret").to_numpy()
     daily_years = daily.get_column("date").dt.year().to_numpy()
-    daily_qtrs  = daily.get_column("date").dt.quarter().to_numpy()
-    dates       = daily.get_column("date").to_numpy()
+    daily_qtrs = daily.get_column("date").dt.quarter().to_numpy()
+    dates = daily.get_column("date").to_numpy()
 
-    # ── Quarterly measurement lookup: (year, quarter) → [pe_log_ret, re_log_ret] ──
-    pe_yrs = quarterly_pe.get_column("date").dt.year().to_list()
-    pe_qts = quarterly_pe.get_column("date").dt.quarter().to_list()
-    pe_ret = np.log1p(quarterly_pe.get_column("unsmoothed_return_decimal").to_numpy())
-
-    re_yrs = quarterly_re.get_column("date").dt.year().to_list()
-    re_qts = quarterly_re.get_column("date").dt.quarter().to_list()
-    re_ret = np.log1p(quarterly_re.get_column("unsmoothed_return_decimal").to_numpy())
-
-    pe_lookup: dict[tuple[int, int], float] = {
-        (int(y), int(q)): float(r)
-        for y, q, r in zip(pe_yrs, pe_qts, pe_ret.tolist(), strict=False)
-    }
-    re_lookup: dict[tuple[int, int], float] = {
-        (int(y), int(q)): float(r)
-        for y, q, r in zip(re_yrs, re_qts, re_ret.tolist(), strict=False)
-    }
+    pe_lookup, re_lookup = _build_quarterly_lookups(quarterly_pe, quarterly_re)
 
     # ── System matrices ───────────────────────────────────────────────────────
-    F, B, H, G   = _build_system_matrices(params)
-    Q_growth_4   = _expand_q(params.q_growth, G)
-    Q_crisis_4   = _expand_q(params.q_crisis, G)
-    R            = params.r_matrix
-    I4           = np.eye(_N_STATE)
+    f_mat, b_mat, h_mat, g_mat = _build_system_matrices(params)
+    q_growth_4 = _expand_q(params.q_growth, g_mat)
+    q_crisis_4 = _expand_q(params.q_crisis, g_mat)
+    identity_4 = np.eye(_N_STATE)
 
-    # ── State and covariance initialisation ───────────────────────────────────
+    # ── State / covariance / output buffers ───────────────────────────────────
     x = np.zeros(_N_STATE)
-    P = np.eye(_N_STATE) * 1e-3   # diffuse but not singular
-
-    # ── Output buffers ────────────────────────────────────────────────────────
-    pe_filtered = np.empty(T)
-    re_filtered = np.empty(T)
-    pe_variance = np.empty(T)
-    re_variance = np.empty(T)
-    log_lik     = 0.0
-
+    p_cov = np.eye(_N_STATE) * 1e-3
+    pe_filtered = np.empty(n_days)
+    re_filtered = np.empty(n_days)
+    pe_variance = np.empty(n_days)
+    re_variance = np.empty(n_days)
+    log_lik = 0.0
     prev_qtr_id: tuple[int, int] | None = None
 
-    for t in range(T):
+    for t in range(n_days):
         qtr_id = (int(daily_years[t]), int(daily_qtrs[t]))
 
-        # ── Quarter-start reset ───────────────────────────────────────────────
-        # At the first trading day of each new quarter, cp and cr are known to
-        # be zero (accumulation starts fresh).  Zero their P rows/cols to
-        # reflect this certainty; the next predict step will rebuild them.
+        # Quarter-start reset: cp, cr accumulators and their P rows/cols → 0
         if qtr_id != prev_qtr_id:
             x[_ICP] = 0.0
             x[_ICR] = 0.0
-            P[_ICP, :] = 0.0;  P[:, _ICP] = 0.0
-            P[_ICR, :] = 0.0;  P[:, _ICR] = 0.0
+            p_cov[_ICP, :] = 0.0
+            p_cov[:, _ICP] = 0.0
+            p_cov[_ICR, :] = 0.0
+            p_cov[:, _ICR] = 0.0
             prev_qtr_id = qtr_id
 
         # ── Predict step ──────────────────────────────────────────────────────
         u_t = np.array([psp[t], vnq[t]])
-        Q_t = Q_crisis_4 if daily_hmm_states[t] in (1, 2) else Q_growth_4
-        x_pred = F @ x + B @ u_t
-        P_pred = F @ P @ F.T + Q_t
+        q_t = q_crisis_4 if daily_hmm_states[t] in (1, 2) else q_growth_4
+        x_pred = f_mat @ x + b_mat @ u_t
+        p_pred = f_mat @ p_cov @ f_mat.T + q_t
 
         # ── Measurement update (last trading day of each quarter only) ─────────
         is_last_in_qtr = (
-            t == T - 1
+            t == n_days - 1
             or (int(daily_years[t + 1]), int(daily_qtrs[t + 1])) != qtr_id
         )
         pe_obs = pe_lookup.get(qtr_id)
         re_obs = re_lookup.get(qtr_id)
 
         if is_last_in_qtr and pe_obs is not None and re_obs is not None:
-            y   = np.array([pe_obs, re_obs])
-            inn = y - H @ x_pred                                     # (2,) innovation
-            S   = H @ P_pred @ H.T + R                              # (2, 2) innovation cov
-            K   = P_pred @ H.T @ np.linalg.solve(S, np.eye(_N_OBS)) # (4, 2) Kalman gain
-
-            # Joseph-form update: numerically stable even with near-singular P
-            IKH = I4 - K @ H
-            x   = x_pred + K @ inn
-            P   = IKH @ P_pred @ IKH.T + K @ R @ K.T
-
-            # Log-likelihood contribution: log N(inn; 0, S)
-            sign, logdet = np.linalg.slogdet(S)
-            if sign > 0:
-                log_lik -= 0.5 * (
-                    logdet
-                    + float(inn @ np.linalg.solve(S, inn))
-                    + _N_OBS * _LOG2PI
-                )
+            x, p_cov, dll = _kalman_update(
+                x_pred, p_pred, h_mat, params.r_matrix, identity_4, pe_obs, re_obs
+            )
+            log_lik += dll
         else:
             x = x_pred
-            P = P_pred
+            p_cov = p_pred
 
         pe_filtered[t] = x[_IPE]
         re_filtered[t] = x[_IRE]
-        pe_variance[t] = max(P[_IPE, _IPE], 0.0)
-        re_variance[t] = max(P[_IRE, _IRE], 0.0)
+        pe_variance[t] = max(p_cov[_IPE, _IPE], 0.0)
+        re_variance[t] = max(p_cov[_IRE, _IRE], 0.0)
 
     return KalmanResult(
         dates=dates,
@@ -406,7 +422,7 @@ def build_kalman_filter(
     q_crisis_scale : float
         Multiplier applied to Q_growth during Crisis regimes.  Default 3.
     r_fraction : float
-        Measurement noise = r_fraction × quarterly return variance.
+        Measurement noise = r_fraction x quarterly return variance.
     params : KalmanParams or None
         Pre-built parameters.  Estimated from data when None.
 

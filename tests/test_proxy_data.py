@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -13,7 +13,6 @@ from src.approaches.monte_carlo._proxy_data import (
     _MIN_OVERLAP_ROWS,
     ProxyPanel,
     SpliceResult,
-    _daily_log_returns,
     _mean_rev_corrections,
     _rolling_corr,
     _splice,
@@ -21,12 +20,16 @@ from src.approaches.monte_carlo._proxy_data import (
     tls_regression,
 )
 
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # ── TLS regression ────────────────────────────────────────────────────────────
 
 class TestTLSRegression:
+    """Tests for the tls_regression() function."""
+
     def test_perfect_linear_relationship(self):
-        """When y = 2x + 1 exactly (no noise), TLS should recover (α=1, β=2)."""
+        """When y = 2x + 1 exactly (no noise), TLS should recover (alpha=1, beta=2)."""
         x = np.linspace(-1, 1, 100)
         y = 2.0 * x + 1.0
         alpha, beta = tls_regression(x, y)
@@ -38,7 +41,7 @@ class TestTLSRegression:
         rng = np.random.default_rng(42)
         x = rng.normal(0, 0.01, 300)
         y = 1.35 * x + rng.normal(0, 0.002, 300)
-        alpha, beta = tls_regression(x, y)
+        _alpha, beta = tls_regression(x, y)
         assert 1.1 < beta < 1.6, f"beta={beta} out of expected range [1.1, 1.6]"
 
     def test_tls_slope_larger_than_ols_for_x_noise(self):
@@ -50,18 +53,21 @@ class TestTLSRegression:
 
         _, tls_beta = tls_regression(x_noisy, y)
         # OLS via numpy
-        A = np.column_stack([np.ones(200), x_noisy])
-        _, ols_beta = np.linalg.lstsq(A, y, rcond=None)[0]
+        ols_mat = np.column_stack([np.ones(200), x_noisy])
+        _, ols_beta = np.linalg.lstsq(ols_mat, y, rcond=None)[0]
         # TLS should correct for attenuation bias → larger slope
         assert tls_beta >= ols_beta - 1e-6
 
     def test_returns_floats(self):
+        """TLS should return Python floats."""
         x = np.array([0.01, -0.02, 0.03, -0.01, 0.02])
         y = np.array([0.015, -0.025, 0.04, -0.005, 0.022])
         alpha, beta = tls_regression(x, y)
-        assert isinstance(alpha, float) and isinstance(beta, float)
+        assert isinstance(alpha, float)
+        assert isinstance(beta, float)
 
     def test_raises_on_single_observation(self):
+        """Fewer than 2 observations should raise ValueError."""
         with pytest.raises(ValueError, match="at least 2"):
             tls_regression(np.array([0.01]), np.array([0.01]))
 
@@ -69,7 +75,10 @@ class TestTLSRegression:
 # ── Mean-reversion correction ─────────────────────────────────────────────────
 
 class TestMeanRevCorrections:
+    """Tests for _mean_rev_corrections()."""
+
     def test_last_element_equals_bias(self):
+        """Last element of corrections equals the bias exactly."""
         bias = 0.005
         corr = _mean_rev_corrections(50, bias, halflife=21)
         assert abs(corr[-1] - bias) < 1e-12
@@ -85,6 +94,7 @@ class TestMeanRevCorrections:
         assert corr[0] < 1e-4
 
     def test_negative_bias_gives_negative_corrections(self):
+        """Negative bias produces all-negative corrections."""
         corr = _mean_rev_corrections(30, bias=-0.002, halflife=10)
         assert np.all(corr <= 0)
 
@@ -115,13 +125,14 @@ class TestSplice:
 
     Proxy covers 2001-01-02 → ~2006 (1300 days).
     Actual covers 2003-01-02 → ~2005 (500 days).
-    Overlap window used: 2003-01-02 – 2004-12-31 (~500 common trading days).
+    Overlap window used: 2003-01-02 - 2004-12-31 (~500 common trading days).
     """
 
     _OVERLAP = (date(2003, 1, 2), date(2004, 12, 31))
 
-    @pytest.fixture()
+    @pytest.fixture
     def proxy_and_actual(self):
+        """Return synthetic proxy and actual DataFrames for splice tests."""
         # 1300 trading days from 2001-01-02 → covers well past 2004-12-31
         proxy_lr = _make_price_series(1300, date(2001, 1, 2), seed=1, col="proxy_lr")
         # 500 trading days from 2003-01-02 → overlap with proxy in 2003-2004
@@ -129,6 +140,7 @@ class TestSplice:
         return proxy_lr, actual_lr
 
     def test_no_duplicated_dates(self, proxy_and_actual):
+        """Spliced series should have no duplicate dates."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, _ = _splice(
             proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
@@ -137,6 +149,7 @@ class TestSplice:
         assert spliced.get_column("date").n_unique() == spliced.height
 
     def test_sorted_by_date(self, proxy_and_actual):
+        """Spliced series should be sorted ascending by date."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, _ = _splice(
             proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
@@ -146,6 +159,7 @@ class TestSplice:
         assert np.all(dates[1:] >= dates[:-1])
 
     def test_actual_rows_unchanged_post_splice(self, proxy_and_actual):
+        """Post-splice rows must exactly match the actual ETF returns."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, meta = _splice(
             proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
@@ -159,6 +173,7 @@ class TestSplice:
         )
 
     def test_splice_result_metadata(self, proxy_and_actual):
+        """SpliceResult should carry correct metadata."""
         proxy_lr, actual_lr = proxy_and_actual
         _, meta = _splice(
             proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.35,
@@ -171,6 +186,7 @@ class TestSplice:
         assert isinstance(meta.tls_beta, float)
 
     def test_raises_on_insufficient_overlap(self, proxy_and_actual):
+        """Too-short overlap window should raise ValueError."""
         proxy_lr, actual_lr = proxy_and_actual
         with pytest.raises(ValueError, match="TLS overlap"):
             _splice(
@@ -180,6 +196,7 @@ class TestSplice:
             )
 
     def test_pre_splice_no_nulls(self, proxy_and_actual):
+        """Pre-splice synthetic rows should contain no nulls."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, meta = _splice(
             proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
@@ -192,7 +209,10 @@ class TestSplice:
 # ── Rolling correlation ───────────────────────────────────────────────────────
 
 class TestRollingCorr:
+    """Tests for _rolling_corr()."""
+
     def test_output_column_present(self):
+        """Output DataFrame should contain the named correlation column."""
         dates = pd.bdate_range(start=date(2020, 1, 2), periods=30)
         rng = np.random.default_rng(0)
         df = pl.DataFrame({
@@ -204,6 +224,7 @@ class TestRollingCorr:
         assert "corr" in out.columns
 
     def test_values_in_range(self):
+        """Rolling correlation values should be in [-1, 1]."""
         dates = pd.bdate_range(start=date(2020, 1, 2), periods=60)
         rng = np.random.default_rng(1)
         x = rng.normal(size=60)
@@ -212,7 +233,8 @@ class TestRollingCorr:
         out = _rolling_corr(df, "x", "y", window=21, out_col="corr")
         valid = out.get_column("corr").drop_nulls().to_numpy()
         valid = valid[~np.isnan(valid)]
-        assert np.all(valid >= -1.0 - 1e-9) and np.all(valid <= 1.0 + 1e-9)
+        assert np.all(valid >= -1.0 - 1e-9)
+        assert np.all(valid <= 1.0 + 1e-9)
 
 
 # ── load_proxy_panel integration ─────────────────────────────────────────────
@@ -229,7 +251,7 @@ def _write_price_parquet(path: Path, n: int, start: date, seed: int) -> None:
     df.write_parquet(path)
 
 
-@pytest.fixture()
+@pytest.fixture
 def fake_final_dir(tmp_path: Path) -> Path:
     """Synthetic final/ with SPY, AGG, PSP, VNQ, IWM, IYR parquets."""
     final = tmp_path / "final"
@@ -253,11 +275,14 @@ def fake_final_dir(tmp_path: Path) -> Path:
 
 
 class TestLoadProxyPanel:
+    """Integration tests for load_proxy_panel()."""
+
     # Adjust overlap dates to match fake data ranges
     _pe_overlap = (date(2004, 1, 2), date(2005, 12, 31))
     _re_overlap = (date(2002, 7, 1), date(2004, 6, 30))
 
     def test_returns_proxy_panel(self, fake_final_dir):
+        """load_proxy_panel should return a ProxyPanel instance."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,
@@ -266,6 +291,7 @@ class TestLoadProxyPanel:
         assert isinstance(panel, ProxyPanel)
 
     def test_daily_has_required_columns(self, fake_final_dir):
+        """Daily DataFrame should have all required feature columns."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,
@@ -275,6 +301,7 @@ class TestLoadProxyPanel:
             assert col in panel.daily.columns, f"Missing column: {col}"
 
     def test_no_nulls_after_warmup(self, fake_final_dir):
+        """No nulls should remain after the rolling-correlation warm-up."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,
@@ -285,6 +312,7 @@ class TestLoadProxyPanel:
         assert all(n == 0 for n in null_counts)
 
     def test_sorted_by_date(self, fake_final_dir):
+        """Panel dates should be sorted ascending."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,
@@ -294,6 +322,7 @@ class TestLoadProxyPanel:
         assert np.all(dates[1:] >= dates[:-1])
 
     def test_splice_metadata_present(self, fake_final_dir):
+        """pe_splice and re_splice should carry correct metadata."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,
@@ -306,6 +335,7 @@ class TestLoadProxyPanel:
         assert panel.re_splice.proxy == "IYR"
 
     def test_end_date_trims_panel(self, fake_final_dir):
+        """end_date parameter should trim the panel to that date."""
         cut = date(2003, 12, 31)
         panel = load_proxy_panel(
             fake_final_dir,
@@ -316,15 +346,18 @@ class TestLoadProxyPanel:
         assert panel.daily.get_column("date").max() <= cut
 
     def test_correlation_in_valid_range(self, fake_final_dir):
+        """Rolling SPY-AGG correlation should stay in [-1, 1]."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,
             re_overlap=self._re_overlap,
         )
         corr = panel.daily.get_column("spy_agg_corr_21d").to_numpy()
-        assert np.all(corr >= -1.0 - 1e-9) and np.all(corr <= 1.0 + 1e-9)
+        assert np.all(corr >= -1.0 - 1e-9)
+        assert np.all(corr <= 1.0 + 1e-9)
 
     def test_psp_has_pre_splice_rows(self, fake_final_dir):
+        """Panel should include pre-splice PSP rows from the IWM proxy."""
         panel = load_proxy_panel(
             fake_final_dir,
             pe_overlap=self._pe_overlap,

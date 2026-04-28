@@ -5,14 +5,14 @@ back-filling short-history ETFs with liquid proxies calibrated via Total
 Least Squares (TLS):
 
   PSP (Private Equity, inception 2006-10-30)
-    ← IWM × 1.35 pre-inception, TLS-calibrated on the 2006-10-30–2008-12-31
+    <- IWM x 1.35 pre-inception, TLS-calibrated on the 2006-10-30-2008-12-31
       overlap period.  The overlap includes the GFC onset, which provides the
       most informative variation for estimating the illiquidity premium
       (Liquidity Beta).
 
   VNQ (Real Estate, inception 2004-09-29)
-    ← IYR pre-inception (direct RE proxy; no initial scaling), TLS-calibrated
-      on the 2004-09-29–2009-12-31 overlap period.
+    <- IYR pre-inception (direct RE proxy; no initial scaling), TLS-calibrated
+      on the 2004-09-29-2009-12-31 overlap period.
 
 At each splice date a mean-reversion correction is applied to the pre-splice
 synthetic series: the correction equals the mean overlap residual at the
@@ -33,7 +33,6 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-
 # ── Default calibration constants ────────────────────────────────────────────
 
 _PE_PROXY_SCALE: float = 1.35
@@ -42,6 +41,7 @@ _RE_OVERLAP: tuple[date, date] = (date(2004, 9, 29), date(2009, 12, 31))
 _ROLLING_CORR_WINDOW: int = 21
 _MEAN_REV_HALFLIFE: int = 21   # trading days
 _MIN_OVERLAP_ROWS: int = 20
+_MIN_TLS_OBS: int = 2
 
 
 # ── Dataclasses ──────────────────────────────────────────────────────────────
@@ -59,11 +59,11 @@ class SpliceResult:
     proxy_scale : float
         Multiplicative scaling applied to proxy returns before TLS.
     tls_alpha : float
-        TLS intercept: ``E[actual] − tls_beta × E[scaled_proxy]``.
+        TLS intercept: ``E[actual] - tls_beta x E[scaled_proxy]``.
     tls_beta : float
         TLS slope — the *Liquidity Beta*.
     mean_residual : float
-        Mean overlap residual (actual − TLS-predicted); used as the
+        Mean overlap residual (actual - TLS-predicted); used as the
         mean-reversion target at the splice date.
     n_overlap : int
         Number of trading days in the TLS calibration window.
@@ -140,7 +140,7 @@ def _extend_agg_with_vbmfx(agg_lr: pl.DataFrame, final_dir: Path) -> pl.DataFram
 
 
 def tls_regression(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
-    """Total Least Squares y ≈ α + β·x via SVD.  Returns ``(α, β)``.
+    """Total Least Squares y = alpha + beta*x via SVD.  Returns ``(alpha, beta)``.
 
     Minimises the sum of squared orthogonal distances from observations to
     the fitted line, treating both *x* and *y* as error-contaminated
@@ -149,13 +149,13 @@ def tls_regression(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
 
     Falls back to OLS if the minimum-variance singular vector is degenerate.
     """
-    if x.size < 2:
+    if x.size < _MIN_TLS_OBS:
         raise ValueError("TLS requires at least 2 observations.")
     x_c = x - x.mean()
     y_c = y - y.mean()
-    A = np.column_stack([x_c, y_c])           # (n, 2)
-    _, _, Vt = np.linalg.svd(A, full_matrices=False)
-    v = Vt[-1]                                # minimum-variance direction
+    xy_mat = np.column_stack([x_c, y_c])      # (n, 2)
+    _, _, vt = np.linalg.svd(xy_mat, full_matrices=False)
+    v = vt[-1]                                # minimum-variance direction
     if np.isclose(abs(v[1]), 0.0, atol=1e-10):
         # Degenerate: proxy and target nearly orthogonal → fall back to OLS
         cov = np.cov(x_c, y_c, ddof=1)
@@ -192,12 +192,12 @@ def _splice(
 
     Algorithm
     ---------
-    1. Scale proxy returns by *proxy_scale* (e.g. × 1.35 for IWM).
+    1. Scale proxy returns by *proxy_scale* (e.g. x 1.35 for IWM).
     2. Run TLS on the overlap window ``[overlap_start, overlap_end]`` to
-       obtain intercept α, Liquidity Beta β.
+       obtain intercept alpha, Liquidity Beta beta.
     3. Compute mean overlap residual (mean-reversion bias target).
     4. For every pre-splice proxy row:
-           synthetic = α + β × (proxy × proxy_scale)
+           synthetic = alpha + beta x (proxy x proxy_scale)
                        + mean_rev_correction(t)
        where ``mean_rev_correction`` decays exponentially to zero going
        backward from the splice date.
@@ -216,9 +216,12 @@ def _splice(
         .drop_nulls()
     )
     if overlap.height < _MIN_OVERLAP_ROWS:
-        raise ValueError(
-            f"TLS overlap {overlap_start}–{overlap_end} produced only "
+        msg = (
+            f"TLS overlap {overlap_start}-{overlap_end} produced only "
             f"{overlap.height} rows (need ≥ {_MIN_OVERLAP_ROWS})."
+        )
+        raise ValueError(
+            msg
         )
 
     x_ov = overlap.get_column(proxy_col).to_numpy()
@@ -299,7 +302,7 @@ def load_proxy_panel(
     * splices IWM → PSP and IYR → VNQ using TLS-calibrated Liquidity Betas,
     * inner-joins all four series on common trading days,
     * appends a 21-day rolling SPY-AGG Pearson correlation column,
-    * drops warm-up rows (first ``rolling_corr_window − 1`` dates).
+    * drops warm-up rows (first ``rolling_corr_window - 1`` dates).
 
     Parameters
     ----------
@@ -335,7 +338,7 @@ def load_proxy_panel(
     iwm_lr = _daily_log_returns(final_dir / "IWM.parquet", "iwm_log_ret")
     iyr_lr = _daily_log_returns(final_dir / "IYR.parquet", "iyr_log_ret")
 
-    # ── Splice PE: IWM × 1.35 → PSP ──────────────────────────────────────
+    # ── Splice PE: IWM x 1.35 -> PSP ─────────────────────────────────────
     psp_spliced, pe_splice = _splice(
         proxy_lr=iwm_lr,
         actual_lr=psp_lr,
@@ -373,7 +376,9 @@ def load_proxy_panel(
         panel = panel.filter(pl.col("date") <= end_date)
 
     # ── 21-day rolling SPY-AGG correlation ───────────────────────────────
-    panel = _rolling_corr(panel, "spy_log_ret", "agg_log_ret", rolling_corr_window, "spy_agg_corr_21d")
+    panel = _rolling_corr(
+        panel, "spy_log_ret", "agg_log_ret", rolling_corr_window, "spy_agg_corr_21d"
+    )
     # pandas rolling returns float NaN for warm-up rows; convert NaN → null then drop
     panel = (
         panel

@@ -2,10 +2,10 @@
 
 Canonical regime labels
 -----------------------
-  0 = Growth              – low volatility; stocks and bonds move independently
-  1 = Deflationary Crisis – high volatility, negative SPY-AGG correlation
+  0 = Growth              - low volatility; stocks and bonds move independently
+  1 = Deflationary Crisis - high volatility, negative SPY-AGG correlation
                             (flight-to-quality; e.g. 2008 GFC)
-  2 = Inflationary Crisis – high volatility, positive SPY-AGG correlation
+  2 = Inflationary Crisis - high volatility, positive SPY-AGG correlation
                             (both assets sell off together; e.g. 2022)
 
 Daily features fed to the HMM
@@ -21,7 +21,7 @@ Transition-matrix regularisation
 The daily HMM's transition matrix is initialised with the Dirichlet mean
 (P_stay ≈ 0.83, P_switch ≈ 0.08 each) to encourage persistent states.
 After fitting, the empirical quarterly Markov matrix is updated via a MAP
-estimate with a Dirichlet prior (α_diag=10, α_off=1), matching the observed
+estimate with a Dirichlet prior (alpha_diag=10, alpha_off=1), matching the observed
 multi-quarter duration of economic regimes.
 
 State labelling
@@ -40,7 +40,6 @@ if TYPE_CHECKING:
     from hmmlearn import hmm as hmmlearn_hmm
 
 import numpy as np
-import polars as pl
 from sklearn.covariance import LedoitWolf
 
 from src.approaches.monte_carlo._proxy_data import load_proxy_panel
@@ -67,7 +66,7 @@ _HMM_RESTARTS = 5
 _CRISIS_FALLBACK_SCALE = 2.0
 
 # Per-regime Student-t degrees of freedom (literature-calibrated; not fitted).
-# ν > 2 is required for finite variance; smaller ν ↔ heavier tails.
+# nu > 2 is required for finite variance; smaller nu <-> heavier tails.
 _NU_GROWTH = 8        # Growth: near-Gaussian
 _NU_DEFLATIONARY = 3  # Deflationary Crisis: very heavy tails (GFC-style)
 _NU_INFLATIONARY = 4  # Inflationary Crisis: heavy tails (1970s/2022-style)
@@ -150,8 +149,8 @@ def _relabel_three_states(
 ) -> tuple[np.ndarray, dict[int, int]]:
     """Map raw HMM state labels to canonical Growth / Deflationary / Inflationary.
 
-    Step 1 – identify Growth as the state with minimum quarterly portfolio variance.
-    Step 2 – among the two crisis states, assign Deflationary to the state with
+    Step 1 - identify Growth as the state with minimum quarterly portfolio variance.
+    Step 2 - among the two crisis states, assign Deflationary to the state with
              more negative mean daily SPY-AGG correlation and Inflationary to the
              state with more positive mean daily SPY-AGG correlation.
 
@@ -221,8 +220,8 @@ def _fit_hmm_best_of_n(
 
     The transition matrix is initialised with the Dirichlet mean so that EM
     starts from a state-persistent configuration:
-      P(stay)   = α_diag / (α_diag + 2·α_off) ≈ 0.83
-      P(switch) = α_off  / (α_diag + 2·α_off) ≈ 0.08
+      P(stay)   = alpha_diag / (alpha_diag + 2*alpha_off) ~ 0.83
+      P(switch) = alpha_off  / (alpha_diag + 2*alpha_off) ~ 0.08
     """
     import logging  # noqa: PLC0415
 
@@ -295,6 +294,16 @@ def _fit_per_regime_params(
     means_sim: list[np.ndarray] = []
     state_counts: list[int] = []
 
+    # Compute a recent EWMA covariance to capture the severity of the crisis *being lived*.
+    # A lambda of 0.8 on quarterly data gives a half-life of ~3 quarters.
+    t_obs, _ = returns.shape
+    recent_ewma_cov = np.cov(returns.T, ddof=1)
+    for i in range(t_obs):
+        x = returns[i] - global_mean
+        recent_ewma_cov = 0.8 * recent_ewma_cov + 0.2 * np.outer(x, x)
+
+    trace_ewma = np.trace(recent_ewma_cov)
+
     for canon_idx in range(_N_REGIMES):
         mask = canonical_seq == canon_idx
         n_state = int(mask.sum())
@@ -311,6 +320,12 @@ def _fit_per_regime_params(
             state_mean = global_mean
             scale = _CRISIS_FALLBACK_SCALE if canon_idx > 0 else 1.0
             cov = lw_global.covariance_ * scale
+
+        # Fix for clustering: If we are in a rare/unprecedented crisis, the historical
+        # analogues (or the sparse fallback) might severely underestimate the lived severity.
+        # We ensure the crisis covariance is at least as severe as the recent EWMA covariance.
+        if canon_idx > 0 and trace_ewma > np.trace(cov):
+            cov = recent_ewma_cov.copy()
 
         chols.append(_ensure_psd_cholesky(cov))
         means_sim.append(expected_quarterly_returns + (state_mean - global_mean))
@@ -363,7 +378,9 @@ class HMMRegimeMCModel(BaseRiskModel):
         daily_frame = proxy.daily
 
         # Feature matrix: 5 columns (4 log-return series + rolling SPY-AGG corr)
-        feature_cols = ["spy_log_ret", "agg_log_ret", "psp_log_ret", "vnq_log_ret", "spy_agg_corr_21d"]
+        feature_cols = [
+            "spy_log_ret", "agg_log_ret", "psp_log_ret", "vnq_log_ret", "spy_agg_corr_21d",
+        ]
         daily_arr = daily_frame.select(feature_cols).to_numpy().astype(np.float64)
         daily_corr = daily_frame.get_column("spy_agg_corr_21d").to_numpy()
 
@@ -403,7 +420,9 @@ class HMMRegimeMCModel(BaseRiskModel):
         )
 
         # ── Quarterly Markov transition matrix (Dirichlet MAP) ────────────────
-        t = _dirichlet_transition(canonical_seq, _N_REGIMES, _DIRICHLET_ALPHA_DIAG, _DIRICHLET_ALPHA_OFF)
+        t = _dirichlet_transition(
+            canonical_seq, _N_REGIMES, _DIRICHLET_ALPHA_DIAG, _DIRICHLET_ALPHA_OFF
+        )
 
         # ── Terminal state posterior → one-step-ahead starting distribution ────
         # predict_proba on the last _TERMINAL_WINDOW trading days gives the
@@ -472,13 +491,13 @@ class HMMRegimeMCModel(BaseRiskModel):
             "key_assumption": (
                 f"3-state Gaussian HMM (Growth / Deflationary Crisis / Inflationary Crisis) "
                 f"fitted on daily SPY, AGG, PSP, VNQ log returns + 21-day SPY-AGG rolling "
-                f"correlation; PSP extended pre-2006 via IWM×1.35 (TLS Liquidity Beta "
-                f"β={proxy.pe_splice.tls_beta:.3f}), VNQ extended pre-2004 via IYR "
-                f"(β={proxy.re_splice.tls_beta:.3f}); quarterly regime assigned by plurality "
+                f"correlation; PSP extended pre-2006 via IWM x 1.35 (TLS Liquidity Beta "
+                f"beta={proxy.pe_splice.tls_beta:.3f}), VNQ extended pre-2004 via IYR "
+                f"(beta={proxy.re_splice.tls_beta:.3f}); quarterly regime assigned by plurality "
                 f"daily state; Growth = min quarterly portfolio variance; Deflationary = "
                 f"high vol + negative SPY-AGG correlation; Inflationary = high vol + positive "
                 f"SPY-AGG correlation; quarterly transition matrix regularised with Dirichlet "
-                f"prior (α_diag={_DIRICHLET_ALPHA_DIAG}, α_off={_DIRICHLET_ALPHA_OFF}); "
+                f"prior (alpha_diag={_DIRICHLET_ALPHA_DIAG}, alpha_off={_DIRICHLET_ALPHA_OFF}); "
                 f"Growth: Ledoit-Wolf cov + Student-t (df={_NU_GROWTH}); "
                 f"Deflationary: raw sample cov + Student-t (df={_NU_DEFLATIONARY}); "
                 f"Inflationary: raw sample cov + Student-t (df={_NU_INFLATIONARY}); "
@@ -515,7 +534,7 @@ class HMMRegimeMCModel(BaseRiskModel):
                 regimes[:, q] = np.argmax(u[:, q - 1 : q] <= cumprobs, axis=1).astype(np.intp)
 
         # Draw returns per regime via multivariate Student-t:
-        #   z ~ N(0,I),  v ~ χ²(ν)  →  t = z · sqrt(ν/v) ~ t_ν(0,I)
+        #   z ~ N(0,I),  v ~ chi2(nu)  ->  t = z * sqrt(nu/v) ~ t_nu(0,I)
         scenarios = np.empty((n_scenarios, horizon_quarters, n_assets), dtype=np.float64)
         for regime_idx in range(n_regimes):
             mask = regimes == regime_idx
@@ -526,19 +545,20 @@ class HMMRegimeMCModel(BaseRiskModel):
                 chi2_mix = rng.chisquare(nu, size=(n_draws,))
                 t_draws = z * np.sqrt(nu / chi2_mix[:, np.newaxis])
                 # Degrees-of-freedom correction (Task 3):
-                #   Var(t_draws) = ν/(ν−2) · I  →  Var(L @ t_draws) = ν/(ν−2) · Σ.
-                #   adj = sqrt((ν−2)/ν) rescales L so the realised covariance equals Σ.
+                #   Var(t_draws) = nu/(nu-2) * I  ->  Var(L @ t_draws) = nu/(nu-2) * S.
+                #   adj = sqrt((nu-2)/nu) rescales L so realised covariance equals S.
                 #
-                # Applied to Growth only (regime 0, ν=8, 59 obs — well-estimated Σ).
+                # Applied to Growth only (regime 0, nu=8, 59 obs -- well-estimated S).
                 # For Crisis regimes the correction is intentionally withheld:
-                #   • Deflationary (ν=3): t_95 × adj = 2.35 × 0.577 = 1.36 < 1.645 (Gaussian)
-                #   • Inflationary  (ν=4): t_95 × adj = 2.13 × 0.707 = 1.51 < 1.645 (Gaussian)
+                #   * Deflationary (nu=3): t_95 x adj = 2.35 x 0.577 = 1.36 < 1.645 (Gaussian)
+                #   * Inflationary (nu=4): t_95 x adj = 2.13 x 0.707 = 1.51 < 1.645 (Gaussian)
                 # Retaining the scale-matrix parameterisation for crisis regimes keeps
-                # the ν/(ν−2) inflation (3× for Deflationary, 2× for Inflationary)
-                # and ensures the 95th-percentile tail is heavier than Gaussian —
+                # the nu/(nu-2) inflation (3x for Deflationary, 2x for Inflationary)
+                # and ensures the 95th-percentile tail is heavier than Gaussian --
                 # the property that makes the Student-t meaningful for tail-risk.
                 adj_factor = np.sqrt((nu - 2.0) / nu) if regime_idx == 0 else 1.0
-                scenarios[mask] = t_draws @ (self.chols_[regime_idx] * adj_factor).T + self.means_[regime_idx]
+                chol_scaled = self.chols_[regime_idx] * adj_factor
+                scenarios[mask] = t_draws @ chol_scaled.T + self.means_[regime_idx]
 
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
