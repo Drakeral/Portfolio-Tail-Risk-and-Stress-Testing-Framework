@@ -26,7 +26,7 @@ class GaussianCopulaMCModel(BaseRiskModel):
     """
 
     model_name = "copula_gaussian"
-    family = "parametric"
+    family = "hybrid"
 
     def __init__(self) -> None:
         self.mu_: np.ndarray | None = None
@@ -89,6 +89,6 @@ class GaussianCopulaMCModel(BaseRiskModel):
 register_model(
     "copula_gaussian",
     GaussianCopulaMCModel,
-    family="parametric",
+    family="hybrid",
     method="copula_gaussian",
 )

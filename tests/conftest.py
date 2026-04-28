@@ -11,15 +11,15 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 # Import all model modules to trigger register_model() side-effects.
+import src.approaches.hybrid.copula_clayton  # noqa: E402
+import src.approaches.hybrid.copula_gaussian  # noqa: E402
+import src.approaches.hybrid.copula_t  # noqa: E402
 import src.approaches.hybrid.ewma_filtered_bootstrap  # noqa: E402
 import src.approaches.hybrid.gaussian_copula  # noqa: E402
-import src.approaches.monte_carlo.block_bootstrap  # noqa: E402
-import src.approaches.monte_carlo.copula_clayton  # noqa: E402
-import src.approaches.monte_carlo.copula_gaussian  # noqa: E402
-import src.approaches.monte_carlo.copula_t  # noqa: E402
-import src.approaches.monte_carlo.gaussian  # noqa: E402
 import src.approaches.monte_carlo.hmm_regime  # noqa: E402
-import src.approaches.monte_carlo.student_t  # noqa: E402
+import src.approaches.non_parametric.block_bootstrap  # noqa: E402
 import src.approaches.non_parametric.historical_bootstrap  # noqa: E402
 import src.approaches.parametric.garch  # noqa: E402
-import src.approaches.parametric.gjr_garch  # noqa: E402, F401
+import src.approaches.parametric.gaussian  # noqa: E402
+import src.approaches.parametric.gjr_garch  # noqa: E402
+import src.approaches.parametric.student_t  # noqa: E402, F401

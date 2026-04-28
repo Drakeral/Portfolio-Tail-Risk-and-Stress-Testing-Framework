@@ -11,6 +11,7 @@ import polars as pl
 from clean import clean_ticker
 from config import DEFAULT_CONFIG, PipelineConfig
 from download import download_raw_ticker
+from fetch_proxies import fetch_proxy_tickers
 from finalize import materialize_final_datasets
 from io_utils import ensure_directories, setup_logging, write_parquet_atomic
 from report import write_validation_report
@@ -141,16 +142,21 @@ def main() -> int:
     smooth_module.materialize_cambridge_unsmoothing(config, logger)
     smooth_module.materialize_ncreif_unsmoothing(config, logger)
 
+    # Download liquid proxy ETFs (PSP, VNQ) for future HMM feature use
+    fetch_proxy_tickers(config.final_dir, logger=logger)
+
     logger.info(
         (
             "Pipeline complete. Wrote %s, %s, %s, final datasets under %s, "
-            "and unsmoothed private assets (Cambridge PE + NCREIF) under %s."
+            "unsmoothed private assets (Cambridge PE + NCREIF) under %s, "
+            "and proxy ETFs (PSP, VNQ) under %s."
         ),
         config.issues_path,
         config.validation_summary_path,
         config.validation_report_path,
         config.final_dir,
         config.smooth_dir,
+        config.final_dir,
         extra={"stage": "orchestrate", "ticker": "ALL"},
     )
     return 0

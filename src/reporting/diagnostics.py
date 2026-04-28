@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import dataclasses
+import functools
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from scipy import stats
+from tqdm import tqdm
 
 from src.core.expected_returns import convert_expected_returns_to_quarterly
 from src.core.registry import get_model
@@ -188,6 +191,92 @@ def missing_diagnostics(
     }
 
 
+def _backtest_one_model(
+    model_name: str,
+    model_index: int,
+    data: DataBundle,
+    config: AppConfig,
+    min_calibration: int,
+    backtest_horizon: int,
+    returns: np.ndarray,
+    weights: np.ndarray,
+    expected_returns: np.ndarray,
+    confidence_grid: Sequence[float],
+) -> tuple[str, dict[str, dict[str, Any]]]:
+    """Run rolling backtests for a single model across all time windows."""
+    hits_by_confidence: dict[str, list[bool]] = {
+        _confidence_key(confidence): [] for confidence in confidence_grid
+    }
+    residuals_by_confidence: dict[str, list[float]] = {
+        _confidence_key(confidence): [] for confidence in confidence_grid
+    }
+    predicted_vars_by_confidence: dict[str, list[float]] = {
+        _confidence_key(confidence): [] for confidence in confidence_grid
+    }
+    actual_losses_series: list[float] = []
+    model_failed_reason: str | None = None
+
+    for start in range(min_calibration, returns.shape[0] - backtest_horizon + 1):
+        try:
+            model = get_model(model_name)
+            data_slice = dataclasses.replace(
+                data,
+                dates=data.dates[:start],
+                returns=data.returns[:start],
+                frame=data.frame.slice(0, start),
+            )
+            model.fit(returns[:start], expected_returns, config, _data=data_slice)
+            rng = np.random.default_rng(config.simulation.seed + model_index * 1_000_003 + start)
+            paths = model.simulate(
+                config.simulation.n_scenarios,
+                backtest_horizon,
+                rng,
+            )
+            simulated_losses, _, _ = compute_path_losses(
+                paths,
+                weights,
+                config.portfolio.initial_value,
+            )
+        except (RuntimeError, ValueError, np.linalg.LinAlgError) as exc:
+            model_failed_reason = f"Backtest failed: {exc}"
+            continue
+
+        actual_loss = _realized_horizon_loss(
+            returns[start : start + backtest_horizon],
+            weights,
+            config.portfolio.initial_value,
+        )
+        actual_losses_series.append(actual_loss)
+        for confidence in confidence_grid:
+            key = _confidence_key(confidence)
+            tail = compute_var_cvar(simulated_losses, confidence)
+            hit = actual_loss > tail.var
+            hits_by_confidence[key].append(bool(hit))
+            predicted_vars_by_confidence[key].append(float(tail.var))
+            if hit:
+                residuals_by_confidence[key].append(float(actual_loss - tail.cvar))
+
+    if not actual_losses_series:
+        reason = model_failed_reason or "No backtest windows completed."
+        return model_name, missing_diagnostics(confidence_grid, reason)
+
+    al = np.array(actual_losses_series, dtype=np.float64)
+    model_diag = {
+        _confidence_key(confidence): summarize_backtest_series(
+            np.array(hits_by_confidence[_confidence_key(confidence)], dtype=bool),
+            np.array(residuals_by_confidence[_confidence_key(confidence)], dtype=np.float64),
+            expected_probability=1.0 - confidence,
+            actual_losses=al,
+            predicted_vars=np.array(
+                predicted_vars_by_confidence[_confidence_key(confidence)], dtype=np.float64
+            ),
+            confidence=confidence,
+        )
+        for confidence in confidence_grid
+    }
+    return model_name, model_diag
+
+
 def run_rolling_backtests(
     model_names: Sequence[str],
     data: DataBundle,
@@ -214,79 +303,33 @@ def run_rolling_backtests(
         reason = "Insufficient return history for rolling backtest."
         return {name: missing_diagnostics(confidence_grid, reason) for name in model_names}
 
+    worker_fn = functools.partial(
+        _backtest_one_model,
+        data=data,
+        config=config,
+        min_calibration=min_calibration,
+        backtest_horizon=backtest_horizon,
+        returns=returns,
+        weights=weights,
+        expected_returns=expected_returns,
+        confidence_grid=confidence_grid,
+    )
+
     diagnostics: dict[str, dict[str, dict[str, Any]]] = {}
-    for model_index, model_name in enumerate(model_names):
-        hits_by_confidence: dict[str, list[bool]] = {
-            _confidence_key(confidence): [] for confidence in confidence_grid
+    print(f"Generating rolling backtests for {len(model_names)} models...")
+    with concurrent.futures.ProcessPoolExecutor() as executor:
+        futures = {
+            executor.submit(worker_fn, model_name, idx): model_name
+            for idx, model_name in enumerate(model_names)
         }
-        residuals_by_confidence: dict[str, list[float]] = {
-            _confidence_key(confidence): [] for confidence in confidence_grid
-        }
-        predicted_vars_by_confidence: dict[str, list[float]] = {
-            _confidence_key(confidence): [] for confidence in confidence_grid
-        }
-        actual_losses_series: list[float] = []
-        model_failed_reason: str | None = None
 
-        for start in range(min_calibration, returns.shape[0] - backtest_horizon + 1):
-            try:
-                model = get_model(model_name)
-                data_slice = dataclasses.replace(
-                    data,
-                    dates=data.dates[:start],
-                    returns=data.returns[:start],
-                    frame=data.frame.slice(0, start),
-                )
-                model.fit(returns[:start], expected_returns, config, _data=data_slice)
-                rng = np.random.default_rng(
-                    config.simulation.seed + model_index * 1_000_003 + start
-                )
-                paths = model.simulate(
-                    config.simulation.n_scenarios,
-                    backtest_horizon,
-                    rng,
-                )
-                simulated_losses, _, _ = compute_path_losses(
-                    paths,
-                    weights,
-                    config.portfolio.initial_value,
-                )
-            except (RuntimeError, ValueError, np.linalg.LinAlgError) as exc:
-                model_failed_reason = f"Backtest failed: {exc}"
-                continue  # skip this window; accumulate data from windows that succeed
+        for future in tqdm(
+            concurrent.futures.as_completed(futures),
+            total=len(futures),
+            desc="Backtesting",
+            unit="model",
+        ):
+            model_name, model_diag = future.result()
+            diagnostics[model_name] = model_diag
 
-            actual_loss = _realized_horizon_loss(
-                returns[start : start + backtest_horizon],
-                weights,
-                config.portfolio.initial_value,
-            )
-            actual_losses_series.append(actual_loss)
-            for confidence in confidence_grid:
-                key = _confidence_key(confidence)
-                tail = compute_var_cvar(simulated_losses, confidence)
-                hit = actual_loss > tail.var
-                hits_by_confidence[key].append(bool(hit))
-                predicted_vars_by_confidence[key].append(float(tail.var))
-                if hit:
-                    residuals_by_confidence[key].append(float(actual_loss - tail.cvar))
-
-        if not actual_losses_series:
-            reason = model_failed_reason or "No backtest windows completed."
-            diagnostics[model_name] = missing_diagnostics(confidence_grid, reason)
-            continue
-
-        al = np.array(actual_losses_series, dtype=np.float64)
-        diagnostics[model_name] = {
-            _confidence_key(confidence): summarize_backtest_series(
-                np.array(hits_by_confidence[_confidence_key(confidence)], dtype=bool),
-                np.array(residuals_by_confidence[_confidence_key(confidence)], dtype=np.float64),
-                expected_probability=1.0 - confidence,
-                actual_losses=al,
-                predicted_vars=np.array(
-                    predicted_vars_by_confidence[_confidence_key(confidence)], dtype=np.float64
-                ),
-                confidence=confidence,
-            )
-            for confidence in confidence_grid
-        }
     return diagnostics

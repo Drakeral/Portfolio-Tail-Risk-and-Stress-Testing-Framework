@@ -211,13 +211,13 @@ HTML_TEMPLATE = r"""<!doctype html>
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    .table-scroll table { min-width: 640px; }
+    .table-scroll table { min-width: 800px; }
     th, td {
       padding: 8px 9px;
       border-bottom: 1px solid var(--line);
       text-align: left;
       vertical-align: top;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
     th {
       color: var(--muted);
@@ -687,22 +687,23 @@ HTML_TEMPLATE = r"""<!doctype html>
       const rows = leaderboard();
       document.getElementById("recommendation").textContent =
         manifest.recommendations_by_confidence[state.confidence]?.text || "No recommendation.";
+      const nw = 'style="white-space:nowrap;"';
       document.getElementById("decision-matrix").innerHTML = `
-        <table>
+        <table style="table-layout:auto;min-width:1100px;">
           <thead>
             <tr>
-              <th style="width: 44px;">Rank</th>
-              <th>Model</th>
-              <th style="width: 96px;">Family</th>
-              <th style="width: 88px;">Status</th>
-              <th style="width: 88px;">VaR</th>
-              <th style="width: 88px;">CVaR</th>
-              <th style="width: 148px;">Violations / Expected</th>
-              <th style="width: 96px;">Calib. Gap</th>
-              <th style="width: 88px;">Kupiec p</th>
-              <th style="width: 110px;">Indep. p</th>
-              <th style="width: 110px;">Tail-Loss p</th>
-              <th style="width: 88px;">Pinball</th>
+              <th style="width:44px;">Rank</th>
+              <th style="min-width:160px;">Model</th>
+              <th style="min-width:130px;">Family</th>
+              <th style="width:88px;">Status</th>
+              <th style="width:76px;">VaR</th>
+              <th style="width:76px;">CVaR</th>
+              <th style="width:148px;">Violations / Expected</th>
+              <th style="width:92px;">Calib. Gap</th>
+              <th style="width:82px;">Kupiec p</th>
+              <th style="width:108px;">Indep. p</th>
+              <th style="width:108px;">Tail-Loss p</th>
+              <th style="width:82px;">Pinball</th>
             </tr>
           </thead>
           <tbody>
@@ -715,18 +716,18 @@ HTML_TEMPLATE = r"""<!doctype html>
               const naWithCount = exc != null ? `n/a (${exc} exc.)` : "n/a";
               return `
               <tr>
-                <td>${row.rank ?? ""}</td>
+                <td ${nw}>${row.rank ?? ""}</td>
                 <td>${esc(row.model_id)}</td>
-                <td>${esc(row.family)}</td>
+                <td ${nw}>${esc(row.family)}</td>
                 <td><span class="pill ${statusClass[row.status]}">${esc(row.status)}</span></td>
-                <td>${pct(row.var)}</td>
-                <td>${pct(row.cvar)}</td>
-                <td>${vr != null && evr != null ? pct(vr) + " / " + pct(evr) : "n/a"}</td>
-                <td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td>
-                <td>${pval(row.coverage_p_value)}</td>
-                <td>${row.independence_p_value != null ? pval(row.independence_p_value) : naWithCount}</td>
-                <td>${row.tail_loss_p_value != null ? pval(row.tail_loss_p_value) : naWithCount}</td>
-                <td>${mql != null ? Number(mql).toFixed(4) : "n/a"}</td>
+                <td ${nw}>${pct(row.var)}</td>
+                <td ${nw}>${pct(row.cvar)}</td>
+                <td ${nw}>${vr != null && evr != null ? pct(vr) + " / " + pct(evr) : "n/a"}</td>
+                <td ${nw}>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td>
+                <td ${nw}>${pval(row.coverage_p_value)}</td>
+                <td ${nw}>${row.independence_p_value != null ? pval(row.independence_p_value) : naWithCount}</td>
+                <td ${nw}>${row.tail_loss_p_value != null ? pval(row.tail_loss_p_value) : naWithCount}</td>
+                <td ${nw}>${mql != null ? Number(mql).toFixed(4) : "n/a"}</td>
               </tr>
             `}).join("")}
           </tbody>
