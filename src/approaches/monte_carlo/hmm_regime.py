@@ -503,7 +503,11 @@ class HMMRegimeMCModel(BaseRiskModel):
                 z = rng.standard_normal((n_draws, n_assets))
                 chi2_mix = rng.chisquare(nu, size=(n_draws,))
                 t_draws = z * np.sqrt(nu / chi2_mix[:, np.newaxis])
-                scenarios[mask] = t_draws @ self.chols_[regime_idx].T + self.means_[regime_idx]
+                # Var(t_draws) = ν/(ν−2) · I, so the realised covariance of
+                # t_draws @ L.T would be ν/(ν−2) · Σ.  The correction factor
+                # adj = sqrt((ν−2)/ν) rescales L so the final covariance is Σ.
+                adj_factor = np.sqrt((nu - 2.0) / nu)
+                scenarios[mask] = t_draws @ (self.chols_[regime_idx] * adj_factor).T + self.means_[regime_idx]
 
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
