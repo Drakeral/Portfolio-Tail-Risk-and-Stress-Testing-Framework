@@ -42,7 +42,7 @@ class ClaytonCopulaMCModel(BaseRiskModel):
     """
 
     model_name = "copula_clayton"
-    family = "parametric"
+    family = "hybrid"
 
     def __init__(self) -> None:
         self.mu_: np.ndarray | None = None
@@ -102,6 +102,6 @@ class ClaytonCopulaMCModel(BaseRiskModel):
 register_model(
     "copula_clayton",
     ClaytonCopulaMCModel,
-    family="parametric",
+    family="hybrid",
     method="copula_clayton",
 )

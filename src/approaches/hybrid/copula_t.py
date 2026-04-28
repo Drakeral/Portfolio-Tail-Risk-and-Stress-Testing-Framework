@@ -38,7 +38,7 @@ class TCopulaMCModel(BaseRiskModel):
     """
 
     model_name = "copula_t"
-    family = "parametric"
+    family = "hybrid"
 
     def __init__(self) -> None:
         self.mu_: np.ndarray | None = None
@@ -107,4 +107,4 @@ class TCopulaMCModel(BaseRiskModel):
         return np.maximum(scenarios, -0.999999).astype(np.float64, copy=False)
 
 
-register_model("copula_t", TCopulaMCModel, family="parametric", method="copula_t")
+register_model("copula_t", TCopulaMCModel, family="hybrid", method="copula_t")
