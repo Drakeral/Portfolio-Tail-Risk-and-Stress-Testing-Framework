@@ -1,2 +1,0 @@
-model_name,family,confidence,horizon_quarters,n_scenarios,n_tail,VaR_95,CVaR_95,tail_cutoff_var_95,terminal_loss_cvar_95,mean_loss,median_loss,min_loss,max_loss,p05_loss,p95_loss,seed,empirical_quantile_95
-parametric_multivariate_normal,parametric,0.95,12,10000,501,0.21379956926739363,0.2844746475289317,0.21379956926739363,0.2844746475289317,-0.21452764853757553,-0.1802491859289791,-1.6972117200421963,0.520635481552594,-0.7457326411182698,0.21381341945507204,12345,0.21381341945507204
