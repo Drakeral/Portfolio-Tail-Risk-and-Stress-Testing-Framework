@@ -68,7 +68,7 @@
       "rebalance_frequency": "quarterly"
     },
     "project": {
-      "data_dir": "data/final",
+      "data_dir": "data/bbg_final",
       "name": "quarterly_rebalanced_cvar",
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
@@ -98,21 +98,21 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-29T00:25:28+00:00",
+  "created_timestamp": "2026-04-29T01:11:33+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG.parquet",
-    "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
-    "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY.parquet"
+    "AGG": "data/bbg_final/AGG.parquet",
+    "PRIVATE_EQUITY": "data/bbg_final/Cambridge_Associates_unsmoothed.parquet",
+    "REAL_ESTATE": "data/bbg_final/NCREIF_unsmoothed.parquet",
+    "SPY": "data/bbg_final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.12726235003470976,
+  "empirical_quantile_95": 0.13045788209473225,
   "family": "hybrid",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
     "confidence": 0.95,
     "copula": "t",
     "expected_return_frequency": "annual",
-    "fitted_df": 12.234355419658007,
+    "fitted_df": 11.648250819143323,
     "horizon_quarters": 12,
     "key_assumption": "t-copula with LW correlation and MLE df; Normal marginals.",
     "marginals": "normal(assignment_mu, historical_sigma)",
@@ -164,8 +164,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.1272547665580297,
-  "terminal_loss_cvar_95": 0.19315871280013652,
+  "tail_cutoff_var_95": 0.13044697956823403,
+  "terminal_loss_cvar_95": 0.19916450017992338,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

@@ -68,7 +68,7 @@
       "rebalance_frequency": "quarterly"
     },
     "project": {
-      "data_dir": "data/final",
+      "data_dir": "data/bbg_final",
       "name": "quarterly_rebalanced_cvar",
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
@@ -98,14 +98,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-29T00:25:33+00:00",
+  "created_timestamp": "2026-04-29T01:11:38+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG.parquet",
-    "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
-    "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY.parquet"
+    "AGG": "data/bbg_final/AGG.parquet",
+    "PRIVATE_EQUITY": "data/bbg_final/Cambridge_Associates_unsmoothed.parquet",
+    "REAL_ESTATE": "data/bbg_final/NCREIF_unsmoothed.parquet",
+    "SPY": "data/bbg_final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.25462827182691256,
+  "empirical_quantile_95": 0.2537250644865859,
   "family": "parametric",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -117,15 +117,15 @@
     "horizon_quarters": 12,
     "key_assumption": "GJR-GARCH(1,1)-style volatility where negative shocks increase future variance more than positive shocks.",
     "last_variance": [
-      0.0076801050634077005,
-      0.0013161052590498668,
+      0.007678374753156039,
+      0.0014439625275558328,
       0.028303437608120163,
       0.01846050818719666
     ],
     "n_scenarios": 10000,
     "omega": [
-      0.00014033169730119923,
-      1.0028012999051325e-05,
+      0.00014031207387383817,
+      1.288382862070085e-05,
       0.0003090832264130589,
       0.00019233828929474833
     ],
@@ -176,8 +176,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.25461846475642547,
-  "terminal_loss_cvar_95": 0.35528148175945123,
+  "tail_cutoff_var_95": 0.25370162387755935,
+  "terminal_loss_cvar_95": 0.3541951569069158,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

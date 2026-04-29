@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-ewma_filtered_historical_bootstrap,hybrid,SPY,US Equities,0.4,0.06,0.12151033775167022,0.2452725714463352
-ewma_filtered_historical_bootstrap,hybrid,AGG,US Bonds,0.2,0.045,-0.02035970774903721,-0.041096732721686416
-ewma_filtered_historical_bootstrap,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.2965651045849174,0.5986263156592551
-ewma_filtered_historical_bootstrap,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.09769366661512828,0.19719784561609566
+ewma_filtered_historical_bootstrap,hybrid,SPY,US Equities,0.4,0.06,0.12157909112142377,0.24308736112673301
+ewma_filtered_historical_bootstrap,hybrid,AGG,US Bonds,0.2,0.045,-0.013774106521756972,-0.02754018947968933
+ewma_filtered_historical_bootstrap,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.2957410172911289,0.5913097622882949
+ewma_filtered_historical_bootstrap,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.09659966820037308,0.1931430660646617

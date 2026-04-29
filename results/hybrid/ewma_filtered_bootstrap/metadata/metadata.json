@@ -68,7 +68,7 @@
       "rebalance_frequency": "quarterly"
     },
     "project": {
-      "data_dir": "data/final",
+      "data_dir": "data/bbg_final",
       "name": "quarterly_rebalanced_cvar",
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
@@ -98,14 +98,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-29T00:25:28+00:00",
+  "created_timestamp": "2026-04-29T01:11:34+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG.parquet",
-    "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
-    "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY.parquet"
+    "AGG": "data/bbg_final/AGG.parquet",
+    "PRIVATE_EQUITY": "data/bbg_final/Cambridge_Associates_unsmoothed.parquet",
+    "REAL_ESTATE": "data/bbg_final/NCREIF_unsmoothed.parquet",
+    "SPY": "data/bbg_final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.3841668999295396,
+  "empirical_quantile_95": 0.38930021989433927,
   "family": "hybrid",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -115,8 +115,8 @@
     "key_assumption": "Whole-vector standardized residual bootstrap with latest EWMA vol rescaling.",
     "lambda_vol": 0.9,
     "latest_sigma": [
-      0.08641820870517651,
-      0.03217760851571958,
+      0.08641365586118457,
+      0.03327558344880557,
       0.17149665904110828,
       0.12796819709147936
     ],
@@ -170,8 +170,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.38415943587556534,
-  "terminal_loss_cvar_95": 0.49540940120267896,
+  "tail_cutoff_var_95": 0.38928528229379644,
+  "terminal_loss_cvar_95": 0.5001456700911686,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

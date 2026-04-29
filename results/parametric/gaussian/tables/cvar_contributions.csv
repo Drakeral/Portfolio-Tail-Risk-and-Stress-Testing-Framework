@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-gaussian,parametric,SPY,US Equities,0.4,0.06,0.10961368909559263,0.48790772335266513
-gaussian,parametric,AGG,US Bonds,0.2,0.045,-0.01780372723515475,-0.0792471824839391
-gaussian,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.10174173825165234,0.4528684354106135
-gaussian,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.031108996673729336,0.1384710237206605
+gaussian,parametric,SPY,US Equities,0.4,0.06,0.10850198087027095,0.48658417140661225
+gaussian,parametric,AGG,US Bonds,0.2,0.045,-0.018825386851417908,-0.08442366848083924
+gaussian,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.10186451915253772,0.4568180437814598
+gaussian,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.03144596130868254,0.14102145329276763
