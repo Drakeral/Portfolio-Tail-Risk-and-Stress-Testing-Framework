@@ -44,5 +44,9 @@ or
 
 The validation report records the price mode and these column semantics in its Overview section so downstream analysis can see which interpretation applies.
 
+### Parametric risk models
+
+After the pipeline finishes, the consolidated parametric risk output is written to `data/final/parametric_models.parquet` and the markdown summary is written to `data/yfinance/reports/parametric_models.md`. The model suite covers Gaussian, Student-t, GARCH(1,1), and GJR-GARCH(1,1) VaR/CVaR estimates for the asset series and the quarterly rebalanced portfolio blend.
+
 ```bash
 ```

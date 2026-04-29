@@ -124,6 +124,16 @@ class PipelineConfig:
         """Return the final parquet path for the unsmoothed Cambridge series."""
         return self.final_dir / "Cambridge_Associates_unsmoothed.parquet"
 
+    @property
+    def parametric_models_path(self) -> Path:
+        """Return the consolidated parametric-model results parquet path."""
+        return self.final_dir / "parametric_models.parquet"
+
+    @property
+    def parametric_report_path(self) -> Path:
+        """Return the markdown report path for parametric model outputs."""
+        return self.reports_dir / "parametric_models.md"
+
 
 DEFAULT_CONFIG = PipelineConfig(
     tickers=("SPY", "AGG"),

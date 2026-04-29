@@ -13,6 +13,7 @@ from config import DEFAULT_CONFIG, PipelineConfig
 from download import download_raw_ticker
 from finalize import materialize_final_datasets
 from io_utils import ensure_directories, setup_logging, write_parquet_atomic
+from parametric_models import materialize_parametric_models
 from report import write_validation_report
 from validate import (
     apply_issue_counts_to_summary,
@@ -141,16 +142,20 @@ def main() -> int:
     smooth_module.materialize_cambridge_unsmoothing(config, logger)
     smooth_module.materialize_ncreif_unsmoothing(config, logger)
 
+    parametric_outputs = materialize_parametric_models(config, logger)
+
     logger.info(
         (
             "Pipeline complete. Wrote %s, %s, %s, final datasets under %s, "
-            "and unsmoothed private assets (Cambridge PE + NCREIF) under %s."
+            "unsmoothed private assets (Cambridge PE + NCREIF) under %s, "
+            "and parametric outputs %s."
         ),
         config.issues_path,
         config.validation_summary_path,
         config.validation_report_path,
         config.final_dir,
         config.smooth_dir,
+        parametric_outputs["parquet"],
         extra={"stage": "orchestrate", "ticker": "ALL"},
     )
     return 0
