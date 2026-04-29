@@ -310,10 +310,7 @@ def _apply_statuses_and_rankings(manifest: dict[str, Any]) -> None:
                 if scaled_mad > ZERO_DENOMINATOR_TOLERANCE
                 else metric["tail_excess_loss"] > median
             )
-            status = derive_status(
-                metric["diagnostics"],
-                tail_efficiency_watch=tail_efficiency_watch,
-            )
+            status = derive_status(metric["diagnostics"])
             metric["tail_efficiency_threshold"] = float(threshold)
             metric["tail_efficiency_watch"] = bool(tail_efficiency_watch)
             metric["status"] = status["status"]

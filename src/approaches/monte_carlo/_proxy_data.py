@@ -24,6 +24,7 @@ pre-2003 proxy, consistent with the main data-loader used elsewhere.
 
 Entry point: :func:`load_proxy_panel`.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -39,12 +40,13 @@ _PE_PROXY_SCALE: float = 1.35
 _PE_OVERLAP: tuple[date, date] = (date(2006, 10, 30), date(2008, 12, 31))
 _RE_OVERLAP: tuple[date, date] = (date(2004, 9, 29), date(2009, 12, 31))
 _ROLLING_CORR_WINDOW: int = 21
-_MEAN_REV_HALFLIFE: int = 21   # trading days
+_MEAN_REV_HALFLIFE: int = 21  # trading days
 _MIN_OVERLAP_ROWS: int = 20
 _MIN_TLS_OBS: int = 2
 
 
 # ── Dataclasses ──────────────────────────────────────────────────────────────
+
 
 @dataclass(frozen=True, slots=True)
 class SpliceResult:
@@ -111,6 +113,7 @@ class ProxyPanel:
 
 # ── Internal helpers ─────────────────────────────────────────────────────────
 
+
 def _daily_log_returns(path: Path, out_col: str) -> pl.DataFrame:
     """Return ``[date, out_col]`` daily log returns from a final/ parquet."""
     schema = pl.scan_parquet(path).collect_schema()
@@ -153,9 +156,9 @@ def tls_regression(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
         raise ValueError("TLS requires at least 2 observations.")
     x_c = x - x.mean()
     y_c = y - y.mean()
-    xy_mat = np.column_stack([x_c, y_c])      # (n, 2)
+    xy_mat = np.column_stack([x_c, y_c])  # (n, 2)
     _, _, vt = np.linalg.svd(xy_mat, full_matrices=False)
-    v = vt[-1]                                # minimum-variance direction
+    v = vt[-1]  # minimum-variance direction
     if np.isclose(abs(v[1]), 0.0, atol=1e-10):
         # Degenerate: proxy and target nearly orthogonal → fall back to OLS
         cov = np.cov(x_c, y_c, ddof=1)
@@ -207,11 +210,8 @@ def _splice(
 
     # ── TLS calibration on overlap ───────────────────────────────────────
     overlap = (
-        scaled
-        .join(actual_lr, on="date", how="inner")
-        .filter(
-            (pl.col("date") >= overlap_start) & (pl.col("date") <= overlap_end)
-        )
+        scaled.join(actual_lr, on="date", how="inner")
+        .filter((pl.col("date") >= overlap_start) & (pl.col("date") <= overlap_end))
         .sort("date")
         .drop_nulls()
     )
@@ -220,9 +220,7 @@ def _splice(
             f"TLS overlap {overlap_start}-{overlap_end} produced only "
             f"{overlap.height} rows (need ≥ {_MIN_OVERLAP_ROWS})."
         )
-        raise ValueError(
-            msg
-        )
+        raise ValueError(msg)
 
     x_ov = overlap.get_column(proxy_col).to_numpy()
     y_ov = overlap.get_column(actual_col).to_numpy()
@@ -251,9 +249,7 @@ def _splice(
     x_pre = pre.get_column(proxy_col).to_numpy()
     synthetic = alpha + beta * x_pre + _mean_rev_corrections(len(x_pre), mean_residual, halflife)
 
-    pre_df = pre.select("date").with_columns(
-        pl.Series(actual_col, synthetic, dtype=pl.Float64)
-    )
+    pre_df = pre.select("date").with_columns(pl.Series(actual_col, synthetic, dtype=pl.Float64))
 
     spliced = pl.concat([pre_df, actual_lr]).sort("date")
     result = SpliceResult(
@@ -283,6 +279,7 @@ def _rolling_corr(
 
 
 # ── Public API ───────────────────────────────────────────────────────────────
+
 
 def load_proxy_panel(
     final_dir: Path,
@@ -364,8 +361,7 @@ def load_proxy_panel(
 
     # ── Align on common trading days ─────────────────────────────────────
     panel = (
-        spy_lr
-        .join(agg_lr, on="date", how="inner")
+        spy_lr.join(agg_lr, on="date", how="inner")
         .join(psp_spliced, on="date", how="inner")
         .join(vnq_spliced, on="date", how="inner")
         .sort("date")
@@ -380,10 +376,8 @@ def load_proxy_panel(
         panel, "spy_log_ret", "agg_log_ret", rolling_corr_window, "spy_agg_corr_21d"
     )
     # pandas rolling returns float NaN for warm-up rows; convert NaN → null then drop
-    panel = (
-        panel
-        .with_columns(pl.col("spy_agg_corr_21d").fill_nan(None))
-        .drop_nulls("spy_agg_corr_21d")
+    panel = panel.with_columns(pl.col("spy_agg_corr_21d").fill_nan(None)).drop_nulls(
+        "spy_agg_corr_21d"
     )
 
     return ProxyPanel(daily=panel, pe_splice=pe_splice, re_splice=re_splice)

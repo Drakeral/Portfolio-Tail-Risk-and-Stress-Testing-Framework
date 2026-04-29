@@ -93,10 +93,8 @@ def _collect_p_value_reasons(p_values: dict[str, float]) -> list[str]:
 
 def derive_status(
     diagnostics: dict[str, Any],
-    *,
-    tail_efficiency_watch: bool = False,
 ) -> dict[str, Any]:
-    """Return Pass/Watch/Fail/Missing from p-values and tail-efficiency flag."""
+    """Return Pass/Watch/Fail/Missing from p-values."""
     if diagnostics.get("missing_reason"):
         return {"status": "Missing", "reasons": [str(diagnostics["missing_reason"])]}
 
@@ -142,8 +140,6 @@ def derive_status(
     reasons = _collect_p_value_reasons(p_values)
     if conservative_coverage_reject:
         reasons.append("coverage_p_value rejects at 5% on conservative side")
-    if tail_efficiency_watch:
-        reasons.append("CVaR-VaR tail excess is materially above peers")
     if reasons:
         return {"status": "Watch", "reasons": reasons + unavailable}
 

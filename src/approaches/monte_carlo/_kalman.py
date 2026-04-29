@@ -47,6 +47,7 @@ Q_base_t is scaled by the canonical HMM regime on day t:
 
 Entry point: :func:`build_kalman_filter`
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -60,17 +61,18 @@ if TYPE_CHECKING:
     from src.approaches.monte_carlo._proxy_data import ProxyPanel
 
 # ── State indices ─────────────────────────────────────────────────────────────
-_IPE = 0   # latent daily PE log-return
-_IRE = 1   # latent daily RE log-return
-_ICP = 2   # cumulative PE log-return within quarter
-_ICR = 3   # cumulative RE log-return within quarter
+_IPE = 0  # latent daily PE log-return
+_IRE = 1  # latent daily RE log-return
+_ICP = 2  # cumulative PE log-return within quarter
+_ICR = 3  # cumulative RE log-return within quarter
 
 _N_STATE = 4
-_N_OBS   = 2
-_LOG2PI  = np.log(2.0 * np.pi)
+_N_OBS = 2
+_LOG2PI = np.log(2.0 * np.pi)
 
 
 # ── Dataclasses ───────────────────────────────────────────────────────────────
+
 
 @dataclass(frozen=True, slots=True)
 class KalmanParams:
@@ -131,6 +133,7 @@ class KalmanResult:
 
 # ── System matrices ───────────────────────────────────────────────────────────
 
+
 def _build_system_matrices(
     params: KalmanParams,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -146,32 +149,40 @@ def _build_system_matrices(
     b = params.b_pe
     r = params.b_re
 
-    f_matrix = np.array([
-        [0.0, 0.0, 0.0, 0.0],
-        [0.0, 0.0, 0.0, 0.0],
-        [1.0, 0.0, 1.0, 0.0],
-        [0.0, 1.0, 0.0, 1.0],
-    ])
+    f_matrix = np.array(
+        [
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 1.0, 0.0],
+            [0.0, 1.0, 0.0, 1.0],
+        ]
+    )
 
-    b_matrix = np.array([
-        [b,   0.0],
-        [0.0, r  ],
-        [b,   0.0],
-        [0.0, r  ],
-    ])
+    b_matrix = np.array(
+        [
+            [b, 0.0],
+            [0.0, r],
+            [b, 0.0],
+            [0.0, r],
+        ]
+    )
 
-    h_matrix = np.array([
-        [0.0, 0.0, 1.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0],
-    ])
+    h_matrix = np.array(
+        [
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ]
+    )
 
     # pe and cp share the same noise draw; re and cr share theirs.
-    g_matrix = np.array([
-        [1.0, 0.0],
-        [0.0, 1.0],
-        [1.0, 0.0],
-        [0.0, 1.0],
-    ])
+    g_matrix = np.array(
+        [
+            [1.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 0.0],
+            [0.0, 1.0],
+        ]
+    )
 
     return f_matrix, b_matrix, h_matrix, g_matrix
 
@@ -182,6 +193,7 @@ def _expand_q(q_base: np.ndarray, g_matrix: np.ndarray) -> np.ndarray:
 
 
 # ── Parameter estimation ──────────────────────────────────────────────────────
+
 
 def estimate_params(
     proxy_panel: ProxyPanel,
@@ -226,6 +238,7 @@ def estimate_params(
 
 
 # ── Core filter helpers ───────────────────────────────────────────────────────
+
 
 def _build_quarterly_lookups(
     quarterly_pe: pl.DataFrame,
@@ -274,6 +287,7 @@ def _kalman_update(
 
 
 # ── Core filter ───────────────────────────────────────────────────────────────
+
 
 def run_mixed_frequency_kalman(
     proxy_panel: ProxyPanel,
@@ -360,8 +374,7 @@ def run_mixed_frequency_kalman(
 
         # ── Measurement update (last trading day of each quarter only) ─────────
         is_last_in_qtr = (
-            t == n_days - 1
-            or (int(daily_years[t + 1]), int(daily_qtrs[t + 1])) != qtr_id
+            t == n_days - 1 or (int(daily_years[t + 1]), int(daily_qtrs[t + 1])) != qtr_id
         )
         pe_obs = pe_lookup.get(qtr_id)
         re_obs = re_lookup.get(qtr_id)
@@ -392,6 +405,7 @@ def run_mixed_frequency_kalman(
 
 
 # ── High-level entry point ────────────────────────────────────────────────────
+
 
 def build_kalman_filter(
     final_dir: Path,
@@ -432,18 +446,16 @@ def build_kalman_filter(
     """
     final_dir = Path(final_dir)
 
-    quarterly_pe = pl.read_parquet(
-        final_dir / "Cambridge_Associates_unsmoothed.parquet"
-    )
-    quarterly_re = pl.read_parquet(
-        final_dir / "NCREIF_unsmoothed.parquet"
-    )
+    quarterly_pe = pl.read_parquet(final_dir / "Cambridge_Associates_unsmoothed.parquet")
+    quarterly_re = pl.read_parquet(final_dir / "NCREIF_unsmoothed.parquet")
 
     if params is None:
         pe_lr = np.log1p(quarterly_pe.get_column("unsmoothed_return_decimal").to_numpy())
         re_lr = np.log1p(quarterly_re.get_column("unsmoothed_return_decimal").to_numpy())
         params = estimate_params(
-            proxy_panel, pe_lr, re_lr,
+            proxy_panel,
+            pe_lr,
+            re_lr,
             q_crisis_scale=q_crisis_scale,
             r_fraction=r_fraction,
         )

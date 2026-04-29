@@ -1,4 +1,5 @@
 """Tests for src/approaches/monte_carlo/_kalman.py."""
+
 from __future__ import annotations
 
 from datetime import date
@@ -29,6 +30,7 @@ if TYPE_CHECKING:
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────
 
+
 def _make_splice_result(ticker: str, proxy: str, beta: float) -> SpliceResult:
     return SpliceResult(
         ticker=ticker,
@@ -57,8 +59,7 @@ def fake_proxy_panel(tmp_path: Path) -> ProxyPanel:
     start = date(2000, 1, 3)
     fd = tmp_path / "final"
 
-    for ticker, seed in [("SPY", 1), ("AGG", 2), ("PSP", 3), ("VNQ", 4),
-                          ("IWM", 5), ("IYR", 6)]:
+    for ticker, seed in [("SPY", 1), ("AGG", 2), ("PSP", 3), ("VNQ", 4), ("IWM", 5), ("IYR", 6)]:
         _write_price_parquet(fd / f"{ticker}.parquet", n, start, seed)
 
     panel = load_proxy_panel(
@@ -74,36 +75,35 @@ def _make_quarterly_df(panel: ProxyPanel, asset: str, seed: int) -> pl.DataFrame
     rng = np.random.default_rng(seed)
     # Extract unique (year, quarter) pairs from the panel
     years = panel.daily.get_column("date").dt.year().to_list()
-    qtrs  = panel.daily.get_column("date").dt.quarter().to_list()
+    qtrs = panel.daily.get_column("date").dt.quarter().to_list()
     yq_pairs = sorted(set(zip(years, qtrs, strict=False)))
 
     # Quarter-end dates: last calendar day of each quarter
     qend_months = {1: 3, 2: 6, 3: 9, 4: 12}
-    qend_days   = {3: 31, 6: 30, 9: 30, 12: 31}
-    dates = [
-        date(y, qend_months[q], qend_days[qend_months[q]])
-        for y, q in yq_pairs
-    ]
+    qend_days = {3: 31, 6: 30, 9: 30, 12: 31}
+    dates = [date(y, qend_months[q], qend_days[qend_months[q]]) for y, q in yq_pairs]
     returns = rng.normal(0.02, 0.06, len(dates))
-    return pl.DataFrame({
-        "date": dates,
-        "ticker": [asset] * len(dates),
-        "asset_name": [asset] * len(dates),
-        "year": [d.year for d in dates],
-        "quarter": [(d.month - 1) // 3 + 1 for d in dates],
-        "quarter_label": [f"Q{(d.month-1)//3+1} {d.year}" for d in dates],
-        "reported_return_pct": returns * 100,
-        "reported_return_decimal": returns,
-        "reported_return_lag1": np.roll(returns, 1).tolist(),
-        "unsmoothed_return_pct": returns * 1.3 * 100,
-        "unsmoothed_return_decimal": returns * 1.3,
-        "alpha_hat": [0.3] * len(dates),
-        "intercept_hat": [0.001] * len(dates),
-        "method": ["FGW"] * len(dates),
-        "source_file": ["test.parquet"] * len(dates),
-        "data_origin": ["test"] * len(dates),
-        "period_context": ["test"] * len(dates),
-    })
+    return pl.DataFrame(
+        {
+            "date": dates,
+            "ticker": [asset] * len(dates),
+            "asset_name": [asset] * len(dates),
+            "year": [d.year for d in dates],
+            "quarter": [(d.month - 1) // 3 + 1 for d in dates],
+            "quarter_label": [f"Q{(d.month - 1) // 3 + 1} {d.year}" for d in dates],
+            "reported_return_pct": returns * 100,
+            "reported_return_decimal": returns,
+            "reported_return_lag1": np.roll(returns, 1).tolist(),
+            "unsmoothed_return_pct": returns * 1.3 * 100,
+            "unsmoothed_return_decimal": returns * 1.3,
+            "alpha_hat": [0.3] * len(dates),
+            "intercept_hat": [0.001] * len(dates),
+            "method": ["FGW"] * len(dates),
+            "source_file": ["test.parquet"] * len(dates),
+            "data_origin": ["test"] * len(dates),
+            "period_context": ["test"] * len(dates),
+        }
+    )
 
 
 @pytest.fixture
@@ -126,13 +126,15 @@ def default_params(fake_proxy_panel):
 
 # ── System matrix tests ───────────────────────────────────────────────────────
 
+
 class TestBuildSystemMatrices:
     """Tests for the construction of system matrices."""
 
     def test_shapes(self):
         """Verify the shapes of the generated system matrices."""
         params = KalmanParams(
-            b_pe=0.95, b_re=1.03,
+            b_pe=0.95,
+            b_re=1.03,
             q_growth=np.eye(2) * 1e-5,
             q_crisis=np.eye(2) * 3e-5,
             r_matrix=np.eye(2) * 1e-3,
@@ -158,8 +160,8 @@ class TestBuildSystemMatrices:
         _, b_mat, _, _ = _build_system_matrices(params)
         assert b_mat[0, 0] == pytest.approx(0.95)
         assert b_mat[1, 1] == pytest.approx(1.03)
-        assert b_mat[2, 0] == pytest.approx(0.95)   # cp shares pe loading
-        assert b_mat[3, 1] == pytest.approx(1.03)   # cr shares re loading
+        assert b_mat[2, 0] == pytest.approx(0.95)  # cp shares pe loading
+        assert b_mat[3, 1] == pytest.approx(1.03)  # cr shares re loading
 
     def test_h_selects_cumulative_components(self):
         """Verify that h_mat correctly selects the cumulative state components."""
@@ -176,14 +178,14 @@ class TestExpandQ:
 
     def test_output_shape(self):
         """Verify the shape of the expanded noise matrix."""
-        g_mat = np.array([[1,0],[0,1],[1,0],[0,1]], dtype=float)
+        g_mat = np.array([[1, 0], [0, 1], [1, 0], [0, 1]], dtype=float)
         q = np.diag([1e-5, 2e-5])
         q4 = _expand_q(q, g_mat)
         assert q4.shape == (4, 4)
 
     def test_psd(self):
         """Verify that the expanded noise matrix is positive semi-definite."""
-        g_mat = np.array([[1,0],[0,1],[1,0],[0,1]], dtype=float)
+        g_mat = np.array([[1, 0], [0, 1], [1, 0], [0, 1]], dtype=float)
         q = np.diag([3e-5, 4e-5])
         q4 = _expand_q(q, g_mat)
         eigvals = np.linalg.eigvalsh(q4)
@@ -191,7 +193,7 @@ class TestExpandQ:
 
     def test_shared_noise_structure(self):
         """Verify that pe and cp rows/cols are equal in the expanded matrix."""
-        g_mat = np.array([[1,0],[0,1],[1,0],[0,1]], dtype=float)
+        g_mat = np.array([[1, 0], [0, 1], [1, 0], [0, 1]], dtype=float)
         q = np.diag([1e-4, 2e-4])
         q4 = _expand_q(q, g_mat)
         np.testing.assert_allclose(q4[0, :], q4[2, :])
@@ -199,7 +201,7 @@ class TestExpandQ:
 
     def test_crisis_q_larger_than_growth(self):
         """Verify that crisis noise is larger than growth noise."""
-        g_mat = np.array([[1,0],[0,1],[1,0],[0,1]], dtype=float)
+        g_mat = np.array([[1, 0], [0, 1], [1, 0], [0, 1]], dtype=float)
         q_g = np.diag([1e-5, 2e-5])
         q_c = q_g * 3.0
         q_g_exp = _expand_q(q_g, g_mat)
@@ -208,6 +210,7 @@ class TestExpandQ:
 
 
 # ── estimate_params tests ─────────────────────────────────────────────────────
+
 
 class TestEstimateParams:
     """Tests for the parameter estimation of the Kalman filter."""
@@ -253,6 +256,7 @@ class TestEstimateParams:
 
 
 # ── run_mixed_frequency_kalman tests ─────────────────────────────────────────
+
 
 class TestRunKalman:
     """Tests for the execution of the mixed-frequency Kalman filter."""
@@ -313,16 +317,12 @@ class TestRunKalman:
         """All-crisis regime should produce higher posterior variance than all-growth."""
         panel, q_pe, q_re, _ = fake_data
         n_days = panel.daily.height
-        pe_lr = np.log1p(
-            np.random.default_rng(0).normal(0.02, 0.06, 40)
-        )
-        re_lr = np.log1p(
-            np.random.default_rng(1).normal(0.015, 0.04, 40)
-        )
+        pe_lr = np.log1p(np.random.default_rng(0).normal(0.02, 0.06, 40))
+        re_lr = np.log1p(np.random.default_rng(1).normal(0.015, 0.04, 40))
         params = estimate_params(panel, pe_lr, re_lr, q_crisis_scale=10.0)
 
-        all_growth  = np.zeros(n_days, dtype=np.intp)
-        all_crisis  = np.ones(n_days, dtype=np.intp)   # all Deflationary
+        all_growth = np.zeros(n_days, dtype=np.intp)
+        all_crisis = np.ones(n_days, dtype=np.intp)  # all Deflationary
 
         res_growth = run_mixed_frequency_kalman(panel, q_pe, q_re, all_growth, params)
         res_crisis = run_mixed_frequency_kalman(panel, q_pe, q_re, all_crisis, params)
@@ -343,7 +343,7 @@ class TestRunKalman:
         panel, q_pe, q_re, hmm = fake_data
         result = run_mixed_frequency_kalman(panel, q_pe, q_re, hmm, default_params)
         # Within-quarter variance should stay bounded (no cumulative blow-up)
-        assert result.pe_variance.max() < 1.0    # variance < 1 for daily log-returns
+        assert result.pe_variance.max() < 1.0  # variance < 1 for daily log-returns
 
     def test_measurement_updates_reduce_variance(self, fake_data):
         """Verify that measurement updates reduce variance.
@@ -366,6 +366,7 @@ class TestRunKalman:
 
 
 # ── build_kalman_filter integration ──────────────────────────────────────────
+
 
 def _write_unsmoothed_parquet(path: Path, ticker: str, n_quarters: int, seed: int) -> None:
     rng = np.random.default_rng(seed)
@@ -391,25 +392,27 @@ def _write_unsmoothed_parquet(path: Path, ticker: str, n_quarters: int, seed: in
             q = 1
             y += 1
 
-    pl.DataFrame({
-        "date": dates,
-        "ticker": [ticker] * n_quarters,
-        "asset_name": [ticker] * n_quarters,
-        "year": [d.year for d in dates],
-        "quarter": [(d.month - 1) // 3 + 1 for d in dates],
-        "quarter_label": [f"Q{(d.month-1)//3+1} {d.year}" for d in dates],
-        "reported_return_pct": smoothed * 100,
-        "reported_return_decimal": smoothed,
-        "reported_return_lag1": np.roll(smoothed, 1).tolist(),
-        "unsmoothed_return_pct": unsmoothed * 100,
-        "unsmoothed_return_decimal": unsmoothed,
-        "alpha_hat": [alpha] * n_quarters,
-        "intercept_hat": [0.001] * n_quarters,
-        "method": ["FGW"] * n_quarters,
-        "source_file": ["test.parquet"] * n_quarters,
-        "data_origin": ["test"] * n_quarters,
-        "period_context": ["test"] * n_quarters,
-    }).write_parquet(path)
+    pl.DataFrame(
+        {
+            "date": dates,
+            "ticker": [ticker] * n_quarters,
+            "asset_name": [ticker] * n_quarters,
+            "year": [d.year for d in dates],
+            "quarter": [(d.month - 1) // 3 + 1 for d in dates],
+            "quarter_label": [f"Q{(d.month - 1) // 3 + 1} {d.year}" for d in dates],
+            "reported_return_pct": smoothed * 100,
+            "reported_return_decimal": smoothed,
+            "reported_return_lag1": np.roll(smoothed, 1).tolist(),
+            "unsmoothed_return_pct": unsmoothed * 100,
+            "unsmoothed_return_decimal": unsmoothed,
+            "alpha_hat": [alpha] * n_quarters,
+            "intercept_hat": [0.001] * n_quarters,
+            "method": ["FGW"] * n_quarters,
+            "source_file": ["test.parquet"] * n_quarters,
+            "data_origin": ["test"] * n_quarters,
+            "period_context": ["test"] * n_quarters,
+        }
+    ).write_parquet(path)
 
 
 @pytest.fixture
@@ -418,7 +421,7 @@ def full_fake_final_dir(tmp_path: Path) -> Path:
     fd = tmp_path / "final"
     n = 1000
     start = date(2000, 1, 3)
-    for ticker, seed in [("SPY",1),("AGG",2),("PSP",3),("VNQ",4),("IWM",5),("IYR",6)]:
+    for ticker, seed in [("SPY", 1), ("AGG", 2), ("PSP", 3), ("VNQ", 4), ("IWM", 5), ("IYR", 6)]:
         _write_price_parquet(fd / f"{ticker}.parquet", n, start, seed)
     _write_unsmoothed_parquet(fd / "Cambridge_Associates_unsmoothed.parquet", "PE", 60, seed=20)
     _write_unsmoothed_parquet(fd / "NCREIF_unsmoothed.parquet", "RE", 60, seed=21)
