@@ -1,4 +1,5 @@
 """Tests for src/approaches/monte_carlo/_proxy_data.py."""
+
 from __future__ import annotations
 
 from datetime import date
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 # ── TLS regression ────────────────────────────────────────────────────────────
+
 
 class TestTLSRegression:
     """Tests for the tls_regression() function."""
@@ -74,6 +76,7 @@ class TestTLSRegression:
 
 # ── Mean-reversion correction ─────────────────────────────────────────────────
 
+
 class TestMeanRevCorrections:
     """Tests for _mean_rev_corrections()."""
 
@@ -108,16 +111,19 @@ class TestMeanRevCorrections:
 
 # ── _splice ──────────────────────────────────────────────────────────────────
 
+
 def _make_price_series(n: int, start: date, seed: int, col: str) -> pl.DataFrame:
     rng = np.random.default_rng(seed)
     prices = 100.0 * np.cumprod(1.0 + rng.normal(0.0, 0.01, n))
     bdays = pd.bdate_range(start=start, periods=n)
     # Skip first price (no prior), compute log returns from pairs
     log_rets = np.log(prices[1:] / prices[:-1])
-    return pl.DataFrame({
-        "date": [d.date() for d in bdays[1:]],
-        col: log_rets,
-    })
+    return pl.DataFrame(
+        {
+            "date": [d.date() for d in bdays[1:]],
+            col: log_rets,
+        }
+    )
 
 
 class TestSplice:
@@ -143,8 +149,13 @@ class TestSplice:
         """Spliced series should have no duplicate dates."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, _ = _splice(
-            proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
-            *self._OVERLAP, halflife=21,
+            proxy_lr,
+            actual_lr,
+            "proxy_lr",
+            "actual_lr",
+            1.0,
+            *self._OVERLAP,
+            halflife=21,
         )
         assert spliced.get_column("date").n_unique() == spliced.height
 
@@ -152,8 +163,13 @@ class TestSplice:
         """Spliced series should be sorted ascending by date."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, _ = _splice(
-            proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
-            *self._OVERLAP, halflife=21,
+            proxy_lr,
+            actual_lr,
+            "proxy_lr",
+            "actual_lr",
+            1.0,
+            *self._OVERLAP,
+            halflife=21,
         )
         dates = spliced.get_column("date").to_numpy()
         assert np.all(dates[1:] >= dates[:-1])
@@ -162,8 +178,13 @@ class TestSplice:
         """Post-splice rows must exactly match the actual ETF returns."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, meta = _splice(
-            proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
-            *self._OVERLAP, halflife=21,
+            proxy_lr,
+            actual_lr,
+            "proxy_lr",
+            "actual_lr",
+            1.0,
+            *self._OVERLAP,
+            halflife=21,
         )
         post = spliced.filter(pl.col("date") >= meta.splice_date)
         expected = actual_lr.filter(pl.col("date") >= meta.splice_date)
@@ -176,8 +197,13 @@ class TestSplice:
         """SpliceResult should carry correct metadata."""
         proxy_lr, actual_lr = proxy_and_actual
         _, meta = _splice(
-            proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.35,
-            *self._OVERLAP, halflife=21,
+            proxy_lr,
+            actual_lr,
+            "proxy_lr",
+            "actual_lr",
+            1.35,
+            *self._OVERLAP,
+            halflife=21,
         )
         assert isinstance(meta, SpliceResult)
         assert meta.proxy_scale == 1.35
@@ -190,8 +216,13 @@ class TestSplice:
         proxy_lr, actual_lr = proxy_and_actual
         with pytest.raises(ValueError, match="TLS overlap"):
             _splice(
-                proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
-                date(2003, 1, 2), date(2003, 1, 15),  # ~10 trading days
+                proxy_lr,
+                actual_lr,
+                "proxy_lr",
+                "actual_lr",
+                1.0,
+                date(2003, 1, 2),
+                date(2003, 1, 15),  # ~10 trading days
                 halflife=21,
             )
 
@@ -199,14 +230,20 @@ class TestSplice:
         """Pre-splice synthetic rows should contain no nulls."""
         proxy_lr, actual_lr = proxy_and_actual
         spliced, meta = _splice(
-            proxy_lr, actual_lr, "proxy_lr", "actual_lr", 1.0,
-            *self._OVERLAP, halflife=21,
+            proxy_lr,
+            actual_lr,
+            "proxy_lr",
+            "actual_lr",
+            1.0,
+            *self._OVERLAP,
+            halflife=21,
         )
         pre = spliced.filter(pl.col("date") < meta.splice_date)
         assert pre.get_column("actual_lr").null_count() == 0
 
 
 # ── Rolling correlation ───────────────────────────────────────────────────────
+
 
 class TestRollingCorr:
     """Tests for _rolling_corr()."""
@@ -215,11 +252,13 @@ class TestRollingCorr:
         """Output DataFrame should contain the named correlation column."""
         dates = pd.bdate_range(start=date(2020, 1, 2), periods=30)
         rng = np.random.default_rng(0)
-        df = pl.DataFrame({
-            "date": [d.date() for d in dates],
-            "x": rng.normal(size=30),
-            "y": rng.normal(size=30),
-        })
+        df = pl.DataFrame(
+            {
+                "date": [d.date() for d in dates],
+                "x": rng.normal(size=30),
+                "y": rng.normal(size=30),
+            }
+        )
         out = _rolling_corr(df, "x", "y", window=10, out_col="corr")
         assert "corr" in out.columns
 
@@ -239,14 +278,17 @@ class TestRollingCorr:
 
 # ── load_proxy_panel integration ─────────────────────────────────────────────
 
+
 def _write_price_parquet(path: Path, n: int, start: date, seed: int) -> None:
     rng = np.random.default_rng(seed)
     prices = 100.0 * np.cumprod(1.0 + rng.normal(0.0, 0.01, n))
     bdays = pd.bdate_range(start=start, periods=n)
-    df = pl.DataFrame({
-        "date": [d.date() for d in bdays],
-        "adj_close": prices,
-    })
+    df = pl.DataFrame(
+        {
+            "date": [d.date() for d in bdays],
+            "adj_close": prices,
+        }
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     df.write_parquet(path)
 
@@ -255,9 +297,9 @@ def _write_price_parquet(path: Path, n: int, start: date, seed: int) -> None:
 def fake_final_dir(tmp_path: Path) -> Path:
     """Synthetic final/ with SPY, AGG, PSP, VNQ, IWM, IYR parquets."""
     final = tmp_path / "final"
-    n_long = 1200   # ~5 years of trading days (2000-2005)
-    n_psp = 500     # PSP: shorter history (post-2006)
-    n_vnq = 700     # VNQ: medium history (post-2004)
+    n_long = 1200  # ~5 years of trading days (2000-2005)
+    n_psp = 500  # PSP: shorter history (post-2006)
+    n_vnq = 700  # VNQ: medium history (post-2004)
 
     # SPY and AGG cover the full period (~2000+)
     _write_price_parquet(final / "SPY.parquet", n_long, date(2000, 1, 3), seed=1)
@@ -297,7 +339,14 @@ class TestLoadProxyPanel:
             pe_overlap=self._pe_overlap,
             re_overlap=self._re_overlap,
         )
-        for col in ("date", "spy_log_ret", "agg_log_ret", "psp_log_ret", "vnq_log_ret", "spy_agg_corr_21d"):
+        for col in (
+            "date",
+            "spy_log_ret",
+            "agg_log_ret",
+            "psp_log_ret",
+            "vnq_log_ret",
+            "spy_agg_corr_21d",
+        ):
             assert col in panel.daily.columns, f"Missing column: {col}"
 
     def test_no_nulls_after_warmup(self, fake_final_dir):
@@ -307,7 +356,13 @@ class TestLoadProxyPanel:
             pe_overlap=self._pe_overlap,
             re_overlap=self._re_overlap,
         )
-        feature_cols = ["spy_log_ret", "agg_log_ret", "psp_log_ret", "vnq_log_ret", "spy_agg_corr_21d"]
+        feature_cols = [
+            "spy_log_ret",
+            "agg_log_ret",
+            "psp_log_ret",
+            "vnq_log_ret",
+            "spy_agg_corr_21d",
+        ]
         null_counts = panel.daily.select(feature_cols).null_count().row(0)
         assert all(n == 0 for n in null_counts)
 

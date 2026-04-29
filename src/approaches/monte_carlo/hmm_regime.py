@@ -30,6 +30,7 @@ State labelling
 2. Among the two crisis states, the one with lower mean daily SPY-AGG
    correlation is Deflationary; the other is Inflationary.
 """
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -53,8 +54,9 @@ _N_REGIMES = 3
 _MIN_STATE_OBS = 8
 _MIN_VARIANCE_OBS = 2
 
-# Dirichlet prior on the quarterly transition matrix (encourages persistence)
-_DIRICHLET_ALPHA_DIAG: float = 10.0
+# Dirichlet prior on the quarterly transition matrix
+# We use Laplace smoothing (add 1) so it doesn't force artificial persistence.
+_DIRICHLET_ALPHA_DIAG: float = 1.0
 _DIRICHLET_ALPHA_OFF: float = 1.0
 
 _HMM_ITER = 300
@@ -67,7 +69,7 @@ _CRISIS_FALLBACK_SCALE = 2.0
 
 # Per-regime Student-t degrees of freedom (literature-calibrated; not fitted).
 # nu > 2 is required for finite variance; smaller nu <-> heavier tails.
-_NU_GROWTH = 8        # Growth: near-Gaussian
+_NU_GROWTH = 8  # Growth: near-Gaussian
 _NU_DEFLATIONARY = 3  # Deflationary Crisis: very heavy tails (GFC-style)
 _NU_INFLATIONARY = 4  # Inflationary Crisis: heavy tails (1970s/2022-style)
 
@@ -157,18 +159,20 @@ def _relabel_three_states(
     Returns the canonical quarterly sequence and the raw→canonical mapping dict.
     """
     port_returns = quarterly_returns @ weights
-    state_vars = np.array([
-        np.var(port_returns[raw_seq == s])
-        if (raw_seq == s).sum() >= _MIN_VARIANCE_OBS else 0.0
-        for s in range(_N_REGIMES)
-    ])
+    state_vars = np.array(
+        [
+            np.var(port_returns[raw_seq == s])
+            if (raw_seq == s).sum() >= _MIN_VARIANCE_OBS
+            else 0.0
+            for s in range(_N_REGIMES)
+        ]
+    )
     growth_raw = int(np.argmin(state_vars))
     crisis_raws = [s for s in range(_N_REGIMES) if s != growth_raw]
 
     # Mean daily SPY-AGG correlation per crisis state
     mean_corr = [
-        float(daily_corr[daily_states == s].mean())
-        if (daily_states == s).sum() > 0 else 0.0
+        float(daily_corr[daily_states == s].mean()) if (daily_states == s).sum() > 0 else 0.0
         for s in crisis_raws
     ]
     # More negative → Deflationary (1); more positive → Inflationary (2)
@@ -218,10 +222,10 @@ def _fit_hmm_best_of_n(
 ) -> hmmlearn_hmm.GaussianHMM:
     """Fit a 3-state full-covariance Gaussian HMM with multiple restarts.
 
-    The transition matrix is initialised with the Dirichlet mean so that EM
+    The transition matrix is initialised with strong persistence so that EM
     starts from a state-persistent configuration:
-      P(stay)   = alpha_diag / (alpha_diag + 2*alpha_off) ~ 0.83
-      P(switch) = alpha_off  / (alpha_diag + 2*alpha_off) ~ 0.08
+      P(stay)   ~ 0.90
+      P(switch) ~ 0.05
     """
     import logging  # noqa: PLC0415
 
@@ -231,10 +235,9 @@ def _fit_hmm_best_of_n(
     prev_level = hmmlearn_log.level
     hmmlearn_log.setLevel(logging.ERROR)
 
-    # Dirichlet-mean transition matrix (used as initial value for every restart)
-    alpha_row = _DIRICHLET_ALPHA_DIAG + (_N_REGIMES - 1) * _DIRICHLET_ALPHA_OFF
-    init_transmat = np.full((_N_REGIMES, _N_REGIMES), _DIRICHLET_ALPHA_OFF / alpha_row)
-    np.fill_diagonal(init_transmat, _DIRICHLET_ALPHA_DIAG / alpha_row)
+    # Initialise daily transition matrix with high persistence
+    init_transmat = np.full((_N_REGIMES, _N_REGIMES), 0.05)
+    np.fill_diagonal(init_transmat, 0.90)
 
     best_model: hmmlearn_hmm.GaussianHMM | None = None
     best_score = -np.inf
@@ -246,8 +249,8 @@ def _fit_hmm_best_of_n(
                 n_iter=n_iter,
                 random_state=base_seed + restart,
                 tol=1e-4,
-                init_params="smc",   # random-init startprob, means, covars
-                params="stmc",       # optimise all during EM
+                init_params="smc",  # random-init startprob, means, covars
+                params="stmc",  # optimise all during EM
             )
             # Pre-set transition matrix; 't' absent from init_params preserves it
             candidate.transmat_ = init_transmat.copy()
@@ -295,12 +298,14 @@ def _fit_per_regime_params(
     state_counts: list[int] = []
 
     # Compute a recent EWMA covariance to capture the severity of the crisis *being lived*.
-    # A lambda of 0.8 on quarterly data gives a half-life of ~3 quarters.
+    # A lambda of 0.33 on quarterly data gives a very fast reaction to recent shocks,
+    # which is critical for preventing violation clustering during rapidly deteriorating
+    # conditions.
     t_obs, _ = returns.shape
     recent_ewma_cov = np.cov(returns.T, ddof=1)
     for i in range(t_obs):
         x = returns[i] - global_mean
-        recent_ewma_cov = 0.8 * recent_ewma_cov + 0.2 * np.outer(x, x)
+        recent_ewma_cov = 0.33 * recent_ewma_cov + 0.67 * np.outer(x, x)
 
     trace_ewma = np.trace(recent_ewma_cov)
 
@@ -312,9 +317,9 @@ def _fit_per_regime_params(
         if n_state >= _MIN_STATE_OBS:
             state_returns = returns[mask]
             state_mean = state_returns.mean(axis=0)
-            if canon_idx == 0:   # Growth: shrink toward global
+            if canon_idx == 0:  # Growth: shrink toward global
                 cov = LedoitWolf().fit(state_returns).covariance_
-            else:                # Crisis: raw sample cov preserves severity
+            else:  # Crisis: raw sample cov preserves severity
                 cov = np.cov(state_returns.T, ddof=1)
         else:
             state_mean = global_mean
@@ -324,8 +329,10 @@ def _fit_per_regime_params(
         # Fix for clustering: If we are in a rare/unprecedented crisis, the historical
         # analogues (or the sparse fallback) might severely underestimate the lived severity.
         # We ensure the crisis covariance is at least as severe as the recent EWMA covariance.
-        if canon_idx > 0 and trace_ewma > np.trace(cov):
-            cov = recent_ewma_cov.copy()
+        if trace_ewma > np.trace(cov):
+            # Scale covariance matrix by trace ratio to preserve correlation structure
+            # but match the recent lived severity.
+            cov = cov * (trace_ewma / np.trace(cov))
 
         chols.append(_ensure_psd_cholesky(cov))
         means_sim.append(expected_quarterly_returns + (state_mean - global_mean))
@@ -352,7 +359,7 @@ class HMMRegimeMCModel(BaseRiskModel):
     def __init__(self) -> None:
         self.means_: list[np.ndarray] | None = None
         self.chols_: list[np.ndarray] | None = None
-        self.transition_matrix_: np.ndarray | None = None   # (3, 3) quarterly
+        self.transition_matrix_: np.ndarray | None = None  # (3, 3) quarterly
         self.current_state_prob_: np.ndarray | None = None  # (3,)
         self.nus_: list[int] = [_NU_GROWTH, _NU_DEFLATIONARY, _NU_INFLATIONARY]
         self.metadata_: dict[str, Any] = {}
@@ -379,7 +386,11 @@ class HMMRegimeMCModel(BaseRiskModel):
 
         # Feature matrix: 5 columns (4 log-return series + rolling SPY-AGG corr)
         feature_cols = [
-            "spy_log_ret", "agg_log_ret", "psp_log_ret", "vnq_log_ret", "spy_agg_corr_21d",
+            "spy_log_ret",
+            "agg_log_ret",
+            "psp_log_ret",
+            "vnq_log_ret",
+            "spy_agg_corr_21d",
         ]
         daily_arr = daily_frame.select(feature_cols).to_numpy().astype(np.float64)
         daily_corr = daily_frame.get_column("spy_agg_corr_21d").to_numpy()
@@ -438,8 +449,8 @@ class HMMRegimeMCModel(BaseRiskModel):
         # windows that precede a shock.  In a Growth-dominant window the raw
         # terminal posterior has ~5% crisis probability; after one transition step
         # it rises to ~20%, consistent with the long-run quarterly transition odds.
-        terminal_posteriors = best_hmm.predict_proba(daily_arr[-_TERMINAL_WINDOW:])
-        raw_terminal = terminal_posteriors[-1]          # P(s_T | data), shape (_N_REGIMES,)
+        terminal_posteriors = best_hmm.predict_proba(daily_arr)
+        raw_terminal = terminal_posteriors[-1]  # P(s_T | data), shape (_N_REGIMES,)
 
         terminal_canonical = np.zeros(_N_REGIMES)
         for raw_state, canonical_state in state_map.items():
@@ -452,7 +463,7 @@ class HMMRegimeMCModel(BaseRiskModel):
         current_state_prob = np.clip(current_state_prob, 0.0, 1.0)
         current_state_prob /= current_state_prob.sum()
 
-        stationary = _stationary_distribution(t)       # retained for metadata only
+        stationary = _stationary_distribution(t)  # retained for metadata only
 
         # ── Store fitted state ─────────────────────────────────────────────────
         self.means_ = means_sim
@@ -474,7 +485,7 @@ class HMMRegimeMCModel(BaseRiskModel):
             "current_growth_prob": float(current_state_prob[0]),
             "current_deflationary_prob": float(current_state_prob[1]),
             "current_inflationary_prob": float(current_state_prob[2]),
-            "stationary_growth_prob": float(stationary[0]),      # long-run reference
+            "stationary_growth_prob": float(stationary[0]),  # long-run reference
             "stationary_deflationary_prob": float(stationary[1]),
             "stationary_inflationary_prob": float(stationary[2]),
             "raw_state_growth": inv_map[0],

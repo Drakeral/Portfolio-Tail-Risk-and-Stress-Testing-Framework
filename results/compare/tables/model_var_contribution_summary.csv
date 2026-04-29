@@ -1,49 +1,49 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct,private_asset_variant
-block_bootstrap,non_parametric,SPY,US Equities,0.4,0.06,0.10015926588302775,0.35624808966337584,unsmoothed
-block_bootstrap,non_parametric,AGG,US Bonds,0.2,0.045,-0.0425654439598959,-0.15139745646793873,unsmoothed
-block_bootstrap,non_parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1210699511135342,0.4306235515963732,unsmoothed
-block_bootstrap,non_parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.10248655110309175,0.3645258152081884,unsmoothed
-copula_clayton,parametric,SPY,US Equities,0.4,0.06,0.11333994257486057,0.8609164155814129,unsmoothed
-copula_clayton,parametric,AGG,US Bonds,0.2,0.045,-0.023604202679666484,-0.1792946520174346,unsmoothed
-copula_clayton,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,-0.02013285070061312,-0.15292668468716936,unsmoothed
-copula_clayton,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.06204745516354976,0.47130492112319117,unsmoothed
-copula_gaussian,parametric,SPY,US Equities,0.4,0.06,-0.00751916386518204,-0.056921618296371636,unsmoothed
-copula_gaussian,parametric,AGG,US Bonds,0.2,0.045,-0.029702903690043612,-0.22485709534375442,unsmoothed
-copula_gaussian,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.12976627941953753,0.9823574478889738,unsmoothed
-copula_gaussian,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.03955259230650894,0.29942126575114886,unsmoothed
-copula_t,parametric,SPY,US Equities,0.4,0.06,-0.005289102480224068,-0.041563099153635034,unsmoothed
-copula_t,parametric,AGG,US Bonds,0.2,0.045,-0.030578610934264113,-0.24029442480899055,unsmoothed
-copula_t,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.12156277363424252,0.9552708862878503,unsmoothed
-copula_t,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.041559706338275396,0.3265866376747756,unsmoothed
-ewma_filtered_historical_bootstrap,hybrid,SPY,US Equities,0.4,0.06,0.01468805171794556,0.03823425990947994,unsmoothed
-ewma_filtered_historical_bootstrap,hybrid,AGG,US Bonds,0.2,0.045,-0.045478404171739886,-0.1183841913659801,unsmoothed
-ewma_filtered_historical_bootstrap,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.28440363748652303,0.7403270905953886,unsmoothed
-ewma_filtered_historical_bootstrap,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.13054615084283644,0.3398228408611111,unsmoothed
-gaussian,parametric,SPY,US Equities,0.4,0.06,0.08664514463002927,0.5358578332787556,unsmoothed
-gaussian,parametric,AGG,US Bonds,0.2,0.045,0.0038734587100375207,0.023955447250024728,unsmoothed
-gaussian,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.02475388968007553,0.15309069822464605,unsmoothed
-gaussian,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.046421783426043875,0.28709602124657585,unsmoothed
-gaussian_copula,hybrid,SPY,US Equities,0.4,0.06,0.10837246330425424,0.8401690072559994,unsmoothed
-gaussian_copula,hybrid,AGG,US Bonds,0.2,0.045,-0.040034976696435534,-0.3103753998110044,unsmoothed
-gaussian_copula,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.06146001647643538,0.47647529136598527,unsmoothed
-gaussian_copula,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,-0.0008086182666629633,-0.006268898810982545,unsmoothed
-historical_quarterly_bootstrap,non_parametric,SPY,US Equities,0.4,0.06,0.16381099240733446,0.8321726003562577,unsmoothed
-historical_quarterly_bootstrap,non_parametric,AGG,US Bonds,0.2,0.045,-0.05526432626609102,-0.28074708186512687,unsmoothed
-historical_quarterly_bootstrap,non_parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.06114625386338831,0.3106277321915634,unsmoothed
-historical_quarterly_bootstrap,non_parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.02715445557250934,0.1379467493173053,unsmoothed
-mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.2592123355524935,1.0657140776471123,unsmoothed
-mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,0.0070186237321299486,0.028856057722315632,unsmoothed
-mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.030374247080985125,0.12487932969371437,unsmoothed
-mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,-0.05337642578612801,-0.21944946506314425,unsmoothed
-parametric_garch,parametric,SPY,US Equities,0.4,0.06,0.08964948223177992,0.41606183971571215,unsmoothed
-parametric_garch,parametric,AGG,US Bonds,0.2,0.045,-0.025051534204999722,-0.11626377698518846,unsmoothed
-parametric_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.19007474644429628,0.882133914445267,unsmoothed
-parametric_garch,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,-0.03920116193871083,-0.18193197717579007,unsmoothed
-parametric_gjr_garch,parametric,SPY,US Equities,0.4,0.06,0.04784032764752993,0.18789025255216746,unsmoothed
-parametric_gjr_garch,parametric,AGG,US Bonds,0.2,0.045,-0.0069661602080931875,-0.027359210632100835,unsmoothed
-parametric_gjr_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.2497059442465337,0.9807063462008099,unsmoothed
-parametric_gjr_garch,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,-0.0359616469295451,-0.141237388120877,unsmoothed
-student_t,parametric,SPY,US Equities,0.4,0.06,0.12611415377134597,0.9408236489433819,unsmoothed
-student_t,parametric,AGG,US Bonds,0.2,0.045,0.02895082795450746,0.21597594545553978,unsmoothed
-student_t,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,-0.0862023350343698,-0.6430776639196107,unsmoothed
-student_t,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.06518389211840027,0.48627806952068625,unsmoothed
+block_bootstrap,non_parametric,SPY,US Equities,0.4,0.06,0.08204024524096257,0.2937806956221166,unsmoothed
+block_bootstrap,non_parametric,AGG,US Bonds,0.2,0.045,-0.0073442891782864285,-0.02629941411449705,unsmoothed
+block_bootstrap,non_parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.06919535706861843,0.2477840000810919,unsmoothed
+block_bootstrap,non_parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.13536544697417197,0.4847347184112878,unsmoothed
+copula_clayton,hybrid,SPY,US Equities,0.4,0.06,0.07534318962084477,0.5718369439307681,unsmoothed
+copula_clayton,hybrid,AGG,US Bonds,0.2,0.045,-0.058043412849492326,-0.4405357403395981,unsmoothed
+copula_clayton,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1672498488503724,1.2693866946803614,unsmoothed
+copula_clayton,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,-0.05279320375968003,-0.4006878982715317,unsmoothed
+copula_gaussian,hybrid,SPY,US Equities,0.4,0.06,0.02513529304520686,0.1879688816519116,unsmoothed
+copula_gaussian,hybrid,AGG,US Bonds,0.2,0.045,-0.021551948138354822,-0.1611716076554386,unsmoothed
+copula_gaussian,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.05373999217670786,0.4018829703425533,unsmoothed
+copula_gaussian,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.07639716401381541,0.5713197556609735,unsmoothed
+copula_t,hybrid,SPY,US Equities,0.4,0.06,0.06622099969521396,0.5076468609269345,unsmoothed
+copula_t,hybrid,AGG,US Bonds,0.2,0.045,0.015091501115408799,0.11569069031234071,unsmoothed
+copula_t,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.013083038098529499,0.10029391360254562,unsmoothed
+copula_t,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.03605144065908183,0.2763685351581796,unsmoothed
+ewma_filtered_historical_bootstrap,hybrid,SPY,US Equities,0.4,0.06,-0.004404693420350331,-0.011314821342323641,unsmoothed
+ewma_filtered_historical_bootstrap,hybrid,AGG,US Bonds,0.2,0.045,-0.011075008059506428,-0.028449593558350965,unsmoothed
+ewma_filtered_historical_bootstrap,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.2877289452882956,0.7391210466342379,unsmoothed
+ewma_filtered_historical_bootstrap,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,0.11703603848535758,0.3006433682664366,unsmoothed
+gaussian,parametric,SPY,US Equities,0.4,0.06,-0.07818667221574112,-0.49087250753332395,unsmoothed
+gaussian,parametric,AGG,US Bonds,0.2,0.045,-0.010370964612671923,-0.06511111498535825,unsmoothed
+gaussian,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.20352702296975275,1.277785807794505,unsmoothed
+gaussian,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.04431163085559055,0.27819781472417743,unsmoothed
+gaussian_copula,hybrid,SPY,US Equities,0.4,0.06,0.0773892723646285,0.5944371428867109,unsmoothed
+gaussian_copula,hybrid,AGG,US Bonds,0.2,0.045,-0.03244182979964241,-0.24918994618859622,unsmoothed
+gaussian_copula,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.08788232546472066,0.6750356588617521,unsmoothed
+gaussian_copula,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,-0.002640607929767618,-0.020282855559868144,unsmoothed
+historical_quarterly_bootstrap,non_parametric,SPY,US Equities,0.4,0.06,0.16058820701701637,0.8250133488231799,unsmoothed
+historical_quarterly_bootstrap,non_parametric,AGG,US Bonds,0.2,0.045,-0.027731805183790797,-0.1424706700982528,unsmoothed
+historical_quarterly_bootstrap,non_parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.014819046625347382,0.07613206168650476,unsmoothed
+historical_quarterly_bootstrap,non_parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.04697377418259232,0.2413252595885689,unsmoothed
+mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.08850035752281656,0.40300501874133,unsmoothed
+mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,-0.009373472819538419,-0.042684082811027334,unsmoothed
+mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1456567717597505,0.6632787897800994,unsmoothed
+mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,-0.005182526434370677,-0.02359972571040211,unsmoothed
+parametric_garch,parametric,SPY,US Equities,0.4,0.06,0.06845895577717748,0.31897032046554485,unsmoothed
+parametric_garch,parametric,AGG,US Bonds,0.2,0.045,-0.02660634860950868,-0.12396676878939808,unsmoothed
+parametric_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.14361403229687475,0.6691398281648157,unsmoothed
+parametric_garch,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.029158206123786026,0.1358566201590389,unsmoothed
+parametric_gjr_garch,parametric,SPY,US Equities,0.4,0.06,0.01021332946229259,0.040257249071538125,unsmoothed
+parametric_gjr_garch,parametric,AGG,US Bonds,0.2,0.045,-0.007749864207480038,-0.030547160436072935,unsmoothed
+parametric_gjr_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.20669826426321372,0.8147297644534186,unsmoothed
+parametric_gjr_garch,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.04453989435953305,0.17556014691111615,unsmoothed
+student_t,parametric,SPY,US Equities,0.4,0.06,0.1580473884730632,1.2334558017293458,unsmoothed
+student_t,parametric,AGG,US Bonds,0.2,0.045,-0.02957514842903059,-0.2308145599192342,unsmoothed
+student_t,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,-0.035835453898109326,-0.279672122046869,unsmoothed
+student_t,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.03549702152799214,0.2770308802367571,unsmoothed

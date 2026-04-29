@@ -68,7 +68,7 @@
       "rebalance_frequency": "quarterly"
     },
     "project": {
-      "data_dir": "data/final",
+      "data_dir": "data/bbg_final",
       "name": "quarterly_rebalanced_cvar",
       "private_asset_variant": "unsmoothed",
       "results_dir": "results"
@@ -98,14 +98,14 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-28T13:42:25+00:00",
+  "created_timestamp": "2026-04-29T01:11:37+00:00",
   "data_file_used": {
-    "AGG": "data/final/AGG.parquet",
-    "PRIVATE_EQUITY": "data/final/Cambridge_Associates_unsmoothed.parquet",
-    "REAL_ESTATE": "data/final/NCREIF_unsmoothed.parquet",
-    "SPY": "data/final/SPY.parquet"
+    "AGG": "data/bbg_final/AGG.parquet",
+    "PRIVATE_EQUITY": "data/bbg_final/Cambridge_Associates_unsmoothed.parquet",
+    "REAL_ESTATE": "data/bbg_final/NCREIF_unsmoothed.parquet",
+    "SPY": "data/bbg_final/SPY.parquet"
   },
-  "empirical_quantile_95": 0.21549315675244168,
+  "empirical_quantile_95": 0.21462658916545255,
   "family": "parametric",
   "loss_convention": "loss_positive; larger positive values are worse losses",
   "model_metadata": {
@@ -116,15 +116,15 @@
     "horizon_quarters": 12,
     "key_assumption": "Univariate GARCH(1,1)-style volatility per asset with correlated standardized normal shocks.",
     "last_variance": [
-      0.0072461031942560716,
-      0.0009052113132326212,
+      0.007245534395533373,
+      0.0010053824807892992,
       0.024512649637815746,
       0.014542336348821131
     ],
     "n_scenarios": 10000,
     "omega": [
-      0.00028066339460239845,
-      2.005602599810265e-05,
+      0.00028062414774767633,
+      2.57676572414017e-05,
       0.0006181664528261178,
       0.00038467657858949665
     ],
@@ -175,8 +175,8 @@
   },
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
-  "tail_cutoff_var_95": 0.2154715325323655,
-  "terminal_loss_cvar_95": 0.299057100190493,
+  "tail_cutoff_var_95": 0.21462484558832928,
+  "terminal_loss_cvar_95": 0.2980484543897485,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

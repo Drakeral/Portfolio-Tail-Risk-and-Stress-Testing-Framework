@@ -1,0 +1,5 @@
+model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
+copula_clayton,hybrid,SPY,US Equities,0.4,0.06,0.07534318962084477,0.5718369439307681
+copula_clayton,hybrid,AGG,US Bonds,0.2,0.045,-0.058043412849492326,-0.4405357403395981
+copula_clayton,hybrid,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1672498488503724,1.2693866946803614
+copula_clayton,hybrid,REAL_ESTATE,US Real Estate,0.15,0.07,-0.05279320375968003,-0.4006878982715317
