@@ -2,7 +2,7 @@
 
 Produces a two-panel publication-quality chart:
   Top    — Cumulative returns of the actual 4-asset portfolio
-            (40% SPY, 20% AGG, 25% Cambridge PE, 15% NCREIF RE), 2000 Q1 – 2023 Q4,
+            (40% SPY, 20% AGG, 25% Cambridge PE, 15% NCREIF RE), 2000 Q1 - 2023 Q4,
             background shaded by HMM quarterly regime.
   Bottom — 21-day rolling SPY-AGG Pearson correlation (daily).
 
@@ -17,8 +17,8 @@ Output: scripts/output/fig1_regime_cumulative_returns.png
 from __future__ import annotations
 
 import datetime
-import sys
 from pathlib import Path
+import sys
 
 import matplotlib.dates as mdates
 import matplotlib.patches as mpatches
@@ -35,8 +35,8 @@ from src.approaches.monte_carlo._proxy_data import load_proxy_panel
 from src.approaches.monte_carlo.hmm_regime import (
     _N_REGIMES,
     _fit_hmm_best_of_n,
-    _relabel_three_states,
     _plurality_state_per_quarter,
+    _relabel_three_states,
     _smooth_short_runs,
 )
 
@@ -67,6 +67,7 @@ LINE_COLOR = "#1a1a2e"
 CORR_COLOR = "#2c5f8a"
 ZERO_LINE_COLOR = "#888888"
 DPI = 300
+_CONV_WEIGHT_MIN = 0.5  # minimum fraction of valid samples for smoothed correlation
 
 # Crisis event annotations: (label, event-date, x-offset-days, y-text)
 CRISIS_ANNOTATIONS = [
@@ -181,14 +182,12 @@ def _load_quarterly_portfolio() -> tuple[np.ndarray, list[datetime.date]]:
     # Step chart with where="post" then shows the value EARNED during each quarter.
     cum = np.concatenate([[1.0], np.cumprod(1.0 + port_r)])
     # Insert a synthetic start date one quarter before the first observation
-    import datetime as _dt
     first = dates[0]
-    # back one quarter
     m0 = first.month - 3
     y0 = first.year if m0 > 0 else first.year - 1
     m0 = m0 if m0 > 0 else m0 + 12
-    start_date = _dt.date(y0, m0, 1)
-    dates = [start_date] + dates
+    start_date = datetime.date(y0, m0, 1)
+    dates = [start_date, *dates]
 
     return cum, dates, port_r
 
@@ -237,7 +236,7 @@ def _fit_regimes(
     q_dates: list[datetime.date],
 ) -> tuple[dict[tuple[int, int], int], np.ndarray]:
     """Return ({(year,quarter): regime}, daily_regime_array_for_correlation_panel)."""
-    cal_end = max(d for d in q_dates if not isinstance(d, type(None)))
+    cal_end = max(d for d in q_dates if d is not None)
     proxy_panel = load_proxy_panel(DATA_DIR, end_date=cal_end)
     daily_frame = proxy_panel.daily
     feature_cols = ["spy_log_ret", "agg_log_ret", "psp_log_ret", "vnq_log_ret", "spy_agg_corr_21d"]
@@ -255,7 +254,7 @@ def _fit_regimes(
     agg_log = daily_frame["agg_log_ret"].to_numpy()
     q_w = WEIGHTS[:2] / WEIGHTS[:2].sum()   # SPY/AGG only for labelling
 
-    qkeys = sorted(set(zip(daily_years.tolist(), daily_quarts.tolist())))
+    qkeys = sorted(set(zip(daily_years.tolist(), daily_quarts.tolist(), strict=False)))
     q_rets, raw_list = [], []
     for y, q in qkeys:
         mask = (daily_years == y) & (daily_quarts == q)
@@ -272,7 +271,7 @@ def _fit_regimes(
     )
     canonical_seq = _smooth_short_runs(canonical_seq)
 
-    yq_regime = {yq: int(r) for yq, r in zip(qkeys, canonical_seq.tolist())}
+    yq_regime = dict(zip(qkeys, canonical_seq.tolist(), strict=False))
 
     # Daily regime array for the correlation sub-panel
     daily_dates = daily_frame["date"].to_list()
@@ -341,7 +340,7 @@ def _shade_regimes_quarterly(
 
 def main() -> None:
     print("Loading quarterly portfolio data...")
-    cum_ret, q_dates, port_ret_q = _load_quarterly_portfolio()
+    cum_ret, q_dates, _port_ret_q = _load_quarterly_portfolio()
 
     print("Loading daily SPY/AGG for rolling correlation...")
     daily = _load_daily_spy_agg()
@@ -362,7 +361,7 @@ def main() -> None:
     )
 
     # Daily regime array aligned to our correlation panel dates
-    regime_lookup = {d: r for d, r in zip(hmm_daily_dates, daily_regime_arr.tolist())}
+    regime_lookup = dict(zip(hmm_daily_dates, daily_regime_arr.tolist(), strict=False))
     daily_regime_corr = np.array(
         [regime_lookup.get(d, 0) for d in daily_dates], dtype=np.intp
     )
@@ -402,11 +401,11 @@ def main() -> None:
     shared_xmax = q_date_nums[-1]
     ax_top.set_xlim(shared_xmin, shared_xmax)
     ax_top.set_ylabel("Portfolio Value (rebased to 1.0)", fontsize=AXIS_LABEL_SIZE)
-    ax_top.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:.1f}×"))
+    ax_top.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:.1f}x"))
     ax_top.tick_params(axis="both", labelsize=TICK_SIZE)
 
     # Crisis event annotations
-    cum_lookup = dict(zip(q_dates, cum_ret.tolist()))
+    cum_lookup = dict(zip(q_dates, cum_ret.tolist(), strict=False))
     for label, target_date, x_offset_days, y_text in CRISIS_ANNOTATIONS:
         closest = min(q_dates, key=lambda d: abs((d - target_date).days))
         y_val = cum_lookup.get(closest, 1.0)
@@ -417,16 +416,16 @@ def main() -> None:
             xytext=(x_event + x_offset_days, y_text),
             fontsize=ANNOTATION_SIZE,
             color="#333333",
-            arrowprops=dict(
-                arrowstyle="-|>",
-                color="#777777",
-                lw=0.9,
-                connectionstyle="arc3,rad=0.15",
-            ),
+            arrowprops={
+                "arrowstyle": "-|>",
+                "color": "#777777",
+                "lw": 0.9,
+                "connectionstyle": "arc3,rad=0.15",
+            },
             ha="center",
             va="center",
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="white",
-                      edgecolor="#cccccc", alpha=0.9, linewidth=0.7),
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "white",
+                  "edgecolor": "#cccccc", "alpha": 0.9, "linewidth": 0.7},
             zorder=6,
         )
 
@@ -461,7 +460,9 @@ def main() -> None:
         raw_conv = np.convolve(raw_filled, kernel, mode="same")
         weight_conv = np.convolve(valid.astype(float), kernel, mode="same")
         with np.errstate(invalid="ignore"):
-            corr_smoothed = np.where(weight_conv > 0.5, raw_conv / weight_conv, np.nan)
+            corr_smoothed = np.where(
+                weight_conv > _CONV_WEIGHT_MIN, raw_conv / weight_conv, np.nan
+            )
 
     ax_bot.plot(d_date_nums, rolling_corr, color=CORR_COLOR,
                 linewidth=0.55, alpha=0.3, zorder=3)

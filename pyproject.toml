@@ -152,6 +152,12 @@ exclude = [".venv", "build", "dist", "docs"]
     "D",       # Docstring style is not yet consistent across all source files, and we don't want to fix it all at once
     "PLR0913", # Ignore too many arguments in function definition
 ]
+"scripts/*.py" = [
+    "INP001",  # scripts/ is not a package
+    "E402",    # sys.path.insert before src imports is intentional
+    "PLR0912", # main() functions are inherently branchy
+    "PLR0915", # main() functions are inherently long
+]
 "test.ipynb" = [
     "ALL",
 ]

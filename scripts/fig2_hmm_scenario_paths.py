@@ -1,7 +1,7 @@
 """Figure 2 — HMM Regime-Switching Monte Carlo: Scenario Paths + Terminal Distribution.
 
 Produces a two-panel publication-quality chart:
-  Left/centre — Monte Carlo spaghetti plot: portfolio wealth paths (Q0–Q12),
+  Left/centre — Monte Carlo spaghetti plot: portfolio wealth paths (Q0-Q12),
                 grey translucent background paths, 3 bold coloured paths that
                 show a regime break (good start → crisis drop).
   Right margin — Vertical density of terminal wealth at Q12; bottom 5% shaded
@@ -12,10 +12,10 @@ Output: scripts/output/fig2_hmm_scenario_paths.png
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
+import sys
 
-import matplotlib.gridspec as gridspec
+from matplotlib import gridspec
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
@@ -24,7 +24,7 @@ from scipy.stats import gaussian_kde
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.approaches.monte_carlo.hmm_regime import HMMRegimeMCModel, _N_REGIMES
+from src.approaches.monte_carlo.hmm_regime import HMMRegimeMCModel
 from src.core.config import load_config
 from src.core.data_loader import load_returns_data
 from src.core.reporting import quarterly_expected_returns
@@ -96,8 +96,8 @@ def _simulate_with_regimes(
 
 
 def _portfolio_wealth(returns: np.ndarray, weights: np.ndarray) -> np.ndarray:
-    """Convert S×H×N returns to S×(H+1) portfolio wealth paths (rebased to 1.0)."""
-    port_r = (returns * weights[np.newaxis, np.newaxis, :]).sum(axis=2)  # S×H
+    """Convert SxHxN returns to Sx(H+1) portfolio wealth paths (rebased to 1.0)."""
+    port_r = (returns * weights[np.newaxis, np.newaxis, :]).sum(axis=2)  # SxH
     wealth = np.ones((returns.shape[0], returns.shape[1] + 1))
     wealth[:, 1:] = np.cumprod(1.0 + port_r, axis=1)
     return wealth
@@ -163,7 +163,8 @@ def main() -> None:
     quarters = np.arange(HORIZON + 1)
 
     highlight_idx = _pick_regime_break_paths(wealth, regimes, n_pick=3)
-    print(f"Highlight paths: {highlight_idx}  (terminal wealth: {terminal[highlight_idx].round(3)})")
+    tw = terminal[highlight_idx].round(3)
+    print(f"Highlight paths: {highlight_idx}  (terminal wealth: {tw})")
 
     # ── Layout ────────────────────────────────────────────────────────────────
     plt.rcParams.update({
@@ -220,14 +221,14 @@ def main() -> None:
     # VaR line at terminal wealth (horizontal guide)
     ax_main.axhline(var_95_threshold, color=VAR_COLOR, linewidth=1.0,
                     linestyle="--", alpha=0.6, zorder=3,
-                    label=f"95% VaR threshold ({var_95_threshold:.2f}×)")
+                    label=f"95% VaR threshold ({var_95_threshold:.2f}x)")
 
     ax_main.set_xlim(0, HORIZON)
     ax_main.set_ylim(bottom=0)
     ax_main.set_xlabel("Quarter", fontsize=AXIS_LABEL_SIZE)
     ax_main.set_ylabel("Portfolio Value (rebased to 1.0)", fontsize=AXIS_LABEL_SIZE)
     ax_main.xaxis.set_major_locator(mticker.MultipleLocator(2))
-    ax_main.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:.1f}×"))
+    ax_main.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:.1f}x"))
     ax_main.tick_params(axis="both", labelsize=TICK_SIZE)
     ax_main.legend(loc="upper left", fontsize=LEGEND_SIZE,
                    framealpha=0.88, edgecolor="#cccccc")
@@ -262,13 +263,13 @@ def main() -> None:
     ax_hist.set_ylim(y_min, y_max)
     ax_hist.set_xlim(left=0)
     ax_hist.set_xlabel("Density", fontsize=TICK_SIZE)
-    ax_hist.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:.1f}×"))
+    ax_hist.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:.1f}x"))
     ax_hist.tick_params(axis="both", labelsize=TICK_SIZE)
     ax_hist.yaxis.set_label_position("right")
     ax_hist.yaxis.tick_right()
     ax_hist.spines["left"].set_visible(False)
     ax_hist.spines["top"].set_visible(False)
-    ax_hist.grid(False)
+    ax_hist.grid(visible=False)
     ax_hist.legend(loc="upper right", fontsize=LEGEND_SIZE - 1,
                    framealpha=0.88, edgecolor="#cccccc")
 
