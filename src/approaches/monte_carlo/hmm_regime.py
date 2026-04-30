@@ -22,7 +22,8 @@ The daily HMM's transition matrix is initialised with the Dirichlet mean
 (P_stay ≈ 0.83, P_switch ≈ 0.08 each) to encourage persistent states.
 After fitting, the empirical quarterly Markov matrix is updated via a MAP
 estimate with a Dirichlet prior (alpha_diag=10, alpha_off=1), matching the observed
-multi-quarter duration of economic regimes.
+multi-quarter duration of economic regimes.  Isolated single-quarter regime
+spikes are then merged into the surrounding regime (min-run-length=2).
 
 State labelling
 ---------------
@@ -54,10 +55,15 @@ _N_REGIMES = 3
 _MIN_STATE_OBS = 8
 _MIN_VARIANCE_OBS = 2
 
-# Dirichlet prior on the quarterly transition matrix
-# We use Laplace smoothing (add 1) so it doesn't force artificial persistence.
-_DIRICHLET_ALPHA_DIAG: float = 1.0
+# Dirichlet prior on the quarterly transition matrix.
+# alpha_diag=10 enforces multi-quarter regime persistence (regimes last ~months,
+# not single quarters); alpha_off=1 allows transitions but shrinks toward the diagonal.
+_DIRICHLET_ALPHA_DIAG: float = 10.0
 _DIRICHLET_ALPHA_OFF: float = 1.0
+
+# Minimum consecutive quarters a regime must persist after relabelling.
+# Isolated 1-quarter spikes are merged into the surrounding regime.
+_MIN_REGIME_RUN: int = 2
 
 _HMM_ITER = 300
 _HMM_RESTARTS = 5
@@ -186,6 +192,29 @@ def _relabel_three_states(
     return canonical, state_map
 
 
+def _smooth_short_runs(seq: np.ndarray, min_run: int = _MIN_REGIME_RUN) -> np.ndarray:
+    """Merge any run shorter than min_run quarters into the adjacent regime.
+
+    Iterates until no short runs remain; ties favour the left neighbour.
+    """
+    seq = seq.copy()
+    changed = True
+    while changed:
+        changed = False
+        i = 0
+        while i < len(seq):
+            r = int(seq[i])
+            j = i + 1
+            while j < len(seq) and int(seq[j]) == r:
+                j += 1
+            if (j - i) < min_run:
+                replacement = int(seq[i - 1]) if i > 0 else int(seq[j]) if j < len(seq) else r
+                seq[i:j] = replacement
+                changed = True
+            i = j
+    return seq
+
+
 # ── Transition matrix ─────────────────────────────────────────────────────────
 
 
@@ -224,8 +253,8 @@ def _fit_hmm_best_of_n(
 
     The transition matrix is initialised with strong persistence so that EM
     starts from a state-persistent configuration:
-      P(stay)   ~ 0.90
-      P(switch) ~ 0.05
+      P(stay)   ~ 0.99  (~100-day expected run; economic regimes last quarters)
+      P(switch) ~ 0.005
     """
     import logging  # noqa: PLC0415
 
@@ -235,9 +264,11 @@ def _fit_hmm_best_of_n(
     prev_level = hmmlearn_log.level
     hmmlearn_log.setLevel(logging.ERROR)
 
-    # Initialise daily transition matrix with high persistence
-    init_transmat = np.full((_N_REGIMES, _N_REGIMES), 0.05)
-    np.fill_diagonal(init_transmat, 0.90)
+    # P(stay)=0.99 → expected daily run ~100 days (~1.5 quarters), so the
+    # majority of days in a quarter come from one state before plurality vote.
+    p_switch = (1.0 - 0.99) / (_N_REGIMES - 1)
+    init_transmat = np.full((_N_REGIMES, _N_REGIMES), p_switch)
+    np.fill_diagonal(init_transmat, 0.99)
 
     best_model: hmmlearn_hmm.GaussianHMM | None = None
     best_score = -np.inf
@@ -250,9 +281,9 @@ def _fit_hmm_best_of_n(
                 random_state=base_seed + restart,
                 tol=1e-4,
                 init_params="smc",  # random-init startprob, means, covars
-                params="stmc",  # optimise all during EM
+                params="smc",  # fix transition matrix; EM only fits means/covars
             )
-            # Pre-set transition matrix; 't' absent from init_params preserves it
+            # Fixed transition matrix: EM never mutates it
             candidate.transmat_ = init_transmat.copy()
             score: float | None = None
             try:
@@ -424,6 +455,7 @@ class HMMRegimeMCModel(BaseRiskModel):
         canonical_seq, state_map = _relabel_three_states(
             raw_seq, returns, weights, daily_state_seq, daily_corr
         )
+        canonical_seq = _smooth_short_runs(canonical_seq, _MIN_REGIME_RUN)
 
         # ── Per-regime quarterly covariances ──────────────────────────────────
         chols, means_sim, state_counts, regime_nus = _fit_per_regime_params(
@@ -507,8 +539,10 @@ class HMMRegimeMCModel(BaseRiskModel):
                 f"(beta={proxy.re_splice.tls_beta:.3f}); quarterly regime assigned by plurality "
                 f"daily state; Growth = min quarterly portfolio variance; Deflationary = "
                 f"high vol + negative SPY-AGG correlation; Inflationary = high vol + positive "
-                f"SPY-AGG correlation; quarterly transition matrix regularised with Dirichlet "
-                f"prior (alpha_diag={_DIRICHLET_ALPHA_DIAG}, alpha_off={_DIRICHLET_ALPHA_OFF}); "
+                f"SPY-AGG correlation; isolated single-quarter regime spikes merged into "
+                f"surrounding regime (min_run={_MIN_REGIME_RUN}); quarterly transition matrix "
+                f"regularised with Dirichlet prior (alpha_diag={_DIRICHLET_ALPHA_DIAG}, "
+                f"alpha_off={_DIRICHLET_ALPHA_OFF}); "
                 f"Growth: Ledoit-Wolf cov + Student-t (df={_NU_GROWTH}); "
                 f"Deflationary: raw sample cov + Student-t (df={_NU_DEFLATIONARY}); "
                 f"Inflationary: raw sample cov + Student-t (df={_NU_INFLATIONARY}); "
