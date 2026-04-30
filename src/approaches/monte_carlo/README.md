@@ -69,6 +69,7 @@ _proxy_data.load_proxy_panel()
         ▼
 _fit_hmm_best_of_n()
   └─ 3-state Gaussian HMM on 5 daily features
+     (transition matrix fixed at P(stay)=0.99; EM only fits means/covariances)
         │
         ▼
 _plurality_state_per_quarter()
@@ -77,6 +78,10 @@ _plurality_state_per_quarter()
         ▼
 _relabel_three_states()
   └─ label states: Growth / Deflationary Crisis / Inflationary Crisis
+        │
+        ▼
+_smooth_short_runs()
+  └─ merge isolated ≤1-quarter regime spikes into surrounding regime
         │
         ├──▶ _fit_per_regime_params()    per-regime covariance + mean
         ├──▶ _dirichlet_transition()     quarterly Markov transition matrix
@@ -150,9 +155,11 @@ The state evolves as a first-order Markov chain with a $3 \times 3$ daily transi
 
 The model is fitted by Expectation-Maximisation (Baum-Welch algorithm) using the `hmmlearn` library with `covariance_type="full"`. The E-step computes the forward-backward posteriors $P(s_t \mid \mathbf{x}_{1:T})$; the M-step updates the emission parameters $\{\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k\}$ and the transition matrix.
 
-**Initialisation.** EM is sensitive to starting conditions for mixture models. The transition matrix is pre-set to a high-persistence configuration (diagonal ≈ 0.90, off-diagonal ≈ 0.05 each) before EM begins. This reflects the prior knowledge that economic regimes last months to years, not days, and biases the EM toward finding persistent states rather than rapidly alternating ones. The mean and covariance parameters are randomly initialised.
+**Initialisation and fixed transition matrix.** EM is sensitive to starting conditions for mixture models. More importantly, when the transition matrix is free to be optimised by EM (`params="stmc"`), it tends to drift toward high-switching solutions because frequent transitions reduce the per-state residuals during the M-step. Economic regimes last quarters to years, not days; a model that switches freely at daily frequency produces fragmented quarterly labels that do not correspond to meaningful regimes.
 
-**Multiple restarts.** To reduce sensitivity to random initialisation, the HMM is fitted `_HMM_RESTARTS = 5` times from different random seeds and the solution with the highest log-likelihood is retained.
+To enforce persistence, the daily transition matrix is fixed at $P(\text{stay}) = 0.99$ and $P(\text{switch}) = 0.005$ per target state, and is excluded from EM optimisation (`params="smc"` — only means and covariances are updated). This gives an expected daily run length of $1/0.01 \approx 100$ trading days, or roughly 1.5 quarters. The result is that each quarter is typically dominated by a single HMM state before the plurality vote, producing coherent multi-quarter regime blocks rather than noisy single-quarter alternations.
+
+The mean and covariance parameters are randomly initialised. **Multiple restarts.** To reduce sensitivity to random initialisation, the HMM is fitted `_HMM_RESTARTS = 5` times from different random seeds and the solution with the highest log-likelihood is retained.
 
 ### 4.3 Aggregating to quarterly states
 
@@ -178,6 +185,14 @@ The HMM assigns arbitrary numeric labels to its states; these must be mapped to 
 - **Inflationary Crisis** (canonical label 2): supply-side shock, inflation spiral. Both equities and bonds sell off as rates rise. SPY-AGG correlation is positive.
 
 The raw-to-canonical label mapping is stored internally and used to translate the terminal state posterior from the HMM's raw numbering into canonical regime probabilities.
+
+### 5.1 Run-length smoothing
+
+*Implementation: `_smooth_short_runs()`*
+
+Even with a fixed high-persistence daily transition matrix, isolated single-quarter regime spikes can appear in the canonical quarterly sequence — for example a single Inflationary quarter embedded in an otherwise Growth run — due to noise in the plurality vote near a quarter boundary. These isolated spikes are economically implausible (a genuine inflationary crisis does not resolve in one quarter) and, if retained, would produce unreliable per-regime covariance estimates from very few observations.
+
+A post-processing step merges any run of fewer than `_MIN_REGIME_RUN = 2` consecutive quarters into the adjacent regime (left neighbour preferred; right neighbour if the spike is at the start of the sequence). The algorithm iterates until no short runs remain, so even a pair of adjacent single-quarter spikes is resolved. The smoothed sequence is then used for all downstream estimation (covariances, transition matrix) and visualisation.
 
 ---
 
@@ -231,13 +246,13 @@ $\nu = 3$ is the minimum allowing a finite mean (requires $\nu > 1$) while retai
 
 *Implementation: `_dirichlet_transition()`*
 
-The daily HMM transition matrix is not used directly for simulation — it operates at daily frequency. Instead, a quarterly Markov transition matrix is estimated from the quarterly canonical state sequence via a Dirichlet MAP estimate.
+The fixed daily HMM transition matrix ($P(\text{stay}) = 0.99$) is not used directly for simulation — it operates at daily frequency. Instead, a quarterly Markov transition matrix is estimated from the quarterly canonical state sequence via a Dirichlet MAP estimate.
 
 Let $n_{ij}$ be the number of observed quarterly transitions from state $i$ to state $j$. The MAP estimate with Dirichlet prior $(\alpha_{\text{diag}}, \alpha_{\text{off}})$ is:
 
 $$T_{ij} = \frac{n_{ij} + \alpha_{ij}}{\sum_j (n_{ij} + \alpha_{ij})}, \qquad \alpha_{ij} = \begin{cases} \alpha_{\text{diag}} & i = j \\ \alpha_{\text{off}} & i \neq j \end{cases}$$
 
-With $\alpha_{\text{diag}} = \alpha_{\text{off}} = 1$ (Laplace smoothing), the prior adds one pseudo-observation to every cell. This ensures every transition has non-zero probability even when the historical sample contains no observed transition from state $i$ to state $j$ (e.g., no observed direct transition from Deflationary to Inflationary Crisis). It does not impose strong persistence; it is the minimum regularisation needed for a well-defined matrix.
+With $\alpha_{\text{diag}} = 10$ and $\alpha_{\text{off}} = 1$, the prior strongly shrinks the matrix toward the diagonal — i.e., toward regime persistence. The diagonal pseudo-count of 10 is equivalent to adding 10 self-transition observations per state before any data is seen. With roughly 95 quarterly observations this prior meaningfully smooths the empirical counts, preventing transitions that appear infrequently in the historical sample from being estimated as near-zero and ensuring that the long-run simulation maintains realistic multi-quarter regime durations. The off-diagonal pseudo-count of 1 (Laplace smoothing) ensures every transition has non-zero probability even when the historical sample contains no observed direct transition between two states (e.g., Deflationary → Inflationary Crisis).
 
 The resulting matrix governs regime evolution during the Monte Carlo paths. Its stationary distribution (computed by power iteration) represents the long-run fraction of time the portfolio spends in each regime and is stored in the model metadata for reference.
 
@@ -338,8 +353,9 @@ All simulated returns are clamped to $> -0.9999$ before return to prevent compou
 | `_NU_GROWTH` | 8 | Student-t degrees of freedom, Growth |
 | `_NU_DEFLATIONARY` | 3 | Student-t degrees of freedom, Deflationary Crisis |
 | `_NU_INFLATIONARY` | 4 | Student-t degrees of freedom, Inflationary Crisis |
-| `_DIRICHLET_ALPHA_DIAG` | 1.0 | Diagonal pseudo-count, quarterly transition prior |
+| `_DIRICHLET_ALPHA_DIAG` | 10.0 | Diagonal pseudo-count, quarterly transition prior (enforces persistence) |
 | `_DIRICHLET_ALPHA_OFF` | 1.0 | Off-diagonal pseudo-count, quarterly transition prior |
+| `_MIN_REGIME_RUN` | 2 | Minimum consecutive quarters for a regime to be retained after smoothing |
 | `_MIN_STATE_OBS` | 8 | Minimum observations before direct covariance estimation |
 | `_CRISIS_FALLBACK_SCALE` | 2.0 | Global covariance scale-up when crisis obs < minimum |
 | `_TERMINAL_WINDOW` | 21 | Trading days used for terminal state posterior |
