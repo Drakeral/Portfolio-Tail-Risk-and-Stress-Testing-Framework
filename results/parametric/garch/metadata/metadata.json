@@ -98,7 +98,7 @@
       "seed": 12345
     }
   },
-  "created_timestamp": "2026-04-30T05:57:19+00:00",
+  "created_timestamp": "2026-04-30T14:23:29+00:00",
   "data_file_used": {
     "AGG": "data/bbg_final/AGG.parquet",
     "PRIVATE_EQUITY": "data/bbg_final/Cambridge_Associates_unsmoothed.parquet",
@@ -176,7 +176,7 @@
   "private_asset_variant": "unsmoothed",
   "seed": 12345,
   "tail_cutoff_var_95": 0.21462484558832928,
-  "terminal_loss_cvar_95": 0.2980484543897485,
+  "terminal_loss_cvar_95": 0.29804845438974853,
   "var_convention": "headline VaR_95 is the smallest loss inside the selected top tail",
   "warnings": []
 }

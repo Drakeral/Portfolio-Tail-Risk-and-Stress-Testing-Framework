@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-student_t,parametric,SPY,US Equities,0.4,0.06,0.1580473884730632,1.2334558017293458
-student_t,parametric,AGG,US Bonds,0.2,0.045,-0.02957514842903059,-0.2308145599192342
-student_t,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,-0.035835453898109326,-0.279672122046869
-student_t,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.03549702152799214,0.2770308802367571
+student_t,parametric,SPY,US Equities,0.4,0.06,0.15804738847306304,1.2334558017293455
+student_t,parametric,AGG,US Bonds,0.2,0.045,-0.029575148429030564,-0.23081455991923416
+student_t,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,-0.03583545389810933,-0.2796721220468693
+student_t,parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.03549702152799221,0.27703088023675787

@@ -156,7 +156,7 @@ def _min_p_value(diagnostics: dict[str, Any]) -> float | None:
 
 
 def ordered_leaderboard(models: list[dict[str, Any]], confidence_key: str) -> list[dict[str, Any]]:
-    """Sort models by defensibility: status tier, then calibration gap, then min p-value."""
+    """Sort models by status tier, calibration gap, pinball loss, and positive tail residual."""
     rows = []
     for model in models:
         metric = model["metrics_by_confidence"][confidence_key]

@@ -161,6 +161,10 @@ HTML_TEMPLATE = r"""<!doctype html>
       margin: -4px 0 12px;
       max-width: 1160px;
     }
+    .decision-matrix-section.is-compact .decision-note,
+    .decision-matrix-section.is-compact .ranking-explorer {
+      display: none;
+    }
     .decision-note p {
       margin: 0 0 10px;
     }
@@ -195,6 +199,92 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
     .decision-footnote {
       font-size: 13px;
+    }
+    .ranking-explorer {
+      margin: 12px 0 14px;
+    }
+    .ranking-explorer-title {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .ranking-explorer-title h3 {
+      font-size: 15px;
+    }
+    .ranking-explorer-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .ranking-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .ranking-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #191e25;
+      padding: 10px;
+      min-height: 312px;
+    }
+    .ranking-panel h3 {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .ranking-panel p {
+      min-height: 38px;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .ranking-chart {
+      min-height: 226px;
+      overflow-x: auto;
+    }
+    .ranking-chart svg {
+      display: block;
+      min-width: 100%;
+    }
+    .rank-mark {
+      cursor: pointer;
+    }
+    .rank-mark rect {
+      stroke: transparent;
+      stroke-width: 2;
+      transition: opacity 120ms ease, stroke 120ms ease;
+    }
+    .rank-mark:hover rect,
+    .rank-mark[data-selected="true"] rect {
+      stroke: #ffffff;
+      opacity: 0.96;
+    }
+    .rank-mark text {
+      pointer-events: none;
+    }
+    .ranking-row-selected {
+      background: rgba(120, 198, 200, 0.14);
+      outline: 1px solid rgba(120, 198, 200, 0.55);
+      outline-offset: -1px;
+    }
+    .rank-tooltip {
+      position: fixed;
+      z-index: 80;
+      max-width: 260px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #10141a;
+      color: var(--ink);
+      padding: 8px 9px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+      white-space: pre-line;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .rank-tooltip[hidden] {
+      display: none;
     }
     .status-pass { color: var(--pass); }
     .status-watch { color: var(--watch); }
@@ -406,6 +496,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     @media (max-width: 780px) {
       header, .controls, main { padding-left: 14px; padding-right: 14px; }
       .summary-grid { grid-template-columns: 1fr; }
+      .ranking-grid { grid-template-columns: 1fr; }
       .controls { align-items: flex-start; flex-direction: column; gap: 8px; }
       .metric-row { grid-template-columns: 1fr; }
     }
@@ -449,10 +540,15 @@ HTML_TEMPLATE = r"""<!doctype html>
   </div>
   <main>
     <section class="warning" id="warning-section" hidden></section>
-    <section>
-      <h2>Decision Matrix</h2>
-      <div class="decision-note">
-        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. Within each tier, models are ranked by calibration accuracy (smallest |violation rate - expected rate|), then by highest minimum p-value across all three tests.</p>
+    <section class="decision-matrix-section" id="decision-matrix-section">
+      <div class="section-title-row">
+        <h2>Decision Matrix</h2>
+        <div class="button-row">
+          <button type="button" id="decision-matrix-toggle" aria-controls="decision-note ranking-explorer" aria-pressed="false">Compact view</button>
+        </div>
+      </div>
+      <div class="decision-note" id="decision-note">
+        <p>Status tiers are recalculated for the selected confidence level from coverage, independence, and tail-loss diagnostics. Within each tier, models are ranked by calibration gap, then pinball loss, then max(0, mean_tail_residual).</p>
         <div class="decision-criteria" aria-label="Status decision criteria">
           <div class="decision-rule">
             <strong class="decision-status status-missing">Missing</strong>
@@ -473,6 +569,34 @@ HTML_TEMPLATE = r"""<!doctype html>
         </div>
         <p class="decision-footnote">Backtests use a 1-quarter-ahead design: at each step the model is fit on all prior quarters, then one quarter is simulated and predicted VaR is compared against the actual next-quarter portfolio loss. This produces independent observations suitable for coverage and independence testing, regardless of the portfolio horizon. Required p-values are <code>coverage_p_value</code>, <code>independence_p_value</code>, and <code>tail_loss_p_value</code>. Low-breach tests can be not applicable rather than missing: independence needs at least 3 backtest windows, 2 exceedances, and 2 non-exceedances; tail-loss needs at least 2 exceedances.</p>
       </div>
+      <div class="ranking-explorer" id="ranking-explorer" aria-label="Ranking criteria explorer">
+        <div class="ranking-explorer-title">
+          <h3>Ranking Criteria Explorer</h3>
+          <span>Sort order: status tier -> calibration gap -> pinball loss -> positive tail residual</span>
+        </div>
+        <div class="ranking-grid">
+          <div class="ranking-panel">
+            <h3>Step 1 - Status Tier</h3>
+            <p>Only Kupiec coverage can trigger Fail. Christoffersen independence and McNeil-Frey tail-loss can raise Watch.</p>
+            <div class="ranking-chart" id="ranking-status-chart"></div>
+          </div>
+          <div class="ranking-panel">
+            <h3>Step 2 - Calibration Gap</h3>
+            <p>|violation_rate - expected_violation_rate|. Smaller bars rank higher within each status tier.</p>
+            <div class="ranking-chart" id="ranking-calibration-chart"></div>
+          </div>
+          <div class="ranking-panel">
+            <h3>Step 3 - Mean Pinball Loss</h3>
+            <p>Mean quantile loss across all backtest quarters. Smaller bars rank higher.</p>
+            <div class="ranking-chart" id="ranking-pinball-chart"></div>
+          </div>
+          <div class="ranking-panel">
+            <h3>Step 4 - Positive Tail Residual</h3>
+            <p>max(0, mean(actual_loss - predicted_ES | violation)). Smaller bars rank higher.</p>
+            <div class="ranking-chart" id="ranking-tail-residual-chart"></div>
+          </div>
+        </div>
+      </div>
       <div class="recommendation" id="recommendation"></div>
       <div class="table-scroll" id="decision-matrix"></div>
     </section>
@@ -481,7 +605,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       <p class="leaderboard-note">
         <div>Ranks are assigned within status tiers: Pass, then Watch, then Fail.</div>
         <div>Missing models are shown without a rank.</div>
-        <div>Within each tier, closest violation rate to target ranks first; highest minimum p-value breaks ties.</div>
+        <div>Within each tier, ranking uses calibration gap, then pinball loss, then positive tail residual.</div>
       </p>
       <div class="legend">
         <span><i class="swatch" style="background: var(--var)"></i>VaR</span>
@@ -521,6 +645,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       <div class="families" id="family-panels"></div>
     </section>
   </main>
+  <div class="rank-tooltip" id="rank-tooltip" hidden></div>
   <div id="image-preview" class="image-preview" hidden>
     <div class="image-preview-panel" role="dialog" aria-modal="true" aria-label="Expanded artifact image">
       <button type="button" class="image-preview-close" aria-label="Close expanded image" data-preview-close>X</button>
@@ -531,12 +656,23 @@ HTML_TEMPLATE = r"""<!doctype html>
   <script id="manifest-data" type="application/json">__MANIFEST_JSON__</script>
   <script>
     const manifest = JSON.parse(document.getElementById("manifest-data").textContent);
-    const state = { confidence: confidenceKey(manifest.provenance.default_confidence), diagnosticsExpanded: true };
+    const state = {
+      confidence: confidenceKey(manifest.provenance.default_confidence),
+      diagnosticsExpanded: true,
+      decisionMatrixCompact: false,
+      selectedRankingModelId: null
+    };
     const confidenceGrid = manifest.provenance.confidence_grid.map((value) => {
       const key = confidenceKey(value);
       return { value: Number(value), key, label: Math.round(value * 100) + "%" };
     });
     const statusClass = { Pass: "Pass", Watch: "Watch", Fail: "Fail", Missing: "Missing" };
+    const statusFill = {
+      Pass: "var(--pass)",
+      Watch: "var(--watch)",
+      Fail: "var(--fail)",
+      Missing: "var(--missing)"
+    };
     const modelPalette = ["#78c6c8", "#ef87ad", "#d4b95f", "#9aa8ff", "#72b07d", "#d08adf", "#f09b64", "#8fc7e8"];
 
     function confidenceKey(value) { return Number(value).toFixed(2); }
@@ -560,11 +696,60 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
     function metric(model) { return model.metrics_by_confidence[state.confidence]; }
     function leaderboard() { return manifest.leaderboard_by_confidence[state.confidence] || []; }
+    function pp(value) {
+      return value === null || value === undefined ? "n/a" : (Number(value) * 100).toFixed(2) + "pp";
+    }
+    function compactLabel(value, maxLength) {
+      const raw = String(value ?? "");
+      return raw.length > maxLength ? raw.slice(0, Math.max(0, maxLength - 3)) + "..." : raw;
+    }
+    function rankLabel(row) {
+      return row.rank === null || row.rank === undefined ? "Unranked" : "Rank " + row.rank;
+    }
+    function positiveTailResidual(row) {
+      const value = row.mean_tail_residual;
+      return value === null || value === undefined ? null : Math.max(0, Number(value));
+    }
+    function statusColor(status) {
+      return statusFill[status] || statusFill.Missing;
+    }
+    function rankingTooltip(row, metricLabel, metricValue) {
+      return [
+        row.method || row.model_id,
+        rankLabel(row) + " | " + row.status,
+        metricLabel + ": " + metricValue
+      ].join("\n");
+    }
+    function rankingMarkAttrs(row, metricLabel, metricValue) {
+      const selected = state.selectedRankingModelId === row.model_id ? "true" : "false";
+      return [
+        'class="rank-mark"',
+        `data-ranking-model-id="${esc(row.model_id)}"`,
+        `data-ranking-tooltip="${esc(rankingTooltip(row, metricLabel, metricValue))}"`,
+        `data-selected="${selected}"`,
+        'role="button"',
+        'tabindex="0"'
+      ].join(" ");
+    }
     function setDiagnosticsExpanded(expanded) {
       state.diagnosticsExpanded = expanded;
       document.querySelectorAll("details.diagnostics-details").forEach((details) => {
         details.open = expanded;
       });
+    }
+    function syncDecisionMatrixMode() {
+      const section = document.getElementById("decision-matrix-section");
+      const toggle = document.getElementById("decision-matrix-toggle");
+      if (!section || !toggle) {
+        return;
+      }
+      section.classList.toggle("is-compact", state.decisionMatrixCompact);
+      toggle.textContent = state.decisionMatrixCompact ? "Expanded view" : "Compact view";
+      toggle.setAttribute("aria-pressed", state.decisionMatrixCompact ? "true" : "false");
+    }
+    function toggleDecisionMatrixMode() {
+      state.decisionMatrixCompact = !state.decisionMatrixCompact;
+      syncDecisionMatrixMode();
     }
     function figureMarkup(figure) {
       return `
@@ -622,6 +807,67 @@ HTML_TEMPLATE = r"""<!doctype html>
         }
       });
     }
+    function hideRankingTooltip() {
+      const tooltip = document.getElementById("rank-tooltip");
+      if (!tooltip) {
+        return;
+      }
+      tooltip.hidden = true;
+      tooltip.textContent = "";
+    }
+    function showRankingTooltip(event, text) {
+      const tooltip = document.getElementById("rank-tooltip");
+      if (!tooltip || !text) {
+        return;
+      }
+      tooltip.textContent = text;
+      tooltip.hidden = false;
+      const margin = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let left = event.clientX + margin;
+      let top = event.clientY + margin;
+      if (left + rect.width + 8 > window.innerWidth) {
+        left = event.clientX - rect.width - margin;
+      }
+      if (top + rect.height + 8 > window.innerHeight) {
+        top = event.clientY - rect.height - margin;
+      }
+      tooltip.style.left = Math.max(8, left) + "px";
+      tooltip.style.top = Math.max(8, top) + "px";
+    }
+    function setSelectedRankingModel(modelId) {
+      state.selectedRankingModelId = state.selectedRankingModelId === modelId ? null : modelId;
+      render();
+    }
+    function setupRankingExplorer() {
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-ranking-model-id]");
+        if (!target || (!target.closest(".ranking-explorer") && !target.closest("#decision-matrix"))) {
+          return;
+        }
+        setSelectedRankingModel(target.getAttribute("data-ranking-model-id"));
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") {
+          return;
+        }
+        const target = event.target.closest("[data-ranking-model-id]");
+        if (!target || (!target.closest(".ranking-explorer") && !target.closest("#decision-matrix"))) {
+          return;
+        }
+        event.preventDefault();
+        setSelectedRankingModel(target.getAttribute("data-ranking-model-id"));
+      });
+      document.addEventListener("pointermove", (event) => {
+        const target = event.target.closest("[data-ranking-tooltip]");
+        if (!target) {
+          hideRankingTooltip();
+          return;
+        }
+        showRankingTooltip(event, target.getAttribute("data-ranking-tooltip"));
+      });
+      document.addEventListener("pointerleave", hideRankingTooltip);
+    }
 
     function renderHeader() {
       const p = manifest.provenance;
@@ -662,6 +908,10 @@ HTML_TEMPLATE = r"""<!doctype html>
       document.getElementById("collapse-all-details").addEventListener("click", () => {
         setDiagnosticsExpanded(false);
       });
+      document.getElementById("decision-matrix-toggle").addEventListener("click", () => {
+        toggleDecisionMatrixMode();
+      });
+      syncDecisionMatrixMode();
 
       if ((manifest.series || []).length > 1) {
         const seriesControl = document.getElementById("series-control");
@@ -681,6 +931,118 @@ HTML_TEMPLATE = r"""<!doctype html>
         <h2>Report Warnings</h2>
         <ul>${warnings.map((warning) => `<li>${esc(warning.message)}</li>`).join("")}</ul>
       `;
+    }
+
+    function renderStatusTierChart(rows) {
+      const target = document.getElementById("ranking-status-chart");
+      if (!rows.length) {
+        target.textContent = "No model ranking data.";
+        return;
+      }
+      const tiers = ["Pass", "Watch", "Fail", "Missing"];
+      const byTier = new Map(tiers.map((tier) => [tier, []]));
+      rows.forEach((row) => {
+        const bucket = byTier.get(row.status) || byTier.get("Missing");
+        bucket.push(row);
+      });
+      const columnWidth = 156;
+      const rowHeight = 30;
+      const maxCount = Math.max(...tiers.map((tier) => byTier.get(tier).length), 1);
+      const width = Math.max(620, columnWidth * tiers.length + 16);
+      const height = Math.max(226, 62 + maxCount * rowHeight);
+      const blocks = tiers.map((tier, tierIndex) => {
+        const x = 10 + tierIndex * columnWidth;
+        const models = byTier.get(tier);
+        const chips = models.map((row, rowIndex) => {
+          const y = 42 + rowIndex * rowHeight;
+          const label = (row.rank == null ? "" : "#" + row.rank + " ") + compactLabel(row.method || row.model_id, 18);
+          return `
+            <g ${rankingMarkAttrs(row, "Status tier", row.status)}>
+              <rect x="${x}" y="${y}" width="${columnWidth - 18}" height="22" fill="${statusColor(row.status)}" rx="5"></rect>
+              <text x="${x + 7}" y="${y + 15}" font-size="11" fill="#ffffff">${esc(label)}</text>
+            </g>
+          `;
+        }).join("");
+        return `
+          <text x="${x}" y="16" font-size="12" font-weight="700" fill="var(--ink)">${esc(tier)}</text>
+          <text x="${x + columnWidth - 18}" y="16" text-anchor="end" font-size="11" fill="var(--muted)">${models.length}</text>
+          <rect x="${x}" y="24" width="${columnWidth - 18}" height="5" fill="${statusColor(tier)}" rx="2"></rect>
+          ${chips || `<text x="${x}" y="56" font-size="11" fill="var(--muted)">None</text>`}
+        `;
+      }).join("");
+      target.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Status tier ranking chart">
+          ${blocks}
+        </svg>
+      `;
+    }
+
+    function renderHorizontalRankingChart(targetId, metricLabel, valueFn, formatFn) {
+      const target = document.getElementById(targetId);
+      const rows = leaderboard();
+      if (!rows.length) {
+        target.textContent = "No model ranking data.";
+        return;
+      }
+      const values = rows
+        .map((row) => valueFn(row))
+        .filter((value) => value !== null && value !== undefined && Number.isFinite(Number(value)))
+        .map(Number);
+      const maxValue = Math.max(...values, 0.001);
+      const width = 660;
+      const rowHeight = 26;
+      const height = Math.max(226, 42 + rows.length * rowHeight);
+      const left = 188;
+      const right = 86;
+      const top = 28;
+      const barMax = width - left - right;
+      const bars = rows.map((row, index) => {
+        const rawValue = valueFn(row);
+        const hasValue = rawValue !== null && rawValue !== undefined && Number.isFinite(Number(rawValue));
+        const value = hasValue ? Number(rawValue) : null;
+        const barWidth = value === null ? 0 : Math.max(value === 0 ? 2 : 3, (value / maxValue) * barMax);
+        const y = top + index * rowHeight;
+        const valueText = value === null ? "n/a" : formatFn(value);
+        const label = compactLabel(rankLabel(row) + " " + (row.method || row.model_id), 27);
+        return `
+          <g ${rankingMarkAttrs(row, metricLabel, valueText)}>
+            <text x="${left - 8}" y="${y + 11}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(label)}</text>
+            <rect x="${left}" y="${y}" width="${barWidth}" height="14" fill="${statusColor(row.status)}" rx="3"></rect>
+            <text x="${left + barWidth + 6}" y="${y + 11}" font-size="11" fill="var(--muted)">${esc(valueText)}</text>
+          </g>
+        `;
+      }).join("");
+      target.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(metricLabel)} ranking chart">
+          <line x1="${left}" y1="18" x2="${width - right}" y2="18" stroke="var(--line)"></line>
+          <text x="${left}" y="13" font-size="11" fill="var(--muted)">0</text>
+          <text x="${width - right}" y="13" text-anchor="end" font-size="11" fill="var(--muted)">${esc(formatFn(maxValue))}</text>
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderRankingExplorer() {
+      const rows = leaderboard();
+      renderStatusTierChart(rows);
+      renderHorizontalRankingChart(
+        "ranking-calibration-chart",
+        "Calibration gap",
+        (row) => row.calibration_gap,
+        pp
+      );
+      renderHorizontalRankingChart(
+        "ranking-pinball-chart",
+        "Mean pinball loss",
+        (row) => row.mean_quantile_loss,
+        num
+      );
+      renderHorizontalRankingChart(
+        "ranking-tail-residual-chart",
+        "Positive tail residual",
+        positiveTailResidual,
+        num
+      );
     }
 
     function renderDecisionMatrix() {
@@ -714,8 +1076,9 @@ HTML_TEMPLATE = r"""<!doctype html>
               const mql = row.mean_quantile_loss;
               const exc = row.n_exceedances;
               const naWithCount = exc != null ? `n/a (${exc} exc.)` : "n/a";
+              const selectedClass = state.selectedRankingModelId === row.model_id ? ' class="ranking-row-selected"' : "";
               return `
-              <tr>
+              <tr data-ranking-model-id="${esc(row.model_id)}"${selectedClass}>
                 <td ${nw}>${row.rank ?? ""}</td>
                 <td>${esc(row.model_id)}</td>
                 <td ${nw}>${esc(row.family)}</td>
@@ -762,7 +1125,7 @@ HTML_TEMPLATE = r"""<!doctype html>
         `;
       }).join("");
       document.getElementById("risk-chart").innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Risk leaderboard ordered by status tier, then CVaR, then CVaR-VaR">
+        <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Risk leaderboard ordered by status tier, calibration gap, pinball loss, and positive tail residual">
           <line x1="20" y1="${base}" x2="${width - 20}" y2="${base}" stroke="var(--line)"></line>
           ${bars}
         </svg>
@@ -972,6 +1335,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 
     function render() {
       renderWarnings();
+      renderRankingExplorer();
       renderDecisionMatrix();
       renderRiskChart();
       renderComparisonCharts();
@@ -981,6 +1345,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     renderHeader();
     setupControls();
     setupImagePreview();
+    setupRankingExplorer();
     renderComparisonArtifacts();
     render();
   </script>

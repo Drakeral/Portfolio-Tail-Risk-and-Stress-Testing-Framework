@@ -259,16 +259,16 @@ def _recommendation(leaderboard: list[dict[str, Any]], confidence_key: str) -> d
     else:
         prefix = "No valid model; least-bad failed model is"
     cal_gap = top.get("calibration_gap")
-    min_p = min(
-        (
-            v
-            for k in ("coverage_p_value", "independence_p_value", "tail_loss_p_value")
-            if (v := top.get(k)) is not None
-        ),
-        default=None,
-    )
+    pinball = top.get("mean_quantile_loss")
+    residual = top.get("mean_tail_residual")
+    positive_residual = max(0.0, residual) if residual is not None else None
     cal_str = f", calibration gap {cal_gap * 100:.2f}pp" if cal_gap is not None else ""
-    p_str = f", min p-value {min_p:.3f}" if min_p is not None else ""
+    pinball_str = f", pinball loss {pinball:.4f}" if pinball is not None else ""
+    residual_str = (
+        f", positive tail residual {positive_residual:.4f}"
+        if positive_residual is not None
+        else ""
+    )
     viol_str = (
         f", violation rate {top['violation_rate'] * 100:.1f}%"
         f" vs {top['expected_violation_rate'] * 100:.1f}% expected"
@@ -279,7 +279,7 @@ def _recommendation(leaderboard: list[dict[str, Any]], confidence_key: str) -> d
         "model_id": top["model_id"],
         "text": (
             f"{prefix} {top['model_id']} at {int(float(confidence_key) * 100)}%: "
-            f"{top['status']} tier{viol_str}{cal_str}{p_str}."
+            f"{top['status']} tier{viol_str}{cal_str}{pinball_str}{residual_str}."
         ),
     }
 
