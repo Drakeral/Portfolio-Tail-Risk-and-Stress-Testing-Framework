@@ -212,3 +212,4 @@ __marimo__/
 
 # Claude Code — entire directory is local only
 .claude/
+scripts/
