@@ -355,7 +355,7 @@ All simulated returns are clamped to $> -0.9999$ before return to prevent compou
 | `_NU_INFLATIONARY` | 4 | Student-t degrees of freedom, Inflationary Crisis |
 | `_DIRICHLET_ALPHA_DIAG` | 10.0 | Diagonal pseudo-count, quarterly transition prior (enforces persistence) |
 | `_DIRICHLET_ALPHA_OFF` | 1.0 | Off-diagonal pseudo-count, quarterly transition prior |
-| `_MIN_REGIME_RUN` | 2 | Minimum consecutive quarters for a regime to be retained after smoothing |
+| `_MIN_REGIME_RUN` | 1 | Minimum consecutive quarters for a regime to be retained (1 = smoothing disabled) |
 | `_MIN_STATE_OBS` | 8 | Minimum observations before direct covariance estimation |
 | `_CRISIS_FALLBACK_SCALE` | 2.0 | Global covariance scale-up when crisis obs < minimum |
 | `_TERMINAL_WINDOW` | 21 | Trading days used for terminal state posterior |
