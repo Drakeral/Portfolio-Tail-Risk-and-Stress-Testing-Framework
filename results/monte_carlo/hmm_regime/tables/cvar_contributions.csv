@@ -1,5 +1,5 @@
 model_name,family,asset,display_name,weight,expected_return,contribution,contribution_pct
-mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.155841490861894,0.3984519523838411
-mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,-0.01014281086966967,-0.025932906386665767
-mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.19447572162141893,0.49723106820109514
-mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.050942996430292195,0.13024988580172955
+mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.1471295991239582,0.3897146040730052
+mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,-0.005242328052408588,-0.013885797375441516
+mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.18618486675112375,0.493163592250175
+mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,0.04945951633211011,0.13100760105226114
