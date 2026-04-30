@@ -22,8 +22,8 @@ The daily HMM's transition matrix is initialised with the Dirichlet mean
 (P_stay ≈ 0.83, P_switch ≈ 0.08 each) to encourage persistent states.
 After fitting, the empirical quarterly Markov matrix is updated via a MAP
 estimate with a Dirichlet prior (alpha_diag=10, alpha_off=1), matching the observed
-multi-quarter duration of economic regimes.  Isolated single-quarter regime
-spikes are then merged into the surrounding regime (min-run-length=2).
+multi-quarter duration of economic regimes.  Run-length smoothing is disabled
+(min-run-length=1), so all quarterly regime assignments are kept as-is.
 
 State labelling
 ---------------
@@ -63,7 +63,7 @@ _DIRICHLET_ALPHA_OFF: float = 1.0
 
 # Minimum consecutive quarters a regime must persist after relabelling.
 # Isolated 1-quarter spikes are merged into the surrounding regime.
-_MIN_REGIME_RUN: int = 2
+_MIN_REGIME_RUN: int = 1
 
 _HMM_ITER = 300
 _HMM_RESTARTS = 5
@@ -539,8 +539,8 @@ class HMMRegimeMCModel(BaseRiskModel):
                 f"(beta={proxy.re_splice.tls_beta:.3f}); quarterly regime assigned by plurality "
                 f"daily state; Growth = min quarterly portfolio variance; Deflationary = "
                 f"high vol + negative SPY-AGG correlation; Inflationary = high vol + positive "
-                f"SPY-AGG correlation; isolated single-quarter regime spikes merged into "
-                f"surrounding regime (min_run={_MIN_REGIME_RUN}); quarterly transition matrix "
+                f"SPY-AGG correlation; run-length smoothing disabled (min_run={_MIN_REGIME_RUN}); "
+                f"quarterly transition matrix "
                 f"regularised with Dirichlet prior (alpha_diag={_DIRICHLET_ALPHA_DIAG}, "
                 f"alpha_off={_DIRICHLET_ALPHA_OFF}); "
                 f"Growth: Ledoit-Wolf cov + Student-t (df={_NU_GROWTH}); "

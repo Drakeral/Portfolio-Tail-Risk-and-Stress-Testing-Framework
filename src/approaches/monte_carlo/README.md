@@ -190,9 +190,9 @@ The raw-to-canonical label mapping is stored internally and used to translate th
 
 *Implementation: `_smooth_short_runs()`*
 
-Even with a fixed high-persistence daily transition matrix, isolated single-quarter regime spikes can appear in the canonical quarterly sequence — for example a single Inflationary quarter embedded in an otherwise Growth run — due to noise in the plurality vote near a quarter boundary. These isolated spikes are economically implausible (a genuine inflationary crisis does not resolve in one quarter) and, if retained, would produce unreliable per-regime covariance estimates from very few observations.
+Even with a fixed high-persistence daily transition matrix, isolated single-quarter regime spikes can appear in the canonical quarterly sequence — for example a single Inflationary quarter embedded in an otherwise Growth run — due to noise in the plurality vote near a quarter boundary.
 
-A post-processing step merges any run of fewer than `_MIN_REGIME_RUN = 2` consecutive quarters into the adjacent regime (left neighbour preferred; right neighbour if the spike is at the start of the sequence). The algorithm iterates until no short runs remain, so even a pair of adjacent single-quarter spikes is resolved. The smoothed sequence is then used for all downstream estimation (covariances, transition matrix) and visualisation.
+Run-length smoothing is currently **disabled** (`_MIN_REGIME_RUN = 1`): every quarterly regime assignment produced by the plurality vote is kept as-is, including single-quarter spikes. This preserves the raw HMM output without post-processing, at the cost of potentially noisier per-regime covariance estimates when isolated spikes appear.
 
 ---
 
@@ -355,7 +355,7 @@ All simulated returns are clamped to $> -0.9999$ before return to prevent compou
 | `_NU_INFLATIONARY` | 4 | Student-t degrees of freedom, Inflationary Crisis |
 | `_DIRICHLET_ALPHA_DIAG` | 10.0 | Diagonal pseudo-count, quarterly transition prior (enforces persistence) |
 | `_DIRICHLET_ALPHA_OFF` | 1.0 | Off-diagonal pseudo-count, quarterly transition prior |
-| `_MIN_REGIME_RUN` | 2 | Minimum consecutive quarters for a regime to be retained after smoothing |
+| `_MIN_REGIME_RUN` | 1 | Minimum consecutive quarters for a regime to be retained (1 = smoothing disabled) |
 | `_MIN_STATE_OBS` | 8 | Minimum observations before direct covariance estimation |
 | `_CRISIS_FALLBACK_SCALE` | 2.0 | Global covariance scale-up when crisis obs < minimum |
 | `_TERMINAL_WINDOW` | 21 | Trading days used for terminal state posterior |
