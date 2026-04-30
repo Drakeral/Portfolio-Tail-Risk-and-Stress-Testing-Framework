@@ -31,10 +31,10 @@ historical_quarterly_bootstrap,non_parametric,SPY,US Equities,0.4,0.06,0.1605882
 historical_quarterly_bootstrap,non_parametric,AGG,US Bonds,0.2,0.045,-0.027731805183790797,-0.1424706700982528,unsmoothed
 historical_quarterly_bootstrap,non_parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.014819046625347382,0.07613206168650476,unsmoothed
 historical_quarterly_bootstrap,non_parametric,REAL_ESTATE,US Real Estate,0.15,0.07,0.04697377418259232,0.2413252595885689,unsmoothed
-mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.08850035752281656,0.40300501874133,unsmoothed
-mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,-0.009373472819538419,-0.042684082811027334,unsmoothed
-mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1456567717597505,0.6632787897800994,unsmoothed
-mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,-0.005182526434370677,-0.02359972571040211,unsmoothed
+mc_hmm_regime,monte_carlo,SPY,US Equities,0.4,0.06,0.22207076961322136,0.8133680039723779,unsmoothed
+mc_hmm_regime,monte_carlo,AGG,US Bonds,0.2,0.045,-0.03058274190294863,-0.1120139484405279,unsmoothed
+mc_hmm_regime,monte_carlo,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.1171557993577747,0.42910095211264715,unsmoothed
+mc_hmm_regime,monte_carlo,REAL_ESTATE,US Real Estate,0.15,0.07,-0.03561763409185667,-0.13045500764449633,unsmoothed
 parametric_garch,parametric,SPY,US Equities,0.4,0.06,0.06845895577717748,0.31897032046554485,unsmoothed
 parametric_garch,parametric,AGG,US Bonds,0.2,0.045,-0.02660634860950868,-0.12396676878939808,unsmoothed
 parametric_garch,parametric,PRIVATE_EQUITY,US Private Equity,0.25,0.095,0.14361403229687475,0.6691398281648157,unsmoothed
