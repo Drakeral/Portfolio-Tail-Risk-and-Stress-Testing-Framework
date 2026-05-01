@@ -696,8 +696,8 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
     function metric(model) { return model.metrics_by_confidence[state.confidence]; }
     function leaderboard() { return manifest.leaderboard_by_confidence[state.confidence] || []; }
-    function pp(value) {
-      return value === null || value === undefined ? "n/a" : (Number(value) * 100).toFixed(2) + "pp";
+    function gapPct(value) {
+      return value === null || value === undefined ? "n/a" : (Number(value) * 100).toFixed(2) + "%";
     }
     function compactLabel(value, maxLength) {
       const raw = String(value ?? "");
@@ -1029,7 +1029,7 @@ HTML_TEMPLATE = r"""<!doctype html>
         "ranking-calibration-chart",
         "Calibration gap",
         (row) => row.calibration_gap,
-        pp
+        gapPct
       );
       renderHorizontalRankingChart(
         "ranking-pinball-chart",
@@ -1086,7 +1086,7 @@ HTML_TEMPLATE = r"""<!doctype html>
                 <td ${nw}>${pct(row.var)}</td>
                 <td ${nw}>${pct(row.cvar)}</td>
                 <td ${nw}>${vr != null && evr != null ? pct(vr) + " / " + pct(evr) : "n/a"}</td>
-                <td ${nw}>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td>
+                <td ${nw}>${gapPct(cg)}</td>
                 <td ${nw}>${pval(row.coverage_p_value)}</td>
                 <td ${nw}>${row.independence_p_value != null ? pval(row.independence_p_value) : naWithCount}</td>
                 <td ${nw}>${row.tail_loss_p_value != null ? pval(row.tail_loss_p_value) : naWithCount}</td>
@@ -1283,7 +1283,7 @@ HTML_TEMPLATE = r"""<!doctype html>
               <tr><td>Backtest windows</td><td>${esc(diagnostics.n_backtest ?? 0)}</td><td></td></tr>
               <tr><td>VaR exceedances</td><td>${esc(diagnostics.n_exceedances ?? 0)}</td><td></td></tr>
               <tr><td>Violation rate</td><td>${vr != null ? pct(vr) : "n/a"}</td><td>Target: ${evr != null ? pct(evr) : "n/a"}</td></tr>
-              <tr><td>Calibration gap</td><td>${cg != null ? (Number(cg) * 100).toFixed(2) + "pp" : "n/a"}</td><td>|actual - expected|; lower = more accurate</td></tr>
+              <tr><td>Calibration gap</td><td>${gapPct(cg)}</td><td>|actual - expected|; lower = more accurate</td></tr>
               <tr><td>Kupiec p-value</td><td>${pval(diagnostics.coverage_p_value)}</td><td>H₀: correct coverage; p ≥ 0.10 = pass</td></tr>
               <tr><td>Christoffersen p-value</td><td>${pval(diagnostics.independence_p_value)}</td><td>H₀: violations independent; p ≥ 0.10 = pass</td></tr>
               <tr><td>McNeil-Frey p-value</td><td>${pval(diagnostics.tail_loss_p_value)}</td><td>H₀: CVaR unbiased; p ≥ 0.10 = pass</td></tr>

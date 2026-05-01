@@ -262,7 +262,7 @@ def _recommendation(leaderboard: list[dict[str, Any]], confidence_key: str) -> d
     pinball = top.get("mean_quantile_loss")
     residual = top.get("mean_tail_residual")
     positive_residual = max(0.0, residual) if residual is not None else None
-    cal_str = f", calibration gap {cal_gap * 100:.2f}pp" if cal_gap is not None else ""
+    cal_str = f", calibration gap {cal_gap * 100:.2f}%" if cal_gap is not None else ""
     pinball_str = f", pinball loss {pinball:.4f}" if pinball is not None else ""
     residual_str = (
         f", positive tail residual {positive_residual:.4f}"

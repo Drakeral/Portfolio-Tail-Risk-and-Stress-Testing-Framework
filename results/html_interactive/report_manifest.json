@@ -16239,43 +16239,43 @@
   "recommendations_by_confidence": {
     "0.90": {
       "model_id": "block_bootstrap",
-      "text": "Use with monitoring block_bootstrap at 90%: Watch tier, violation rate 9.9% vs 10.0% expected, calibration gap 0.14pp, pinball loss 0.0164, positive tail residual 0.0560."
+      "text": "Use with monitoring block_bootstrap at 90%: Watch tier, violation rate 9.9% vs 10.0% expected, calibration gap 0.14%, pinball loss 0.0164, positive tail residual 0.0560."
     },
     "0.91": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 91%: Pass tier, violation rate 7.0% vs 9.0% expected, calibration gap 1.96pp, pinball loss 0.0123, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 91%: Pass tier, violation rate 7.0% vs 9.0% expected, calibration gap 1.96%, pinball loss 0.0123, positive tail residual 0.0000."
     },
     "0.92": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 92%: Pass tier, violation rate 4.2% vs 8.0% expected, calibration gap 3.77pp, pinball loss 0.0114, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 92%: Pass tier, violation rate 4.2% vs 8.0% expected, calibration gap 3.77%, pinball loss 0.0114, positive tail residual 0.0000."
     },
     "0.93": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 93%: Pass tier, violation rate 4.2% vs 7.0% expected, calibration gap 2.77pp, pinball loss 0.0105, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 93%: Pass tier, violation rate 4.2% vs 7.0% expected, calibration gap 2.77%, pinball loss 0.0105, positive tail residual 0.0000."
     },
     "0.94": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 94%: Pass tier, violation rate 4.2% vs 6.0% expected, calibration gap 1.77pp, pinball loss 0.0094, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 94%: Pass tier, violation rate 4.2% vs 6.0% expected, calibration gap 1.77%, pinball loss 0.0094, positive tail residual 0.0000."
     },
     "0.95": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 95%: Pass tier, violation rate 2.8% vs 5.0% expected, calibration gap 2.18pp, pinball loss 0.0083, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 95%: Pass tier, violation rate 2.8% vs 5.0% expected, calibration gap 2.18%, pinball loss 0.0083, positive tail residual 0.0000."
     },
     "0.96": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 96%: Pass tier, violation rate 1.4% vs 4.0% expected, calibration gap 2.59pp, pinball loss 0.0071, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 96%: Pass tier, violation rate 1.4% vs 4.0% expected, calibration gap 2.59%, pinball loss 0.0071, positive tail residual 0.0000."
     },
     "0.97": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 97%: Pass tier, violation rate 1.4% vs 3.0% expected, calibration gap 1.59pp, pinball loss 0.0058, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 97%: Pass tier, violation rate 1.4% vs 3.0% expected, calibration gap 1.59%, pinball loss 0.0058, positive tail residual 0.0000."
     },
     "0.98": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 98%: Pass tier, violation rate 1.4% vs 2.0% expected, calibration gap 0.59pp, pinball loss 0.0043, positive tail residual 0.0000."
+      "text": "Select mc_hmm_regime at 98%: Pass tier, violation rate 1.4% vs 2.0% expected, calibration gap 0.59%, pinball loss 0.0043, positive tail residual 0.0000."
     },
     "0.99": {
       "model_id": "mc_hmm_regime",
-      "text": "Select mc_hmm_regime at 99%: Pass tier, violation rate 0.0% vs 1.0% expected, calibration gap 1.00pp, pinball loss 0.0028."
+      "text": "Select mc_hmm_regime at 99%: Pass tier, violation rate 0.0% vs 1.0% expected, calibration gap 1.00%, pinball loss 0.0028."
     }
   },
   "series": [
